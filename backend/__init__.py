@@ -9,6 +9,7 @@ from backend.routes.auth import auth_bp
 from backend.routes.empleados import empleados_bp
 from backend.routes.fichajes import fichajes_bp
 from backend.routes.incidencias import incidencias_bp
+from backend.routes.informes import informes_bp
 from backend.routes.jornadas import jornadas_bp
 
 
@@ -35,5 +36,6 @@ def create_app():
     app.register_blueprint(empleados_bp)
     app.register_blueprint(jornadas_bp)
     app.register_blueprint(incidencias_bp)
+    app.register_blueprint(informes_bp)
 
     return app
