@@ -3,43 +3,97 @@
 
 <head>
     <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Registros de fichaje</title>
 
-    <!-- Utilizamos el mismo CSS de la aplicación -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- CSS general de la aplicación -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
 </head>
 
 <body>
 
     <main class="contenedor">
 
+        <!-- ============================= -->
+        <!-- CABECERA -->
+        <!-- ============================= -->
+
         <h1>Registros de fichaje</h1>
-        <p class="subtitulo">Panel de administración</p>
-        
-        <a href="/admin/empleados">
-            Gestionar empleados
-        </a>
 
-        <a href="/admin/jornadas">
-            Ver jornadas trabajadas
-        </a>
+        <p class="subtitulo">
+            Panel de administración
+        </p>
 
-        <a href="/admin/incidencias">
-            Ver incidencias
-        </a>
 
-        <a href="/admin/informes">
-            Ver informes
-        </a>
-        
-        <a href="/admin/logout">
-            Cerrar sesión
-        </a>
+        <!-- ============================= -->
+        <!-- NAVEGACIÓN DEL ADMINISTRADOR -->
+        <!-- ============================= -->
 
-        <!-- Tabla con todos los fichajes -->
+        <nav class="navegacion-admin">
+
+            <a href="/admin/empleados">
+                Gestionar empleados
+            </a>
+
+            <a href="/admin/jornadas">
+                Ver jornadas trabajadas
+            </a>
+
+            <a href="/admin/incidencias">
+                Ver incidencias
+            </a>
+
+            <a href="/admin/informes">
+                Ver informes
+            </a>
+
+            <a href="{{ url_for('auth.cambiar_password') }}">
+                Cambiar contraseña
+            </a>
+
+
+            <!--
+                El cierre de sesión utiliza POST
+                porque modifica el estado de la sesión.
+            -->
+            <form
+                action="{{ url_for('auth.logout_admin') }}"
+                method="POST"
+                style="display: inline;"
+            >
+
+                <!-- Protección CSRF -->
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit">
+                    Cerrar sesión
+                </button>
+
+            </form>
+
+        </nav>
+
+
+        <!-- ============================= -->
+        <!-- TABLA DE REGISTROS DE FICHAJE -->
+        <!-- ============================= -->
+
         <table>
 
             <thead>
+
                 <tr>
                     <th>Empleado</th>
                     <th>Tipo</th>
@@ -48,42 +102,69 @@
                     <th>Modalidad</th>
                     <th>Firma</th>
                 </tr>
+
             </thead>
 
             <tbody>
 
                 {% for fichaje in fichajes %}
 
-                <tr>
-                    <td>{{ fichaje[0] }}</td>
-                    <td>{{ fichaje[1] }}</td>
-                    <td>{{ fichaje[2] }}</td>
-                    <td>{{ fichaje[3] }}</td>
+                    <tr>
 
-                    <td>
-                        {% if fichaje[5] == "presencial" %}
-                            Presencial
-                        {% elif fichaje[5] == "teletrabajo" %}
-                            Teletrabajo
-                        {% else %}
-                            Sin especificar
-                        {% endif %}
-                    </td>
+                        <td>
+                            {{ fichaje[0] }}
+                        </td>
 
-                    <td>
-                        {% if fichaje[4] %}
-                            <!-- La firma almacenada se muestra como imagen -->
-                            <img
-                                src="{{ fichaje[4] }}"
-                                alt="Firma del empleado"
-                                class="firma-registro"
-                            >
-                        {% else %}
-                            <!-- Fichajes antiguos que no tenían firma -->
-                            Sin firma
-                        {% endif %}
-                    </td>
-                </tr>
+                        <td>
+                            {{ fichaje[1] }}
+                        </td>
+
+                        <td>
+                            {{ fichaje[2] }}
+                        </td>
+
+                        <td>
+                            {{ fichaje[3] }}
+                        </td>
+
+                        <td>
+
+                            {% if fichaje[5] == "presencial" %}
+
+                                Presencial
+
+                            {% elif fichaje[5] == "teletrabajo" %}
+
+                                Teletrabajo
+
+                            {% else %}
+
+                                Sin especificar
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if fichaje[4] %}
+
+                                <!-- Firma almacenada -->
+                                <img
+                                    src="{{ fichaje[4] }}"
+                                    alt="Firma del empleado"
+                                    class="firma-registro"
+                                >
+
+                            {% else %}
+
+                                Sin firma
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
 
                 {% endfor %}
 

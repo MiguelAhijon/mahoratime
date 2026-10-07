@@ -2,11 +2,21 @@
 <html lang="es">
 
 <head>
+
     <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Editar empleado</title>
 
-    <!-- CSS general de la aplicación -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
 </head>
 
 <body>
@@ -14,13 +24,25 @@
     <main class="contenedor">
 
         <h1>Editar empleado</h1>
-        <p class="subtitulo">Modificar datos del trabajador</p>
 
-        <!-- Formulario para modificar el nombre -->
+        <p class="subtitulo">
+            Modificar datos del trabajador
+        </p>
+
+
+        <!-- EDITAR EMPLEADO -->
+
         <form
             action="/admin/empleados/{{ empleado[0] }}/editar"
             method="POST"
         >
+
+            <!-- Protección CSRF -->
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
 
             <div class="campo">
 
@@ -28,7 +50,6 @@
                     Nombre del empleado
                 </label>
 
-                <!-- Mostramos automáticamente el nombre actual -->
                 <input
                     type="text"
                     id="nombre"
@@ -45,7 +66,7 @@
 
         </form>
 
-        <!-- Volvemos sin realizar cambios -->
+
         <div>
 
             <a href="/admin/empleados">

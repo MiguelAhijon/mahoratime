@@ -1,8 +1,13 @@
+import os
 from pathlib import Path
 
 from flask import Flask
 
-from backend.config import Config
+from backend.config import (
+    DevelopmentConfig,
+    ProductionConfig,
+)
+from backend.extensions import csrf, limiter
 
 from backend.routes.admin import admin_bp
 from backend.routes.auth import auth_bp
@@ -28,7 +33,30 @@ def create_app():
         static_url_path="/static",
     )
 
-    app.config.from_object(Config)
+    # ------------------------------------------
+    # SELECCIONAR ENTORNO
+    # ------------------------------------------
+
+    entorno = os.environ.get(
+        "APP_ENV",
+        "development"
+    ).lower()
+
+    if entorno == "production":
+        app.config.from_object(ProductionConfig)
+    else:
+        app.config.from_object(DevelopmentConfig)
+
+    # ------------------------------------------
+    # INICIALIZAR EXTENSIONES
+    # ------------------------------------------
+
+    csrf.init_app(app)
+    limiter.init_app(app)
+
+    # ------------------------------------------
+    # REGISTRAR BLUEPRINTS
+    # ------------------------------------------
 
     app.register_blueprint(fichajes_bp)
     app.register_blueprint(auth_bp)

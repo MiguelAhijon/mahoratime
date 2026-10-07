@@ -21,236 +21,244 @@
 
 <body>
 
-<main class="contenedor">
+    <main class="contenedor">
 
-    <h1>Incidencias</h1>
+        <h1>Incidencias</h1>
 
-    <p class="subtitulo">
-        Jornadas abiertas y correcciones administrativas
-    </p>
+        <p class="subtitulo">
+            Jornadas abiertas y correcciones administrativas
+        </p>
 
 
-    <!-- MENSAJES -->
-    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        <!-- MENSAJES -->
 
-        {% if mensajes %}
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
 
-            {% for categoria, mensaje in mensajes %}
+            {% if mensajes %}
 
-                <div class="mensaje {{ categoria }}">
-                    {{ mensaje }}
+                {% for categoria, mensaje in mensajes %}
+
+                    <div class="mensaje {{ categoria }}">
+                        {{ mensaje }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- JORNADAS ABIERTAS -->
+
+        <h2>Jornadas abiertas</h2>
+
+
+        {% if incidencias %}
+
+            {% for incidencia in incidencias %}
+
+                <div class="incidencia">
+
+                    <h3>
+                        {{ incidencia.nombre }}
+                    </h3>
+
+                    <p>
+                        <strong>Estado:</strong>
+                        Jornada abierta
+                    </p>
+
+                    <p>
+                        <strong>Entrada:</strong>
+                        {{ incidencia.fecha }}
+                        {{ incidencia.hora }}
+                    </p>
+
+                    <p>
+
+                        <strong>Modalidad:</strong>
+
+                        {% if incidencia.modalidad == "teletrabajo" %}
+
+                            Teletrabajo
+
+                        {% elif incidencia.modalidad == "presencial" %}
+
+                            Presencial
+
+                        {% else %}
+
+                            Sin especificar
+
+                        {% endif %}
+
+                    </p>
+
+                    <p>
+                        <strong>Tiempo transcurrido:</strong>
+                        {{ incidencia.tiempo_abierto }}
+                    </p>
+
+
+                    <h4>
+                        Corregir salida olvidada
+                    </h4>
+
+
+                    <form
+                        action="/admin/incidencias/{{ incidencia.fichaje_id }}/cerrar"
+                        method="POST"
+                    >
+
+                        <!-- Protección CSRF -->
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <div class="campo">
+
+                            <label>
+                                Fecha de salida
+                            </label>
+
+                            <input
+                                type="date"
+                                name="fecha_salida"
+                                min="{{ incidencia.fecha_hora[:10] }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label>
+                                Hora de salida
+                            </label>
+
+                            <input
+                                type="time"
+                                name="hora_salida"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="campo">
+
+                            <label>
+                                Motivo de la corrección
+                            </label>
+
+                            <input
+                                type="text"
+                                name="motivo"
+                                minlength="10"
+                                placeholder="Ej.: El trabajador olvidó registrar la salida"
+                                required
+                            >
+
+                        </div>
+
+
+                        <button type="submit">
+                            Registrar salida manual
+                        </button>
+
+                    </form>
+
                 </div>
 
+                <hr>
+
             {% endfor %}
+
+
+        {% else %}
+
+            <p>
+                No existen jornadas abiertas actualmente.
+            </p>
 
         {% endif %}
 
-    {% endwith %}
+
+        <!-- AUDITORÍA -->
+
+        <h2>
+            Historial de correcciones
+        </h2>
 
 
-    <!-- JORNADAS ABIERTAS -->
-    <h2>Jornadas abiertas</h2>
+        <table>
 
-
-    {% if incidencias %}
-
-        {% for incidencia in incidencias %}
-
-            <div class="incidencia">
-
-                <h3>
-                    {{ incidencia.nombre }}
-                </h3>
-
-
-                <p>
-                    <strong>Estado:</strong>
-                    Jornada abierta
-                </p>
-
-
-                <p>
-                    <strong>Entrada:</strong>
-
-                    {{ incidencia.fecha }}
-                    {{ incidencia.hora }}
-                </p>
-
-
-                <p>
-                    <strong>Modalidad:</strong>
-
-                    {% if incidencia.modalidad == "teletrabajo" %}
-
-                        Teletrabajo
-
-                    {% elif incidencia.modalidad == "presencial" %}
-
-                        Presencial
-
-                    {% else %}
-
-                        Sin especificar
-
-                    {% endif %}
-                </p>
-
-
-                <p>
-                    <strong>Tiempo transcurrido:</strong>
-                    {{ incidencia.tiempo_abierto }}
-                </p>
-
-
-                <h4>
-                    Corregir salida olvidada
-                </h4>
-
-
-                <form
-                    action="/admin/incidencias/{{ incidencia.fichaje_id }}/cerrar"
-                    method="POST"
-                >
-
-                    <div class="campo">
-
-                        <label>
-                            Fecha de salida
-                        </label>
-
-                        <input
-                            type="date"
-                            name="fecha_salida"
-                            min="{{ incidencia.fecha_hora[:10] }}"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="campo">
-
-                        <label>
-                            Hora de salida
-                        </label>
-
-                        <input
-                            type="time"
-                            name="hora_salida"
-                            required
-                        >
-
-                    </div>
-
-
-                    <div class="campo">
-
-                        <label>
-                            Motivo de la corrección
-                        </label>
-
-                        <input
-                            type="text"
-                            name="motivo"
-                            minlength="10"
-                            placeholder="Ej.: El trabajador olvidó registrar la salida"
-                            required
-                        >
-
-                    </div>
-
-
-                    <button type="submit">
-                        Registrar salida manual
-                    </button>
-
-                </form>
-
-            </div>
-
-            <hr>
-
-        {% endfor %}
-
-
-    {% else %}
-
-        <p>
-            No existen jornadas abiertas actualmente.
-        </p>
-
-    {% endif %}
-
-
-    <!-- AUDITORÍA -->
-    <h2>
-        Historial de correcciones
-    </h2>
-
-
-    <table>
-
-        <thead>
-
-            <tr>
-                <th>Empleado</th>
-                <th>Acción</th>
-                <th>Motivo</th>
-                <th>Fecha corrección</th>
-            </tr>
-
-        </thead>
-
-
-        <tbody>
-
-            {% for correccion in correcciones %}
+            <thead>
 
                 <tr>
-
-                    <td>
-                        {{ correccion[1] }}
-                    </td>
-
-                    <td>
-                        {{ correccion[2] }}
-                    </td>
-
-                    <td>
-                        {{ correccion[3] }}
-                    </td>
-
-                    <td>
-                        {{ correccion[4] }}
-                    </td>
-
+                    <th>Empleado</th>
+                    <th>Acción</th>
+                    <th>Motivo</th>
+                    <th>Fecha corrección</th>
                 </tr>
 
+            </thead>
 
-            {% else %}
+            <tbody>
 
-                <tr>
+                {% for correccion in correcciones %}
 
-                    <td colspan="4">
-                        Todavía no existen correcciones.
-                    </td>
+                    <tr>
 
-                </tr>
+                        <td>
+                            {{ correccion[1] }}
+                        </td>
 
-            {% endfor %}
+                        <td>
+                            {{ correccion[2] }}
+                        </td>
 
-        </tbody>
+                        <td>
+                            {{ correccion[3] }}
+                        </td>
 
-    </table>
+                        <td>
+                            {{ correccion[4] }}
+                        </td>
+
+                    </tr>
 
 
-    <div>
-        <a href="/admin">
-            ← Volver al panel
-        </a>
-    </div>
+                {% else %}
 
-</main>
+                    <tr>
+
+                        <td colspan="4">
+                            Todavía no existen correcciones.
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+
+        <div>
+
+            <a href="/admin">
+                ← Volver al panel
+            </a>
+
+        </div>
+
+    </main>
 
 </body>
 

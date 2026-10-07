@@ -23,22 +23,16 @@
 
     <main class="contenedor">
 
-        <!-- ====================================== -->
         <!-- CABECERA -->
-        <!-- ====================================== -->
 
-        <h1>
-            Control horario
-        </h1>
+        <h1>Control horario</h1>
 
         <p class="subtitulo">
             Registro de jornada laboral
         </p>
 
 
-        <!-- ====================================== -->
         <!-- MENSAJES -->
-        <!-- ====================================== -->
 
         {% with mensajes = get_flashed_messages(with_categories=true) %}
 
@@ -57,9 +51,7 @@
         {% endwith %}
 
 
-        <!-- ====================================== -->
         <!-- RELOJ -->
-        <!-- ====================================== -->
 
         <div class="fecha-hora">
 
@@ -70,15 +62,20 @@
         </div>
 
 
-        <!-- ====================================== -->
-        <!-- FORMULARIO -->
-        <!-- ====================================== -->
+        <!-- FORMULARIO DE FICHAJE -->
 
         <form
             action="/fichar"
             method="POST"
             id="formFichaje"
         >
+
+            <!-- Protección CSRF -->
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
 
 
             <!-- EMPLEADO -->
@@ -116,9 +113,7 @@
             </div>
 
 
-            <!-- ====================================== -->
             <!-- ESTADO ACTUAL -->
-            <!-- ====================================== -->
 
             <div
                 id="estadoEmpleado"
@@ -126,18 +121,14 @@
                 hidden
             >
 
-                <strong>
-                    Estado actual
-                </strong>
+                <strong>Estado actual</strong>
 
                 <p id="textoEstado"></p>
 
             </div>
 
 
-            <!-- ====================================== -->
             <!-- MODALIDAD -->
-            <!-- ====================================== -->
 
             <div
                 class="campo"
@@ -170,15 +161,11 @@
             </div>
 
 
-            <!-- ====================================== -->
             <!-- FIRMA -->
-            <!-- ====================================== -->
 
             <div class="firma">
 
-                <p>
-                    Firma del empleado
-                </p>
+                <p>Firma del empleado</p>
 
                 <canvas
                     id="canvasFirma"
@@ -202,9 +189,7 @@
             </div>
 
 
-            <!-- ====================================== -->
             <!-- BOTONES -->
-            <!-- ====================================== -->
 
             <div class="botones-fichaje">
 
@@ -218,7 +203,6 @@
                 >
                     Fichar entrada
                 </button>
-
 
                 <button
                     class="salida"
@@ -236,9 +220,7 @@
         </form>
 
 
-        <!-- ====================================== -->
         <!-- ADMINISTRACIÓN -->
-        <!-- ====================================== -->
 
         <div class="acceso-admin">
 
@@ -251,9 +233,7 @@
     </main>
 
 
-    <!-- ====================================== -->
     <!-- JAVASCRIPT -->
-    <!-- ====================================== -->
 
     <script
         src="{{ url_for('static', filename='js/reloj.js') }}"
