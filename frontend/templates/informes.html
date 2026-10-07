@@ -1,50 +1,71 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Informes</title>
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
-</head>
+{% extends "base_admin.html" %}
 
 
-<body>
-
-<main class="contenedor">
-
-    <!-- ======================================== -->
-    <!-- CABECERA -->
-    <!-- ======================================== -->
-
-    <h1>Informes</h1>
-
-    <p class="subtitulo">
-        Análisis de jornadas y horas trabajadas
-    </p>
+{% block admin_title %}
+    Informes | Administración
+{% endblock %}
 
 
-    <!-- ======================================== -->
-    <!-- FILTROS -->
-    <!-- ======================================== -->
+{% block admin_styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin-pages.css') }}"
+>
+{% endblock %}
 
-    <h2>Filtros</h2>
+
+{% block page_title %}
+    Informes
+{% endblock %}
+
+
+{% block admin_content %}
+
+<section class="admin-page-header">
+
+    <div>
+
+        <span class="admin-page-badge">
+            Analítica
+        </span>
+
+        <h2>
+            Informes de actividad
+        </h2>
+
+        <p>
+            Analiza las jornadas registradas y exporta
+            la información en diferentes formatos.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- FILTROS -->
+
+<section class="admin-card admin-filter-card">
+
+    <div class="admin-card-header">
+
+        <div>
+            <h3>Configurar informe</h3>
+            <p>Selecciona los datos que quieres analizar</p>
+        </div>
+
+        <span class="admin-card-header-icon">
+            ⌕
+        </span>
+
+    </div>
+
 
     <form
         action="/admin/informes"
         method="GET"
+        class="admin-filter-form"
     >
-
-        <!-- EMPLEADO -->
 
         <div class="campo">
 
@@ -78,8 +99,6 @@
 
         </div>
 
-
-        <!-- MODALIDAD -->
 
         <div class="campo">
 
@@ -119,8 +138,6 @@
         </div>
 
 
-        <!-- FECHA DESDE -->
-
         <div class="campo">
 
             <label for="desde">
@@ -136,8 +153,6 @@
 
         </div>
 
-
-        <!-- FECHA HASTA -->
 
         <div class="campo">
 
@@ -155,351 +170,381 @@
         </div>
 
 
-        <!-- BOTONES DEL FORMULARIO -->
+        <div class="admin-filter-actions">
 
-        <button type="submit">
-            Generar informe
-        </button>
+            <button
+                type="submit"
+                class="admin-button admin-button-primary"
+            >
+                Generar informe
+            </button>
 
-        <a href="/admin/informes">
-            Limpiar filtros
-        </a>
+            <a
+                href="/admin/informes"
+                class="admin-button admin-button-secondary"
+            >
+                Limpiar
+            </a>
+
+        </div>
 
     </form>
 
+</section>
 
-    <!-- ======================================== -->
-    <!-- EXPORTACIONES -->
-    <!-- ======================================== -->
 
-    <hr>
+<!-- EXPORTACIONES -->
 
-    <h2>Exportar informe</h2>
-
-    <div class="exportaciones">
-
-        <!-- CSV -->
-
-        <a
-            href="{{ url_for(
-                'informes.exportar_csv',
-                empleado=empleado_filtro,
-                modalidad=modalidad_filtro,
-                desde=fecha_desde,
-                hasta=fecha_hasta
-            ) }}"
-        >
-            Exportar CSV
-        </a>
-
-
-        <!-- EXCEL -->
-
-        <a
-            href="{{ url_for(
-                'informes.exportar_excel',
-                empleado=empleado_filtro,
-                modalidad=modalidad_filtro,
-                desde=fecha_desde,
-                hasta=fecha_hasta
-            ) }}"
-        >
-            Exportar Excel
-        </a>
-
-
-        <!-- PDF -->
-
-        <a
-            href="{{ url_for(
-                'informes.exportar_pdf',
-                empleado=empleado_filtro,
-                modalidad=modalidad_filtro,
-                desde=fecha_desde,
-                hasta=fecha_hasta
-            ) }}"
-        >
-            Exportar PDF
-        </a>
-
-    </div>
-
-
-    <!-- ======================================== -->
-    <!-- RESUMEN GENERAL -->
-    <!-- ======================================== -->
-
-    <h2>Resumen general</h2>
-
-    <div class="resumen-periodo">
-
-        <!-- DÍAS -->
-
-        <div class="dato-resumen">
-
-            <strong>
-                Días trabajados
-            </strong>
-
-            <p>
-                {{ resumen_general.dias_trabajados }}
-            </p>
-
-        </div>
-
-
-        <!-- TIEMPO TOTAL -->
-
-        <div class="dato-resumen">
-
-            <strong>
-                Tiempo total
-            </strong>
-
-            <p>
-                {{ resumen_general.tiempo_total }}
-            </p>
-
-        </div>
-
-
-        <!-- MEDIA -->
-
-        <div class="dato-resumen">
-
-            <strong>
-                Media diaria
-            </strong>
-
-            <p>
-                {{ resumen_general.media_diaria }}
-            </p>
-
-        </div>
-
-
-        <!-- TRAMOS -->
-
-        <div class="dato-resumen">
-
-            <strong>
-                Tramos
-            </strong>
-
-            <p>
-                {{ resumen_general.numero_tramos }}
-            </p>
-
-        </div>
-
-
-        <!-- PRESENCIAL -->
-
-        <div class="dato-resumen">
-
-            <strong>
-                Presencial
-            </strong>
-
-            <p>
-                {{ resumen_general.tiempo_presencial }}
-            </p>
-
-        </div>
-
-
-        <!-- TELETRABAJO -->
-
-        <div class="dato-resumen">
-
-            <strong>
-                Teletrabajo
-            </strong>
-
-            <p>
-                {{ resumen_general.tiempo_teletrabajo }}
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <!-- ======================================== -->
-    <!-- RESUMEN POR EMPLEADO -->
-    <!-- ======================================== -->
-
-    <h2>Resumen por empleado</h2>
-
-    <table>
-
-        <thead>
-
-            <tr>
-                <th>Empleado</th>
-                <th>Días</th>
-                <th>Tramos</th>
-                <th>Total</th>
-                <th>Media diaria</th>
-                <th>Presencial</th>
-                <th>Teletrabajo</th>
-            </tr>
-
-        </thead>
-
-
-        <tbody>
-
-            {% for empleado in resumen_empleados %}
-
-                <tr>
-
-                    <td>
-                        {{ empleado.nombre }}
-                    </td>
-
-                    <td>
-                        {{ empleado.dias_trabajados }}
-                    </td>
-
-                    <td>
-                        {{ empleado.numero_tramos }}
-                    </td>
-
-                    <td>
-                        {{ empleado.tiempo_total }}
-                    </td>
-
-                    <td>
-                        {{ empleado.media_diaria }}
-                    </td>
-
-                    <td>
-                        {{ empleado.tiempo_presencial }}
-                    </td>
-
-                    <td>
-                        {{ empleado.tiempo_teletrabajo }}
-                    </td>
-
-                </tr>
-
-            {% else %}
-
-                <tr>
-
-                    <td colspan="7">
-                        No existen datos para los filtros seleccionados.
-                    </td>
-
-                </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
-
-    <!-- ======================================== -->
-    <!-- DETALLE DE JORNADAS -->
-    <!-- ======================================== -->
-
-    <h2>Detalle de jornadas</h2>
-
-    <table>
-
-        <thead>
-
-            <tr>
-                <th>Empleado</th>
-                <th>Fecha</th>
-                <th>Entrada</th>
-                <th>Salida</th>
-                <th>Modalidad</th>
-                <th>Tiempo trabajado</th>
-            </tr>
-
-        </thead>
-
-
-        <tbody>
-
-            {% for jornada in jornadas %}
-
-                <tr>
-
-                    <td>
-                        {{ jornada.nombre }}
-                    </td>
-
-                    <td>
-                        {{ jornada.fecha }}
-                    </td>
-
-                    <td>
-                        {{ jornada.entrada }}
-                    </td>
-
-                    <td>
-                        {{ jornada.salida }}
-                    </td>
-
-                    <td>
-
-                        {% if jornada.modalidad == "presencial" %}
-
-                            Presencial
-
-                        {% elif jornada.modalidad == "teletrabajo" %}
-
-                            Teletrabajo
-
-                        {% else %}
-
-                            Sin especificar
-
-                        {% endif %}
-
-                    </td>
-
-                    <td>
-                        {{ jornada.duracion_texto }}
-                    </td>
-
-                </tr>
-
-            {% else %}
-
-                <tr>
-
-                    <td colspan="6">
-                        No existen jornadas para los filtros seleccionados.
-                    </td>
-
-                </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
-
-    <!-- ======================================== -->
-    <!-- VOLVER -->
-    <!-- ======================================== -->
+<div class="admin-section-header">
 
     <div>
+        <h3>Exportar información</h3>
+        <p>
+            Descarga el informe respetando los filtros actuales
+        </p>
+    </div>
 
-        <a href="/admin">
-            ← Volver al panel
-        </a>
+</div>
+
+
+<div class="report-export-grid">
+
+    <a
+        href="{{ url_for(
+            'informes.exportar_csv',
+            empleado=empleado_filtro,
+            modalidad=modalidad_filtro,
+            desde=fecha_desde,
+            hasta=fecha_hasta
+        ) }}"
+        class="report-export report-export-csv"
+    >
+
+        <span class="report-export-icon">
+            CSV
+        </span>
+
+        <span>
+            <strong>Exportar CSV</strong>
+            <span>Datos compatibles con hojas de cálculo</span>
+        </span>
+
+    </a>
+
+
+    <a
+        href="{{ url_for(
+            'informes.exportar_excel',
+            empleado=empleado_filtro,
+            modalidad=modalidad_filtro,
+            desde=fecha_desde,
+            hasta=fecha_hasta
+        ) }}"
+        class="report-export report-export-excel"
+    >
+
+        <span class="report-export-icon">
+            XLSX
+        </span>
+
+        <span>
+            <strong>Exportar Excel</strong>
+            <span>Informe estructurado en formato Excel</span>
+        </span>
+
+    </a>
+
+
+    <a
+        href="{{ url_for(
+            'informes.exportar_pdf',
+            empleado=empleado_filtro,
+            modalidad=modalidad_filtro,
+            desde=fecha_desde,
+            hasta=fecha_hasta
+        ) }}"
+        class="report-export report-export-pdf"
+    >
+
+        <span class="report-export-icon">
+            PDF
+        </span>
+
+        <span>
+            <strong>Exportar PDF</strong>
+            <span>Documento preparado para consulta</span>
+        </span>
+
+    </a>
+
+</div>
+
+
+<!-- RESUMEN GENERAL -->
+
+<div class="admin-section-header">
+
+    <div>
+        <h3>Resumen general</h3>
+        <p>Principales indicadores del periodo seleccionado</p>
+    </div>
+
+</div>
+
+
+<div class="report-summary-grid">
+
+    <article class="report-summary-item">
+        <span>Días trabajados</span>
+        <strong>{{ resumen_general.dias_trabajados }}</strong>
+    </article>
+
+    <article class="report-summary-item">
+        <span>Tiempo total</span>
+        <strong>{{ resumen_general.tiempo_total }}</strong>
+    </article>
+
+    <article class="report-summary-item">
+        <span>Media diaria</span>
+        <strong>{{ resumen_general.media_diaria }}</strong>
+    </article>
+
+    <article class="report-summary-item">
+        <span>Tramos</span>
+        <strong>{{ resumen_general.numero_tramos }}</strong>
+    </article>
+
+    <article class="report-summary-item">
+        <span>Presencial</span>
+        <strong>{{ resumen_general.tiempo_presencial }}</strong>
+    </article>
+
+    <article class="report-summary-item">
+        <span>Teletrabajo</span>
+        <strong>{{ resumen_general.tiempo_teletrabajo }}</strong>
+    </article>
+
+</div>
+
+
+<!-- RESUMEN POR EMPLEADO -->
+
+<section class="admin-card">
+
+    <div class="admin-card-header">
+
+        <div>
+            <h3>Resumen por empleado</h3>
+            <p>Comparativa de actividad individual</p>
+        </div>
+
+        <span class="admin-card-count">
+            {{ resumen_empleados|length }} empleados
+        </span>
 
     </div>
 
-</main>
 
-</body>
+    <div class="admin-table-wrapper">
 
-</html>
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+                    <th>Empleado</th>
+                    <th>Días</th>
+                    <th>Tramos</th>
+                    <th>Total</th>
+                    <th>Media diaria</th>
+                    <th>Presencial</th>
+                    <th>Teletrabajo</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for empleado in resumen_empleados %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="admin-empleado">
+
+                                <div class="admin-empleado-avatar">
+                                    {{ empleado.nombre[0]|upper }}
+                                </div>
+
+                                <strong>
+                                    {{ empleado.nombre }}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+                            {{ empleado.dias_trabajados }}
+                        </td>
+
+                        <td>
+                            {{ empleado.numero_tramos }}
+                        </td>
+
+                        <td>
+                            <span class="time-pill">
+                                {{ empleado.tiempo_total }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ empleado.media_diaria }}
+                        </td>
+
+                        <td>
+                            {{ empleado.tiempo_presencial }}
+                        </td>
+
+                        <td>
+                            {{ empleado.tiempo_teletrabajo }}
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="7">
+                            No existen datos para los filtros seleccionados.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- DETALLE -->
+
+<section class="admin-card admin-section-spacing">
+
+    <div class="admin-card-header">
+
+        <div>
+            <h3>Detalle de jornadas</h3>
+            <p>Información utilizada para generar el informe</p>
+        </div>
+
+        <span class="admin-card-count">
+            {{ jornadas|length }} jornadas
+        </span>
+
+    </div>
+
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+                    <th>Empleado</th>
+                    <th>Fecha</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th>Modalidad</th>
+                    <th>Tiempo trabajado</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for jornada in jornadas %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ jornada.nombre }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ jornada.fecha }}
+                        </td>
+
+                        <td>
+                            <span class="time-value">
+                                {{ jornada.entrada }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="time-value">
+                                {{ jornada.salida }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            {% if jornada.modalidad == "presencial" %}
+
+                                <span class="badge badge-presencial">
+                                    Presencial
+                                </span>
+
+                            {% elif jornada.modalidad == "teletrabajo" %}
+
+                                <span class="badge badge-teletrabajo">
+                                    Teletrabajo
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-neutral">
+                                    Sin especificar
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            <span class="time-pill">
+                                {{ jornada.duracion_texto }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            No existen jornadas para los filtros seleccionados.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

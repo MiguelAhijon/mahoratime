@@ -1,0 +1,1418 @@
+/* =========================================================
+   MAIS INFORMÁTICA
+   PANEL DE ADMINISTRACIÓN
+   ========================================================= */
+
+
+/* =========================================================
+   1. ESTRUCTURA GENERAL
+   ========================================================= */
+
+.admin-body {
+    background: #f5f7fb;
+}
+
+.admin-layout {
+    min-height: 100vh;
+
+    display: grid;
+    grid-template-columns: 255px minmax(0, 1fr);
+}
+
+
+/* =========================================================
+   2. SIDEBAR
+   ========================================================= */
+
+.admin-sidebar {
+    position: fixed;
+    z-index: 50;
+
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: 255px;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 22px 16px;
+
+    overflow-y: auto;
+
+    color: white;
+
+    background:
+        radial-gradient(
+            circle at 20% 0%,
+            rgba(59, 130, 246, 0.20),
+            transparent 25%
+        ),
+        linear-gradient(
+            180deg,
+            #0f172a 0%,
+            #111c36 55%,
+            #172554 100%
+        );
+
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+
+/* =========================================================
+   3. MARCA
+   ========================================================= */
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    min-height: 56px;
+
+    padding: 7px 8px 20px;
+
+    margin-bottom: 15px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-brand-icon {
+    width: 39px;
+    height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 11px;
+
+    color: white;
+    background: rgba(255, 255, 255, 0.09);
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.admin-brand-text {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-brand-text strong {
+    overflow: hidden;
+
+    color: white;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-brand-text span {
+    margin-top: 2px;
+
+    color: #7f8da8;
+
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   4. NAVEGACIÓN
+   ========================================================= */
+
+.admin-menu {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.admin-menu-label {
+    display: block;
+
+    margin: 12px 11px 7px;
+
+    color: #64748b;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+}
+
+.admin-menu-link {
+    min-height: 43px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    padding: 0 12px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    color: #aab6ca;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-menu-link:hover {
+    color: white;
+
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-menu-link.activo {
+    color: white;
+
+    border-color: rgba(96, 165, 250, 0.15);
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(37, 99, 235, 0.24),
+            rgba(37, 99, 235, 0.10)
+        );
+}
+
+.admin-menu-icon {
+    width: 29px;
+    height: 29px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 8px;
+
+    color: #8da2c3;
+    background: rgba(255, 255, 255, 0.045);
+
+    font-size: 13px;
+}
+
+.admin-menu-link.activo .admin-menu-icon {
+    color: #bfdbfe;
+
+    background: rgba(59, 130, 246, 0.18);
+}
+
+.admin-menu-separador {
+    height: 1px;
+
+    margin: 14px 8px;
+
+    background: rgba(255, 255, 255, 0.07);
+}
+
+
+/* =========================================================
+   5. FOOTER SIDEBAR
+   ========================================================= */
+
+.admin-sidebar-footer {
+    margin-top: auto;
+
+    padding-top: 18px;
+}
+
+.admin-logout-form {
+    margin: 3px 0 0;
+}
+
+.admin-logout {
+    width: 100%;
+    min-height: 43px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    padding: 0 12px;
+
+    border: 0;
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    color: #aab6ca;
+    background: transparent;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-align: left;
+}
+
+.admin-logout:hover {
+    color: #fecaca;
+
+    background: rgba(220, 38, 38, 0.10);
+}
+
+
+/* =========================================================
+   6. ZONA PRINCIPAL
+   ========================================================= */
+
+.admin-main {
+    min-width: 0;
+
+    grid-column: 2;
+}
+
+
+/* =========================================================
+   7. TOPBAR
+   ========================================================= */
+
+.admin-topbar {
+    min-height: 78px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 25px;
+
+    padding: 0 34px;
+
+    border-bottom: 1px solid var(--color-border);
+
+    background: rgba(255, 255, 255, 0.90);
+
+    backdrop-filter: blur(14px);
+}
+
+.admin-topbar-contexto {
+    margin: 0 0 3px;
+
+    color: var(--color-text-soft);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.admin-topbar-title {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-size: 20px;
+    font-weight: 750;
+
+    letter-spacing: -0.025em;
+}
+
+
+/* =========================================================
+   8. USUARIO
+   ========================================================= */
+
+.admin-user {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.admin-user-avatar {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    color: var(--color-primary-dark);
+    background: var(--color-primary-light);
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.admin-user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-user-info strong {
+    font-size: 11px;
+}
+
+.admin-user-info span {
+    margin-top: 2px;
+
+    color: var(--color-text-soft);
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   9. CONTENIDO
+   ========================================================= */
+
+.admin-content {
+    width: 100%;
+    max-width: 1600px;
+
+    margin: 0 auto;
+
+    padding: 30px 34px 45px;
+}
+
+
+/* =========================================================
+   10. CABECERA DE PÁGINA
+   ========================================================= */
+
+.admin-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+.admin-page-header h2 {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-size: 24px;
+    font-weight: 750;
+
+    letter-spacing: -0.035em;
+}
+
+.admin-page-header p {
+    max-width: 700px;
+
+    margin: 7px 0 0;
+
+    color: var(--color-text-soft);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.admin-page-badge {
+    display: inline-flex;
+
+    margin-bottom: 7px;
+    padding: 5px 8px;
+
+    border-radius: 999px;
+
+    color: var(--color-primary-dark);
+    background: var(--color-primary-light);
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+
+/* =========================================================
+   11. KPI
+   ========================================================= */
+
+.admin-kpi-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+
+    margin-bottom: 22px;
+}
+
+.admin-kpi-grid-3 {
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+}
+
+.admin-kpi {
+    position: relative;
+
+    min-width: 0;
+
+    padding: 19px;
+
+    overflow: hidden;
+
+    border: 1px solid var(--color-border);
+    border-radius: 15px;
+
+    background: white;
+
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.admin-kpi-label {
+    color: var(--color-text-soft);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+}
+
+.admin-kpi-icon {
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 9px;
+
+    color: var(--color-primary);
+    background: var(--color-primary-light);
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.admin-kpi-icon-success {
+    color: var(--color-success);
+    background: var(--color-success-light);
+}
+
+.admin-kpi-icon-neutral {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+.admin-kpi-value {
+    display: block;
+
+    margin-top: 14px;
+
+    color: var(--color-text);
+
+    font-size: 27px;
+    font-weight: 760;
+
+    letter-spacing: -0.04em;
+}
+
+.admin-kpi-description {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--color-text-light);
+
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   12. TARJETAS
+   ========================================================= */
+
+.admin-card {
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    background: white;
+
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-card-header {
+    min-height: 66px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 15px 20px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.admin-card-header h3 {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.admin-card-header p {
+    margin: 4px 0 0;
+
+    color: var(--color-text-soft);
+
+    font-size: 10px;
+}
+
+.admin-card-count {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 28px;
+
+    padding: 0 10px;
+
+    border-radius: 999px;
+
+    color: var(--color-text-soft);
+    background: var(--color-surface-soft);
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.admin-card-header-icon {
+    width: 31px;
+    height: 31px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    color: var(--color-primary);
+    background: var(--color-primary-light);
+
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.admin-card-body {
+    padding: 22px;
+}
+
+.admin-section-spacing {
+    margin-top: 22px;
+}
+
+
+/* =========================================================
+   13. TABLAS
+   ========================================================= */
+
+.admin-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    min-width: 760px;
+
+    margin: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    box-shadow: none;
+}
+
+.admin-table thead {
+    background: #f8fafc;
+}
+
+.admin-table th {
+    padding: 11px 17px;
+
+    border-bottom: 1px solid var(--color-border);
+
+    color: var(--color-text-soft);
+
+    font-size: 9px;
+}
+
+.admin-table td {
+    padding: 13px 17px;
+
+    font-size: 11px;
+}
+
+.admin-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.admin-table-actions-title {
+    text-align: right;
+}
+
+
+/* =========================================================
+   14. EMPLEADO
+   ========================================================= */
+
+.admin-empleado {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.admin-empleado-avatar {
+    width: 31px;
+    height: 31px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 9px;
+
+    color: var(--color-primary-dark);
+    background: var(--color-primary-light);
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.admin-empleado-data {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-empleado strong {
+    font-size: 11px;
+}
+
+.admin-empleado-data span {
+    margin-top: 2px;
+
+    color: var(--color-text-light);
+
+    font-size: 9px;
+}
+
+.admin-id {
+    display: inline-flex;
+
+    padding: 5px 8px;
+
+    border-radius: 7px;
+
+    color: #64748b;
+    background: #f1f5f9;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   15. BADGES
+   ========================================================= */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 25px;
+
+    padding: 0 8px;
+
+    border-radius: 999px;
+
+    font-size: 9px;
+    font-weight: 750;
+
+    white-space: nowrap;
+}
+
+.badge-entrada {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.badge-salida {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.badge-presencial {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.badge-teletrabajo {
+    color: #6d28d9;
+    background: #ede9fe;
+}
+
+.badge-neutral {
+    color: #475569;
+    background: #f1f5f9;
+}
+
+
+/* =========================================================
+   16. ESTADOS ACTIVO / INACTIVO
+   ========================================================= */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    min-height: 26px;
+
+    padding: 0 9px;
+
+    border-radius: 999px;
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+}
+
+.status-active {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.status-active .status-dot {
+    background: #22c55e;
+}
+
+.status-inactive {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+.status-inactive .status-dot {
+    background: #94a3b8;
+}
+
+
+/* =========================================================
+   17. FIRMA
+   ========================================================= */
+
+.admin-firma {
+    width: 82px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+
+    background: white;
+}
+
+.admin-firma img {
+    max-width: 75px;
+    max-height: 32px;
+
+    object-fit: contain;
+}
+
+.admin-sin-firma {
+    color: var(--color-text-light);
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   18. FORMULARIOS ADMIN
+   ========================================================= */
+
+.admin-form {
+    width: 100%;
+}
+
+.admin-field {
+    margin-bottom: 18px;
+}
+
+.admin-field-help {
+    display: block;
+
+    margin-top: 7px;
+
+    color: var(--color-text-light);
+
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.admin-form-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 9px;
+
+    padding-top: 5px;
+}
+
+
+/* =========================================================
+   19. BOTONES ADMIN
+   ========================================================= */
+
+.admin-button {
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 0 15px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.admin-button-primary {
+    color: white;
+
+    border-color: var(--color-primary);
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--color-primary),
+            var(--color-primary-dark)
+        );
+
+    box-shadow:
+        0 5px 14px rgba(37, 99, 235, 0.16);
+}
+
+.admin-button-primary:hover {
+    color: white;
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 8px 18px rgba(37, 99, 235, 0.22);
+}
+
+.admin-button-secondary {
+    color: var(--color-text-soft);
+
+    border-color: var(--color-border);
+
+    background: white;
+}
+
+.admin-button-secondary:hover {
+    color: var(--color-text);
+
+    border-color: var(--color-border-dark);
+
+    background: #f8fafc;
+}
+
+.admin-button-icon {
+    font-size: 16px;
+    line-height: 1;
+}
+
+
+/* =========================================================
+   20. ACCIONES DE TABLA
+   ========================================================= */
+
+.admin-table-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 6px;
+}
+
+.admin-table-actions form {
+    margin: 0;
+}
+
+.admin-action-button {
+    min-height: 30px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 10px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    color: #475569;
+    background: white;
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.admin-action-button:hover {
+    color: var(--color-primary-dark);
+
+    border-color: #bfdbfe;
+
+    background: var(--color-primary-light);
+}
+
+.admin-action-danger {
+    color: #b91c1c;
+
+    border-color: #fecaca;
+
+    background: #fffafa;
+}
+
+.admin-action-danger:hover {
+    color: #991b1b;
+
+    border-color: #fca5a5;
+
+    background: #fef2f2;
+}
+
+.admin-action-success {
+    color: #15803d;
+
+    border-color: #bbf7d0;
+
+    background: #f7fff9;
+}
+
+.admin-action-success:hover {
+    color: #166534;
+
+    border-color: #86efac;
+
+    background: #f0fdf4;
+}
+
+
+/* =========================================================
+   21. EMPLEADOS - DOS COLUMNAS
+   ========================================================= */
+
+.admin-two-columns {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.35fr)
+        minmax(280px, 0.65fr);
+
+    gap: 18px;
+}
+
+.admin-info-card {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 14px;
+
+    padding: 21px;
+
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #eff6ff,
+            #ffffff
+        );
+}
+
+.admin-info-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 10px;
+
+    color: var(--color-primary);
+    background: white;
+
+    box-shadow: var(--shadow-sm);
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.admin-info-card h3 {
+    margin: 2px 0 7px;
+
+    font-size: 12px;
+}
+
+.admin-info-card p {
+    margin: 0;
+
+    color: var(--color-text-soft);
+
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.admin-info-points {
+    display: grid;
+
+    gap: 8px;
+
+    margin-top: 15px;
+}
+
+.admin-info-points span {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: #475569;
+
+    font-size: 9px;
+}
+
+.admin-info-points b {
+    color: var(--color-success);
+}
+
+
+/* =========================================================
+   22. EDITAR EMPLEADO
+   ========================================================= */
+
+.admin-edit-layout {
+    display: grid;
+
+    grid-template-columns:
+        260px minmax(0, 650px);
+
+    align-items: start;
+
+    gap: 18px;
+}
+
+.admin-profile-card {
+    padding: 25px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+
+    background: white;
+
+    box-shadow: var(--shadow-sm);
+
+    text-align: center;
+}
+
+.admin-profile-avatar {
+    width: 64px;
+    height: 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 14px;
+
+    border-radius: 18px;
+
+    color: var(--color-primary-dark);
+    background: var(--color-primary-light);
+
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.admin-profile-card h3 {
+    margin: 0 0 9px;
+
+    font-size: 15px;
+}
+
+.admin-profile-divider {
+    height: 1px;
+
+    margin: 20px 0;
+
+    background: var(--color-border);
+}
+
+.admin-profile-card p {
+    margin: 0;
+
+    color: var(--color-text-soft);
+
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   23. ESTADO VACÍO
+   ========================================================= */
+
+.admin-empty {
+    padding: 55px 25px;
+
+    text-align: center;
+}
+
+.admin-empty-icon {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 13px;
+
+    border-radius: 13px;
+
+    color: var(--color-primary);
+    background: var(--color-primary-light);
+
+    font-size: 18px;
+}
+
+.admin-empty h4 {
+    margin: 0;
+
+    font-size: 13px;
+}
+
+.admin-empty p {
+    margin: 6px 0 0;
+
+    color: var(--color-text-soft);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   24. RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .admin-kpi-grid,
+    .admin-kpi-grid-3 {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-two-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 850px) {
+
+    .admin-layout {
+        display: block;
+    }
+
+    .admin-sidebar {
+        position: static;
+
+        width: 100%;
+        height: auto;
+
+        padding: 14px;
+    }
+
+    .admin-brand {
+        margin-bottom: 8px;
+        padding-bottom: 14px;
+    }
+
+    .admin-menu {
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .admin-menu-label,
+    .admin-menu-separador {
+        display: none;
+    }
+
+    .admin-sidebar-footer {
+        display: flex;
+
+        gap: 5px;
+
+        margin-top: 10px;
+        padding-top: 10px;
+
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .admin-sidebar-footer > * {
+        flex: 1;
+    }
+
+    .admin-main {
+        width: 100%;
+    }
+
+    .admin-topbar {
+        padding: 0 20px;
+    }
+
+    .admin-content {
+        padding: 24px 20px 40px;
+    }
+
+    .admin-edit-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-profile-card {
+        text-align: left;
+    }
+
+    .admin-profile-avatar {
+        margin-left: 0;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .admin-menu {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-menu-link span:last-child {
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .admin-user-info {
+        display: none;
+    }
+
+    .admin-content {
+        padding: 20px 12px 35px;
+    }
+
+    .admin-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-kpi-grid,
+    .admin-kpi-grid-3 {
+        grid-template-columns: 1fr 1fr;
+
+        gap: 9px;
+    }
+
+    .admin-kpi {
+        padding: 14px;
+    }
+
+    .admin-kpi-value {
+        font-size: 22px;
+    }
+
+    .admin-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .admin-form-actions .admin-button {
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 420px) {
+
+    .admin-kpi-grid,
+    .admin-kpi-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}

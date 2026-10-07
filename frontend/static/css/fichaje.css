@@ -1,0 +1,627 @@
+/* =========================================================
+   PANTALLA DE FICHAJE
+   ========================================================= */
+
+.fichaje-body {
+    background:
+        radial-gradient(
+            circle at 15% 0%,
+            rgba(37, 99, 235, 0.08),
+            transparent 28%
+        ),
+        var(--color-background);
+}
+
+.fichaje-page {
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* CABECERA */
+
+.fichaje-header {
+    min-height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 40px;
+
+    background: rgba(255, 255, 255, 0.92);
+
+    border-bottom: 1px solid var(--color-border);
+
+    backdrop-filter: blur(12px);
+}
+
+.fichaje-brand {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+}
+
+.fichaje-brand-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    color: white;
+    background: var(--color-primary);
+
+    font-size: 14px;
+    font-weight: 800;
+
+    box-shadow:
+        0 6px 16px rgba(37, 99, 235, 0.20);
+}
+
+.fichaje-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.fichaje-brand-text strong {
+    font-size: 15px;
+}
+
+.fichaje-brand-text span {
+    margin-top: 2px;
+
+    color: var(--color-text-soft);
+
+    font-size: 12px;
+}
+
+.acceso-admin-link {
+    min-height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 16px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+
+    color: var(--color-text);
+    background: var(--color-surface);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    box-shadow: var(--shadow-sm);
+}
+
+.acceso-admin-link:hover {
+    color: var(--color-primary);
+
+    border-color: #bfdbfe;
+
+    background: var(--color-primary-light);
+}
+
+
+/* CONTENIDO */
+
+.fichaje-main {
+    width: 100%;
+    flex: 1;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    padding: 42px 22px;
+}
+
+.fichaje-panel {
+    width: min(100%, 760px);
+
+    padding: 38px;
+
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: var(--radius-xl);
+
+    background: var(--color-surface);
+
+    box-shadow: var(--shadow-lg);
+}
+
+
+/* CABECERA PANEL */
+
+.fichaje-panel-header {
+    margin-bottom: 28px;
+}
+
+.etiqueta-superior {
+    display: inline-flex;
+
+    margin-bottom: 10px;
+    padding: 6px 10px;
+
+    border-radius: 999px;
+
+    color: var(--color-primary-dark);
+    background: var(--color-primary-light);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.fichaje-panel-header h1 {
+    margin: 0;
+
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 750;
+
+    letter-spacing: -0.035em;
+}
+
+.fichaje-panel-header p {
+    max-width: 600px;
+
+    margin: 10px 0 0;
+
+    color: var(--color-text-soft);
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* RELOJ */
+
+.reloj-card {
+    position: relative;
+
+    margin-bottom: 28px;
+    padding: 25px 28px;
+
+    overflow: hidden;
+
+    border: 1px solid #dbeafe;
+    border-radius: var(--radius-lg);
+
+    background:
+        linear-gradient(
+            135deg,
+            #eff6ff 0%,
+            #ffffff 100%
+        );
+}
+
+.reloj-card::after {
+    content: "";
+
+    position: absolute;
+    top: -50px;
+    right: -35px;
+
+    width: 150px;
+    height: 150px;
+
+    border-radius: 50%;
+
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.reloj-fecha {
+    position: relative;
+    z-index: 1;
+
+    margin: 0 0 3px;
+
+    color: var(--color-text-soft);
+
+    font-size: 14px;
+}
+
+.reloj-hora {
+    position: relative;
+    z-index: 1;
+
+    margin: 0;
+
+    font-size: clamp(38px, 7vw, 52px);
+    line-height: 1.15;
+
+    letter-spacing: -0.045em;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.reloj-indicador {
+    position: relative;
+    z-index: 1;
+
+    display: inline-block;
+
+    margin-top: 8px;
+
+    color: var(--color-primary);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+}
+
+
+/* FORMULARIO */
+
+.fichaje-form {
+    display: grid;
+
+    gap: 20px;
+}
+
+.fichaje-form .campo {
+    margin: 0;
+}
+
+
+/* ESTADO */
+
+.estado-empleado {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    margin: 0;
+    padding: 14px 16px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background: var(--color-surface-soft);
+}
+
+.estado-empleado[hidden] {
+    display: none;
+}
+
+.estado-empleado-icono {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    color: var(--color-success);
+    background: var(--color-success-light);
+
+    font-size: 12px;
+}
+
+.estado-empleado-label {
+    display: block;
+
+    margin-bottom: 2px;
+
+    color: var(--color-text-soft);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+}
+
+.estado-empleado p {
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* FIRMA */
+
+.firma {
+    margin: 2px 0 0;
+    padding: 20px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    background: var(--color-surface-soft);
+
+    text-align: left;
+}
+
+.firma-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 14px;
+}
+
+.firma-titulo {
+    display: block;
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.firma-ayuda {
+    margin: 5px 0 0;
+
+    color: var(--color-text-soft);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.boton-borrar-firma {
+    flex-shrink: 0;
+
+    padding: 8px 12px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    color: var(--color-text-soft);
+    background: var(--color-surface);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.boton-borrar-firma:hover {
+    color: var(--color-danger);
+
+    border-color: #fecaca;
+
+    background: var(--color-danger-light);
+}
+
+.firma-canvas-wrapper {
+    position: relative;
+
+    overflow: hidden;
+
+    border: 1px dashed #94a3b8;
+    border-radius: var(--radius-md);
+
+    background: white;
+}
+
+#canvasFirma {
+    position: relative;
+    z-index: 2;
+
+    display: block;
+
+    width: 100%;
+    height: 160px;
+
+    border: 0;
+
+    background: transparent;
+
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.firma-placeholder {
+    position: absolute;
+    z-index: 1;
+
+    left: 50%;
+    bottom: 14px;
+
+    transform: translateX(-50%);
+
+    color: #cbd5e1;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    pointer-events: none;
+}
+
+
+/* BOTONES */
+
+.botones-fichaje {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+.botones-fichaje button {
+    min-height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 11px;
+
+    padding: 12px 18px;
+
+    border: 0;
+    border-radius: var(--radius-md);
+
+    cursor: pointer;
+
+    box-shadow: var(--shadow-sm);
+}
+
+.botones-fichaje button:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+
+.botones-fichaje .entrada {
+    color: white;
+
+    background: var(--color-success);
+}
+
+.botones-fichaje .entrada:not(:disabled):hover {
+    background: var(--color-success-dark);
+}
+
+.botones-fichaje .salida {
+    color: white;
+
+    background: var(--color-danger);
+}
+
+.botones-fichaje .salida:not(:disabled):hover {
+    background: var(--color-danger-dark);
+}
+
+.botones-fichaje button:disabled {
+    opacity: 0.42;
+
+    cursor: not-allowed;
+
+    transform: none;
+}
+
+.boton-fichaje-icono {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.16);
+
+    font-size: 18px;
+}
+
+.botones-fichaje button > span:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.botones-fichaje button strong {
+    font-size: 14px;
+}
+
+.botones-fichaje button small {
+    margin-top: 2px;
+
+    opacity: 0.8;
+
+    font-size: 11px;
+}
+
+
+/* FOOTER */
+
+.fichaje-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 18px 22px 24px;
+
+    color: var(--color-text-light);
+
+    font-size: 11px;
+}
+
+.fichaje-footer-separador {
+    color: #cbd5e1;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    .fichaje-header {
+        min-height: 68px;
+
+        padding: 0 18px;
+    }
+
+    .fichaje-brand-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .fichaje-brand-text span {
+        display: none;
+    }
+
+    .acceso-admin-link {
+        min-height: 36px;
+
+        padding: 0 12px;
+
+        font-size: 12px;
+    }
+
+    .fichaje-main {
+        padding: 20px 12px;
+    }
+
+    .fichaje-panel {
+        padding: 24px 18px;
+
+        border-radius: 18px;
+    }
+
+    .reloj-card {
+        padding: 20px;
+    }
+
+    .firma {
+        padding: 15px;
+    }
+
+    .firma-header {
+        flex-direction: column;
+
+        gap: 10px;
+    }
+
+    .boton-borrar-firma {
+        width: 100%;
+    }
+
+    .botones-fichaje {
+        grid-template-columns: 1fr;
+    }
+}

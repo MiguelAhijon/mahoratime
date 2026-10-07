@@ -1,122 +1,178 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base_admin.html" %}
 
-<head>
 
-    <meta charset="UTF-8">
+{% block admin_title %}
+    Incidencias | Administración
+{% endblock %}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
 
-    <title>Incidencias</title>
+{% block admin_styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin-pages.css') }}"
+>
+{% endblock %}
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
 
-</head>
+{% block page_title %}
+    Incidencias
+{% endblock %}
 
-<body>
 
-    <main class="contenedor">
+{% block admin_content %}
 
-        <h1>Incidencias</h1>
+<section class="admin-page-header">
 
-        <p class="subtitulo">
-            Jornadas abiertas y correcciones administrativas
+    <div>
+
+        <span class="admin-page-badge">
+            Supervisión
+        </span>
+
+        <h2>
+            Incidencias de jornada
+        </h2>
+
+        <p>
+            Detecta jornadas que continúan abiertas y registra
+            correcciones administrativas con trazabilidad.
         </p>
 
+    </div>
 
-        <!-- MENSAJES -->
+</section>
 
-        {% with mensajes = get_flashed_messages(with_categories=true) %}
 
-            {% if mensajes %}
+<div class="admin-section-header">
 
-                {% for categoria, mensaje in mensajes %}
+    <div>
+        <h3>Jornadas abiertas</h3>
+        <p>
+            Empleados que tienen una entrada sin salida registrada
+        </p>
+    </div>
 
-                    <div class="mensaje {{ categoria }}">
-                        {{ mensaje }}
+    <span class="admin-card-count">
+        {{ incidencias|length }} abiertas
+    </span>
+
+</div>
+
+
+{% if incidencias %}
+
+    <div class="incident-grid">
+
+        {% for incidencia in incidencias %}
+
+            <article class="incident-card">
+
+                <div class="incident-card-top">
+
+                    <div class="incident-person">
+
+                        <div class="incident-avatar">
+                            {{ incidencia.nombre[0]|upper }}
+                        </div>
+
+                        <div>
+                            <h3>
+                                {{ incidencia.nombre }}
+                            </h3>
+
+                            <span>
+                                Requiere revisión
+                            </span>
+                        </div>
+
                     </div>
 
-                {% endfor %}
 
-            {% endif %}
+                    <span class="incident-status">
 
-        {% endwith %}
+                        <span class="incident-status-dot"></span>
 
-
-        <!-- JORNADAS ABIERTAS -->
-
-        <h2>Jornadas abiertas</h2>
-
-
-        {% if incidencias %}
-
-            {% for incidencia in incidencias %}
-
-                <div class="incidencia">
-
-                    <h3>
-                        {{ incidencia.nombre }}
-                    </h3>
-
-                    <p>
-                        <strong>Estado:</strong>
                         Jornada abierta
-                    </p>
 
-                    <p>
-                        <strong>Entrada:</strong>
-                        {{ incidencia.fecha }}
-                        {{ incidencia.hora }}
-                    </p>
+                    </span>
 
-                    <p>
-
-                        <strong>Modalidad:</strong>
-
-                        {% if incidencia.modalidad == "teletrabajo" %}
-
-                            Teletrabajo
-
-                        {% elif incidencia.modalidad == "presencial" %}
-
-                            Presencial
-
-                        {% else %}
-
-                            Sin especificar
-
-                        {% endif %}
-
-                    </p>
-
-                    <p>
-                        <strong>Tiempo transcurrido:</strong>
-                        {{ incidencia.tiempo_abierto }}
-                    </p>
+                </div>
 
 
-                    <h4>
-                        Corregir salida olvidada
-                    </h4>
+                <div class="incident-data">
+
+                    <div class="incident-data-item">
+
+                        <span>Entrada</span>
+
+                        <strong>
+                            {{ incidencia.fecha }}
+                            {{ incidencia.hora }}
+                        </strong>
+
+                    </div>
 
 
-                    <form
-                        action="/admin/incidencias/{{ incidencia.fichaje_id }}/cerrar"
-                        method="POST"
+                    <div class="incident-data-item">
+
+                        <span>Modalidad</span>
+
+                        <strong>
+
+                            {% if incidencia.modalidad == "teletrabajo" %}
+                                Teletrabajo
+                            {% elif incidencia.modalidad == "presencial" %}
+                                Presencial
+                            {% else %}
+                                Sin especificar
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="incident-data-item">
+
+                        <span>Tiempo abierto</span>
+
+                        <strong>
+                            {{ incidencia.tiempo_abierto }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    action="/admin/incidencias/{{ incidencia.fichaje_id }}/cerrar"
+                    method="POST"
+                    class="incident-form"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
                     >
 
-                        <!-- Protección CSRF -->
-                        <input
-                            type="hidden"
-                            name="csrf_token"
-                            value="{{ csrf_token() }}"
-                        >
+
+                    <div class="incident-form-title">
+
+                        <strong>
+                            Registrar salida olvidada
+                        </strong>
+
+                        <span>
+                            La corrección quedará registrada
+                            en el historial de auditoría.
+                        </span>
+
+                    </div>
+
+
+                    <div class="incident-fields">
 
                         <div class="campo">
 
@@ -149,7 +205,7 @@
                         </div>
 
 
-                        <div class="campo">
+                        <div class="campo incident-reason">
 
                             <label>
                                 Motivo de la corrección
@@ -165,37 +221,77 @@
 
                         </div>
 
-
-                        <button type="submit">
-                            Registrar salida manual
-                        </button>
-
-                    </form>
-
-                </div>
-
-                <hr>
-
-            {% endfor %}
+                    </div>
 
 
-        {% else %}
+                    <button
+                        type="submit"
+                        class="admin-button admin-button-primary"
+                    >
+                        Registrar salida manual
+                    </button>
+
+                </form>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="all-good-card">
+
+        <div class="all-good-icon">
+            ✓
+        </div>
+
+        <div>
+
+            <h3>
+                Todo en orden
+            </h3>
 
             <p>
                 No existen jornadas abiertas actualmente.
             </p>
 
-        {% endif %}
+        </div>
+
+    </div>
+
+{% endif %}
 
 
-        <!-- AUDITORÍA -->
+<!-- HISTORIAL -->
 
-        <h2>
-            Historial de correcciones
-        </h2>
+<section class="admin-card">
+
+    <div class="admin-card-header">
+
+        <div>
+
+            <h3>
+                Historial de correcciones
+            </h3>
+
+            <p>
+                Registro de las modificaciones administrativas realizadas
+            </p>
+
+        </div>
+
+        <span class="admin-card-count">
+            {{ correcciones|length }} correcciones
+        </span>
+
+    </div>
 
 
-        <table>
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
 
             <thead>
 
@@ -208,6 +304,7 @@
 
             </thead>
 
+
             <tbody>
 
                 {% for correccion in correcciones %}
@@ -215,11 +312,25 @@
                     <tr>
 
                         <td>
-                            {{ correccion[1] }}
+
+                            <div class="admin-empleado">
+
+                                <div class="admin-empleado-avatar">
+                                    {{ correccion[1][0]|upper }}
+                                </div>
+
+                                <strong>
+                                    {{ correccion[1] }}
+                                </strong>
+
+                            </div>
+
                         </td>
 
                         <td>
-                            {{ correccion[2] }}
+                            <span class="badge badge-neutral">
+                                {{ correccion[2] }}
+                            </span>
                         </td>
 
                         <td>
@@ -227,11 +338,12 @@
                         </td>
 
                         <td>
-                            {{ correccion[4] }}
+                            <span class="time-value">
+                                {{ correccion[4] }}
+                            </span>
                         </td>
 
                     </tr>
-
 
                 {% else %}
 
@@ -249,17 +361,8 @@
 
         </table>
 
+    </div>
 
-        <div>
+</section>
 
-            <a href="/admin">
-                ← Volver al panel
-            </a>
-
-        </div>
-
-    </main>
-
-</body>
-
-</html>
+{% endblock %}

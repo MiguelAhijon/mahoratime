@@ -1,82 +1,171 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base_admin.html" %}
 
-<head>
 
-    <meta charset="UTF-8">
+{% block admin_title %}
+    Editar empleado | Administración
+{% endblock %}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
 
-    <title>Editar empleado</title>
+{% block page_title %}
+    Editar empleado
+{% endblock %}
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
 
-</head>
+{% block admin_content %}
 
-<body>
+<!-- ===================================================== -->
+<!-- CABECERA -->
+<!-- ===================================================== -->
 
-    <main class="contenedor">
+<section class="admin-page-header">
 
-        <h1>Editar empleado</h1>
+    <div>
 
-        <p class="subtitulo">
-            Modificar datos del trabajador
+        <span class="admin-page-badge">
+            Personal
+        </span>
+
+        <h2>
+            Editar empleado
+        </h2>
+
+        <p>
+            Modifica la información del empleado seleccionado.
         </p>
 
+    </div>
 
-        <!-- EDITAR EMPLEADO -->
 
-        <form
-            action="/admin/empleados/{{ empleado[0] }}/editar"
-            method="POST"
-        >
+    <a
+        href="{{ url_for('empleados.gestionar_empleados') }}"
+        class="admin-button admin-button-secondary"
+    >
+        <span>
+            ←
+        </span>
 
-            <!-- Protección CSRF -->
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-            >
+        Volver a empleados
+    </a>
 
-            <div class="campo">
+</section>
 
-                <label for="nombre">
-                    Nombre del empleado
-                </label>
 
-                <input
-                    type="text"
-                    id="nombre"
-                    name="nombre"
-                    value="{{ empleado[1] }}"
-                    required
-                >
+<!-- ===================================================== -->
+<!-- EDICIÓN -->
+<!-- ===================================================== -->
+
+<div class="admin-edit-layout">
+
+    <!-- PERFIL -->
+
+    <aside class="admin-profile-card">
+
+        <div class="admin-profile-avatar">
+            {{ empleado[1][0]|upper }}
+        </div>
+
+        <h3>
+            {{ empleado[1] }}
+        </h3>
+
+        <span class="admin-id">
+            Empleado #{{ empleado[0] }}
+        </span>
+
+        <div class="admin-profile-divider"></div>
+
+        <p>
+            Los cambios realizados aquí afectarán al nombre
+            mostrado en el sistema de control horario.
+        </p>
+
+    </aside>
+
+
+    <!-- FORMULARIO -->
+
+    <section class="admin-card">
+
+        <div class="admin-card-header">
+
+            <div>
+
+                <h3>
+                    Información del empleado
+                </h3>
+
+                <p>
+                    Actualiza los datos necesarios
+                </p>
 
             </div>
 
-            <button type="submit">
-                Guardar cambios
-            </button>
-
-        </form>
+        </div>
 
 
-        <div>
+        <div class="admin-card-body">
 
-            <a href="/admin/empleados">
-                ← Cancelar y volver
-            </a>
+            <form
+                action="{{ url_for('empleados.editar_empleado', empleado_id=empleado[0]) }}"
+                method="POST"
+                class="admin-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+
+                <div class="campo admin-field">
+
+                    <label for="nombre">
+                        Nombre completo
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nombre"
+                        name="nombre"
+                        value="{{ empleado[1] }}"
+                        maxlength="150"
+                        required
+                    >
+
+                    <span class="admin-field-help">
+                        Utiliza el nombre por el que el empleado
+                        debe identificarse al fichar.
+                    </span>
+
+                </div>
+
+
+                <div class="admin-form-actions">
+
+                    <a
+                        href="{{ url_for('empleados.gestionar_empleados') }}"
+                        class="admin-button admin-button-secondary"
+                    >
+                        Cancelar
+                    </a>
+
+
+                    <button
+                        type="submit"
+                        class="admin-button admin-button-primary"
+                    >
+                        Guardar cambios
+                    </button>
+
+                </div>
+
+            </form>
 
         </div>
 
-    </main>
+    </section>
 
-</body>
+</div>
 
-</html>
+{% endblock %}

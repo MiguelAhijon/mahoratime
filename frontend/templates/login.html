@@ -1,99 +1,296 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+{% block title %}
+    Acceso administrador
+{% endblock %}
 
-    <title>Acceso administrador</title>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
-</head>
+{% block styles %}
 
-<body>
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/login.css') }}"
+>
 
-    <main class="contenedor">
+{% endblock %}
 
-        <h1>Administración</h1>
 
-        <p class="subtitulo">
-            Acceso al panel de control
-        </p>
+{% block body_class %}
+    login-body
+{% endblock %}
 
-        {% if mensaje_error %}
-            <p class="mensaje-error">
-                {{ mensaje_error }}
+
+{% block body %}
+
+<div class="login-page">
+
+    <section class="login-brand-panel">
+
+        <div class="login-brand-content">
+
+            <div class="login-logo">
+                IM
+            </div>
+
+            <span class="login-eyebrow">
+                Informática Mais
+            </span>
+
+            <h1>
+                Gestión del tiempo,
+                <span>más sencilla.</span>
+            </h1>
+
+            <p>
+                Accede al área de administración para consultar
+                fichajes, jornadas, empleados, incidencias e informes.
             </p>
-        {% endif %}
 
-        <form
-            action="{{ url_for('auth.login_admin') }}"
-            method="POST"
-        >
 
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="{{ csrf_token() }}"
-        >   
+            <div class="login-features">
 
-            <div class="campo">
+                <div class="login-feature">
 
-                <label for="usuario">
-                    Usuario
-                </label>
+                    <span class="login-feature-icon">
+                        ✓
+                    </span>
 
-                <input
-                    type="text"
-                    id="usuario"
-                    name="usuario"
-                    autocomplete="username"
-                    maxlength="100"
-                    required
-                    autofocus
-                >
+                    <div>
+                        <strong>Control centralizado</strong>
+
+                        <span>
+                            Toda la información laboral
+                            en un único lugar.
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <div class="login-feature">
+
+                    <span class="login-feature-icon">
+                        ✓
+                    </span>
+
+                    <div>
+                        <strong>Acceso protegido</strong>
+
+                        <span>
+                            Sesiones seguras y protección
+                            de formularios.
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <div class="login-feature">
+
+                    <span class="login-feature-icon">
+                        ✓
+                    </span>
+
+                    <div>
+                        <strong>Informes y trazabilidad</strong>
+
+                        <span>
+                            Consulta y exporta la
+                            información registrada.
+                        </span>
+                    </div>
+
+                </div>
 
             </div>
 
-            <div class="campo">
+        </div>
 
-                <label for="password">
-                    Contraseña
-                </label>
 
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    autocomplete="current-password"
-                    required
-                >
+        <div class="login-brand-footer">
+            Sistema de control horario
+        </div>
+
+    </section>
+
+
+    <main class="login-form-panel">
+
+        <div class="login-card">
+
+            <div class="login-card-header">
+
+                <span class="login-card-badge">
+                    Área privada
+                </span>
+
+                <h2>
+                    Bienvenido
+                </h2>
+
+                <p>
+                    Introduce tus credenciales para acceder
+                    al panel de administración.
+                </p>
 
             </div>
 
-            <button type="submit">
-                Iniciar sesión
-            </button>
 
-        </form>
+            {% if mensaje_error %}
 
-        <div class="volver-fichaje">
+                <div
+                    class="login-error"
+                    role="alert"
+                >
 
-            <a href="{{ url_for('fichajes.inicio') }}">
-                ← Volver al fichaje
+                    <div class="login-error-icon">
+                        !
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            No se ha podido iniciar sesión
+                        </strong>
+
+                        <span>
+                            {{ mensaje_error }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+                {% if mensajes %}
+
+                    <div class="mensajes">
+
+                        {% for categoria, mensaje in mensajes %}
+
+                            <div
+                                class="mensaje {{ categoria }}"
+                                role="alert"
+                            >
+                                {{ mensaje }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <form
+                action="{{ url_for('auth.login_admin') }}"
+                method="POST"
+                class="login-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+
+                <div class="campo login-campo">
+
+                    <label for="usuario">
+                        Usuario
+                    </label>
+
+                    <div class="login-input-wrapper">
+
+                        <span class="login-input-icon">
+                            @
+                        </span>
+
+                        <input
+                            type="text"
+                            id="usuario"
+                            name="usuario"
+                            placeholder="Introduce tu usuario"
+                            autocomplete="username"
+                            maxlength="100"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="campo login-campo">
+
+                    <label for="password">
+                        Contraseña
+                    </label>
+
+                    <div class="login-input-wrapper">
+
+                        <span class="login-input-icon">
+                            •
+                        </span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Introduce tu contraseña"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="login-submit"
+                >
+
+                    <span>
+                        Iniciar sesión
+                    </span>
+
+                    <span class="login-submit-arrow">
+                        →
+                    </span>
+
+                </button>
+
+            </form>
+
+
+            <div class="login-divider">
+                <span></span>
+            </div>
+
+
+            <a
+                href="{{ url_for('fichajes.inicio') }}"
+                class="login-back"
+            >
+                <span>←</span>
+                Volver al fichaje
             </a>
 
         </div>
 
     </main>
 
-</body>
+</div>
 
-</html>
+{% endblock %}

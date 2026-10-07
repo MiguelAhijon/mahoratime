@@ -1,195 +1,295 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base_admin.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>Jornadas trabajadas</title>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
-</head>
+{% block admin_title %}
+    Jornadas | Administración
+{% endblock %}
 
-<body>
 
-    <main class="contenedor">
+{% block admin_styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin-pages.css') }}"
+>
+{% endblock %}
 
-        <h1>Jornadas trabajadas</h1>
 
-        <p class="subtitulo">
-            Consulta de horas trabajadas
+{% block page_title %}
+    Jornadas
+{% endblock %}
+
+
+{% block admin_content %}
+
+<section class="admin-page-header">
+
+    <div>
+        <span class="admin-page-badge">
+            Tiempo de trabajo
+        </span>
+
+        <h2>
+            Jornadas trabajadas
+        </h2>
+
+        <p>
+            Analiza los periodos de trabajo registrados,
+            su duración y modalidad.
         </p>
+    </div>
+
+</section>
 
 
-        <!-- ============================== -->
-        <!-- FILTROS -->
-        <!-- ============================== -->
+<!-- FILTROS -->
 
-        <h2>Filtros</h2>
+<section class="admin-card admin-filter-card">
 
-        <form action="/admin/jornadas" method="GET">
+    <div class="admin-card-header">
 
-            <div class="campo">
+        <div>
+            <h3>Filtrar jornadas</h3>
+            <p>Acota la información por empleado, modalidad o fechas</p>
+        </div>
 
-                <label for="empleado">
-                    Empleado
-                </label>
+        <span class="admin-card-header-icon">
+            ⌕
+        </span>
 
-                <select id="empleado" name="empleado">
-
-                    <option value="">
-                        Todos los empleados
-                    </option>
-
-                    {% for empleado in empleados %}
-
-                        <option
-                            value="{{ empleado[0] }}"
-                            {% if empleado_filtro == empleado[0]|string %}
-                                selected
-                            {% endif %}
-                        >
-                            {{ empleado[1] }}
-                        </option>
-
-                    {% endfor %}
-
-                </select>
-
-            </div>
+    </div>
 
 
-            <div class="campo">
+    <form
+        action="/admin/jornadas"
+        method="GET"
+        class="admin-filter-form"
+    >
 
-                <label for="modalidad">
-                    Modalidad
-                </label>
+        <div class="campo">
 
-                <select id="modalidad" name="modalidad">
+            <label for="empleado">
+                Empleado
+            </label>
 
-                    <option value="">
-                        Todas las modalidades
-                    </option>
+            <select
+                id="empleado"
+                name="empleado"
+            >
+
+                <option value="">
+                    Todos los empleados
+                </option>
+
+                {% for empleado in empleados %}
 
                     <option
-                        value="presencial"
-                        {% if modalidad_filtro == "presencial" %}
+                        value="{{ empleado[0] }}"
+                        {% if empleado_filtro == empleado[0]|string %}
                             selected
                         {% endif %}
                     >
-                        Presencial
+                        {{ empleado[1] }}
                     </option>
 
-                    <option
-                        value="teletrabajo"
-                        {% if modalidad_filtro == "teletrabajo" %}
-                            selected
-                        {% endif %}
-                    >
-                        Teletrabajo
-                    </option>
+                {% endfor %}
 
-                </select>
+            </select>
 
-            </div>
+        </div>
 
 
-            <div class="campo">
+        <div class="campo">
 
-                <label for="desde">
-                    Desde
-                </label>
+            <label for="modalidad">
+                Modalidad
+            </label>
 
-                <input
-                    type="date"
-                    id="desde"
-                    name="desde"
-                    value="{{ fecha_desde }}"
+            <select
+                id="modalidad"
+                name="modalidad"
+            >
+
+                <option value="">
+                    Todas las modalidades
+                </option>
+
+                <option
+                    value="presencial"
+                    {% if modalidad_filtro == "presencial" %}
+                        selected
+                    {% endif %}
                 >
+                    Presencial
+                </option>
 
-            </div>
-
-
-            <div class="campo">
-
-                <label for="hasta">
-                    Hasta
-                </label>
-
-                <input
-                    type="date"
-                    id="hasta"
-                    name="hasta"
-                    value="{{ fecha_hasta }}"
+                <option
+                    value="teletrabajo"
+                    {% if modalidad_filtro == "teletrabajo" %}
+                        selected
+                    {% endif %}
                 >
+                    Teletrabajo
+                </option>
 
-            </div>
+            </select>
+
+        </div>
 
 
-            <button type="submit">
-                Filtrar
+        <div class="campo">
+
+            <label for="desde">
+                Desde
+            </label>
+
+            <input
+                type="date"
+                id="desde"
+                name="desde"
+                value="{{ fecha_desde }}"
+            >
+
+        </div>
+
+
+        <div class="campo">
+
+            <label for="hasta">
+                Hasta
+            </label>
+
+            <input
+                type="date"
+                id="hasta"
+                name="hasta"
+                value="{{ fecha_hasta }}"
+            >
+
+        </div>
+
+
+        <div class="admin-filter-actions">
+
+            <button
+                type="submit"
+                class="admin-button admin-button-primary"
+            >
+                Aplicar filtros
             </button>
 
-            <a href="/admin/jornadas">
-                Limpiar filtros
+            <a
+                href="/admin/jornadas"
+                class="admin-button admin-button-secondary"
+            >
+                Limpiar
             </a>
 
-        </form>
+        </div>
+
+    </form>
+
+</section>
 
 
-        <!-- ============================== -->
-        <!-- RESUMEN DEL TRABAJADOR -->
-        <!-- ============================== -->
+<!-- RESUMEN DEL EMPLEADO -->
 
-        {% if empleado_filtro %}
+{% if empleado_filtro %}
 
-            <h2>Resumen del periodo</h2>
+    <div class="admin-metrics">
 
-            <div class="resumen-periodo">
+        <article class="admin-metric">
+            <span class="admin-metric-label">
+                Días trabajados
+            </span>
 
-                <div class="dato-resumen">
-                    <strong>Días trabajados</strong>
-                    <p>{{ resumen.dias_trabajados }}</p>
-                </div>
+            <strong class="admin-metric-value">
+                {{ resumen.dias_trabajados }}
+            </strong>
 
-                <div class="dato-resumen">
-                    <strong>Tiempo total</strong>
-                    <p>{{ resumen.tiempo_total }}</p>
-                </div>
-
-                <div class="dato-resumen">
-                    <strong>Media diaria</strong>
-                    <p>{{ resumen.media_diaria }}</p>
-                </div>
-
-                <div class="dato-resumen">
-                    <strong>Tramos registrados</strong>
-                    <p>{{ resumen.numero_tramos }}</p>
-                </div>
-
-            </div>
-
-        {% endif %}
+            <span class="admin-metric-caption">
+                Días del periodo seleccionado
+            </span>
+        </article>
 
 
-        <!-- ============================== -->
-        <!-- RESUMEN DIARIO -->
-        <!-- ============================== -->
+        <article class="admin-metric">
+            <span class="admin-metric-label">
+                Tiempo total
+            </span>
 
-        <h2>Resumen diario</h2>
+            <strong class="admin-metric-value">
+                {{ resumen.tiempo_total }}
+            </strong>
 
-        <table>
+            <span class="admin-metric-caption">
+                Tiempo trabajado acumulado
+            </span>
+        </article>
+
+
+        <article class="admin-metric">
+            <span class="admin-metric-label">
+                Media diaria
+            </span>
+
+            <strong class="admin-metric-value">
+                {{ resumen.media_diaria }}
+            </strong>
+
+            <span class="admin-metric-caption">
+                Promedio por día trabajado
+            </span>
+        </article>
+
+
+        <article class="admin-metric">
+            <span class="admin-metric-label">
+                Tramos
+            </span>
+
+            <strong class="admin-metric-value">
+                {{ resumen.numero_tramos }}
+            </strong>
+
+            <span class="admin-metric-caption">
+                Periodos completos registrados
+            </span>
+        </article>
+
+    </div>
+
+{% endif %}
+
+
+<!-- RESUMEN DIARIO -->
+
+<section class="admin-card">
+
+    <div class="admin-card-header">
+
+        <div>
+            <h3>Resumen diario</h3>
+            <p>Tiempo total trabajado por empleado y día</p>
+        </div>
+
+        <span class="admin-card-count">
+            {{ totales_diarios|length }} resultados
+        </span>
+
+    </div>
+
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
 
             <thead>
-
                 <tr>
                     <th>Empleado</th>
                     <th>Fecha</th>
                     <th>Tramos</th>
                     <th>Total trabajado</th>
                 </tr>
-
             </thead>
 
             <tbody>
@@ -197,10 +297,37 @@
                 {% for total in totales_diarios %}
 
                     <tr>
-                        <td>{{ total.nombre }}</td>
-                        <td>{{ total.fecha }}</td>
-                        <td>{{ total.numero_tramos }}</td>
-                        <td>{{ total.duracion_texto }}</td>
+
+                        <td>
+                            <div class="admin-empleado">
+
+                                <div class="admin-empleado-avatar">
+                                    {{ total.nombre[0]|upper }}
+                                </div>
+
+                                <strong>
+                                    {{ total.nombre }}
+                                </strong>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ total.fecha }}
+                        </td>
+
+                        <td>
+                            <span class="badge badge-neutral">
+                                {{ total.numero_tramos }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="time-pill">
+                                {{ total.duracion_texto }}
+                            </span>
+                        </td>
+
                     </tr>
 
                 {% else %}
@@ -217,14 +344,32 @@
 
         </table>
 
+    </div>
 
-        <!-- ============================== -->
-        <!-- DETALLE DE JORNADAS -->
-        <!-- ============================== -->
+</section>
 
-        <h2>Detalle de fichajes</h2>
 
-        <table>
+<!-- DETALLE -->
+
+<section class="admin-card admin-section-spacing">
+
+    <div class="admin-card-header">
+
+        <div>
+            <h3>Detalle de jornadas</h3>
+            <p>Entradas y salidas emparejadas</p>
+        </div>
+
+        <span class="admin-card-count">
+            {{ jornadas|length }} tramos
+        </span>
+
+    </div>
+
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
 
             <thead>
 
@@ -239,6 +384,7 @@
 
             </thead>
 
+
             <tbody>
 
                 {% for jornada in jornadas %}
@@ -246,7 +392,17 @@
                     <tr>
 
                         <td>
-                            {{ jornada.nombre }}
+                            <div class="admin-empleado">
+
+                                <div class="admin-empleado-avatar">
+                                    {{ jornada.nombre[0]|upper }}
+                                </div>
+
+                                <strong>
+                                    {{ jornada.nombre }}
+                                </strong>
+
+                            </div>
                         </td>
 
                         <td>
@@ -257,30 +413,42 @@
 
                             {% if jornada.modalidad == "teletrabajo" %}
 
-                                Teletrabajo
+                                <span class="badge badge-teletrabajo">
+                                    Teletrabajo
+                                </span>
 
                             {% elif jornada.modalidad == "presencial" %}
 
-                                Presencial
+                                <span class="badge badge-presencial">
+                                    Presencial
+                                </span>
 
                             {% else %}
 
-                                Sin especificar
+                                <span class="badge badge-neutral">
+                                    Sin especificar
+                                </span>
 
                             {% endif %}
 
                         </td>
 
                         <td>
-                            {{ jornada.entrada }}
+                            <span class="time-value">
+                                {{ jornada.entrada }}
+                            </span>
                         </td>
 
                         <td>
-                            {{ jornada.salida }}
+                            <span class="time-value">
+                                {{ jornada.salida }}
+                            </span>
                         </td>
 
                         <td>
-                            {{ jornada.duracion_texto }}
+                            <span class="time-pill">
+                                {{ jornada.duracion_texto }}
+                            </span>
                         </td>
 
                     </tr>
@@ -288,11 +456,9 @@
                 {% else %}
 
                     <tr>
-
                         <td colspan="6">
                             No existen fichajes para los filtros seleccionados.
                         </td>
-
                     </tr>
 
                 {% endfor %}
@@ -301,21 +467,8 @@
 
         </table>
 
+    </div>
 
-        <!-- ============================== -->
-        <!-- VOLVER -->
-        <!-- ============================== -->
+</section>
 
-        <div>
-
-            <a href="/admin">
-                ← Volver al panel
-            </a>
-
-        </div>
-
-    </main>
-
-</body>
-
-</html>
+{% endblock %}

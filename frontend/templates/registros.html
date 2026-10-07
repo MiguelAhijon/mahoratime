@@ -1,179 +1,360 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base_admin.html" %}
 
-<head>
-    <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+{% block admin_title %}
+    Registros | Administración
+{% endblock %}
 
-    <title>Registros de fichaje</title>
 
-    <!-- CSS general de la aplicación -->
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
-</head>
+{% block page_title %}
+    Registros
+{% endblock %}
 
-<body>
 
-    <main class="contenedor">
+{% block admin_content %}
 
-        <!-- ============================= -->
-        <!-- CABECERA -->
-        <!-- ============================= -->
+<!-- ===================================================== -->
+<!-- CABECERA -->
+<!-- ===================================================== -->
 
-        <h1>Registros de fichaje</h1>
+<section class="admin-page-header">
 
-        <p class="subtitulo">
-            Panel de administración
+    <div>
+
+        <span class="admin-page-badge">
+            Actividad
+        </span>
+
+        <h2>
+            Registro de fichajes
+        </h2>
+
+        <p>
+            Consulta las entradas y salidas registradas
+            por los empleados de la empresa.
         </p>
 
+    </div>
 
-        <!-- ============================= -->
-        <!-- NAVEGACIÓN DEL ADMINISTRADOR -->
-        <!-- ============================= -->
-
-        <nav class="navegacion-admin">
-
-            <a href="/admin/empleados">
-                Gestionar empleados
-            </a>
-
-            <a href="/admin/jornadas">
-                Ver jornadas trabajadas
-            </a>
-
-            <a href="/admin/incidencias">
-                Ver incidencias
-            </a>
-
-            <a href="/admin/informes">
-                Ver informes
-            </a>
-
-            <a href="{{ url_for('auth.cambiar_password') }}">
-                Cambiar contraseña
-            </a>
+</section>
 
 
-            <!--
-                El cierre de sesión utiliza POST
-                porque modifica el estado de la sesión.
-            -->
-            <form
-                action="{{ url_for('auth.logout_admin') }}"
-                method="POST"
-                style="display: inline;"
-            >
+<!-- ===================================================== -->
+<!-- INDICADORES -->
+<!-- ===================================================== -->
 
-                <!-- Protección CSRF -->
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="{{ csrf_token() }}"
-                >
+<div class="admin-kpi-grid">
 
-                <button type="submit">
-                    Cerrar sesión
-                </button>
+    <article class="admin-kpi">
 
-            </form>
+        <div class="admin-kpi-top">
 
-        </nav>
+            <span class="admin-kpi-label">
+                Registros
+            </span>
+
+            <span class="admin-kpi-icon">
+                #
+            </span>
+
+        </div>
+
+        <strong class="admin-kpi-value">
+            {{ fichajes|length }}
+        </strong>
+
+        <span class="admin-kpi-description">
+            Fichajes mostrados
+        </span>
+
+    </article>
 
 
-        <!-- ============================= -->
-        <!-- TABLA DE REGISTROS DE FICHAJE -->
-        <!-- ============================= -->
+    <article class="admin-kpi">
 
-        <table>
+        <div class="admin-kpi-top">
 
-            <thead>
+            <span class="admin-kpi-label">
+                Entradas
+            </span>
 
-                <tr>
-                    <th>Empleado</th>
-                    <th>Tipo</th>
-                    <th>Fecha</th>
-                    <th>Hora</th>
-                    <th>Modalidad</th>
-                    <th>Firma</th>
-                </tr>
+            <span class="admin-kpi-icon">
+                →
+            </span>
 
-            </thead>
+        </div>
 
-            <tbody>
+        <strong class="admin-kpi-value">
+            {{ fichajes|selectattr('1', 'equalto', 'entrada')|list|length }}
+        </strong>
 
-                {% for fichaje in fichajes %}
+        <span class="admin-kpi-description">
+            Inicios de jornada
+        </span>
+
+    </article>
+
+
+    <article class="admin-kpi">
+
+        <div class="admin-kpi-top">
+
+            <span class="admin-kpi-label">
+                Salidas
+            </span>
+
+            <span class="admin-kpi-icon">
+                ←
+            </span>
+
+        </div>
+
+        <strong class="admin-kpi-value">
+            {{ fichajes|selectattr('1', 'equalto', 'salida')|list|length }}
+        </strong>
+
+        <span class="admin-kpi-description">
+            Finalizaciones registradas
+        </span>
+
+    </article>
+
+
+    <article class="admin-kpi">
+
+        <div class="admin-kpi-top">
+
+            <span class="admin-kpi-label">
+                Sistema
+            </span>
+
+            <span class="admin-kpi-icon">
+                ✓
+            </span>
+
+        </div>
+
+        <strong
+            class="admin-kpi-value"
+            style="font-size: 20px;"
+        >
+            Operativo
+        </strong>
+
+        <span class="admin-kpi-description">
+            Registro horario disponible
+        </span>
+
+    </article>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- TABLA -->
+<!-- ===================================================== -->
+
+<section class="admin-card">
+
+    <div class="admin-card-header">
+
+        <div>
+
+            <h3>
+                Actividad registrada
+            </h3>
+
+            <p>
+                Historial de entradas y salidas
+            </p>
+
+        </div>
+
+
+        <span class="admin-card-count">
+
+            {{ fichajes|length }}
+
+            {% if fichajes|length == 1 %}
+                registro
+            {% else %}
+                registros
+            {% endif %}
+
+        </span>
+
+    </div>
+
+
+    {% if fichajes %}
+
+        <div class="admin-table-wrapper">
+
+            <table class="admin-table">
+
+                <thead>
 
                     <tr>
-
-                        <td>
-                            {{ fichaje[0] }}
-                        </td>
-
-                        <td>
-                            {{ fichaje[1] }}
-                        </td>
-
-                        <td>
-                            {{ fichaje[2] }}
-                        </td>
-
-                        <td>
-                            {{ fichaje[3] }}
-                        </td>
-
-                        <td>
-
-                            {% if fichaje[5] == "presencial" %}
-
-                                Presencial
-
-                            {% elif fichaje[5] == "teletrabajo" %}
-
-                                Teletrabajo
-
-                            {% else %}
-
-                                Sin especificar
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            {% if fichaje[4] %}
-
-                                <!-- Firma almacenada -->
-                                <img
-                                    src="{{ fichaje[4] }}"
-                                    alt="Firma del empleado"
-                                    class="firma-registro"
-                                >
-
-                            {% else %}
-
-                                Sin firma
-
-                            {% endif %}
-
-                        </td>
-
+                        <th>Empleado</th>
+                        <th>Movimiento</th>
+                        <th>Modalidad</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Firma</th>
                     </tr>
 
-                {% endfor %}
+                </thead>
 
-            </tbody>
 
-        </table>
+                <tbody>
 
-    </main>
+                    {% for fichaje in fichajes %}
 
-</body>
+                        <tr>
 
-</html>
+                            <!-- EMPLEADO -->
+
+                            <td>
+
+                                <div class="admin-empleado">
+
+                                    <div class="admin-empleado-avatar">
+                                        {{ fichaje[0][0]|upper }}
+                                    </div>
+
+                                    <strong>
+                                        {{ fichaje[0] }}
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- TIPO -->
+
+                            <td>
+
+                                {% if fichaje[1] == "entrada" %}
+
+                                    <span class="badge badge-entrada">
+                                        Entrada
+                                    </span>
+
+                                {% elif fichaje[1] == "salida" %}
+
+                                    <span class="badge badge-salida">
+                                        Salida
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge badge-neutral">
+                                        {{ fichaje[1] }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- MODALIDAD -->
+
+                            <td>
+
+                                {% if fichaje[5] == "presencial" %}
+
+                                    <span class="badge badge-presencial">
+                                        Presencial
+                                    </span>
+
+                                {% elif fichaje[5] == "teletrabajo" %}
+
+                                    <span class="badge badge-teletrabajo">
+                                        Teletrabajo
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge badge-neutral">
+                                        Sin especificar
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- FECHA -->
+
+                            <td>
+                                {{ fichaje[2] }}
+                            </td>
+
+
+                            <!-- HORA -->
+
+                            <td>
+                                {{ fichaje[3] }}
+                            </td>
+
+
+                            <!-- FIRMA -->
+
+                            <td>
+
+                                {% if fichaje[4] %}
+
+                                    <div class="admin-firma">
+
+                                        <img
+                                            src="{{ fichaje[4] }}"
+                                            alt="Firma de {{ fichaje[0] }}"
+                                        >
+
+                                    </div>
+
+                                {% else %}
+
+                                    <span class="admin-sin-firma">
+                                        Sin firma
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="admin-empty">
+
+            <div class="admin-empty-icon">
+                ◷
+            </div>
+
+            <h4>
+                Todavía no hay registros
+            </h4>
+
+            <p>
+                Los fichajes realizados por los empleados
+                aparecerán aquí.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

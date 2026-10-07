@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="Sistema de control horario y gestión de jornada laboral"
+    >
+
+    <title>
+        {% block title %}
+            Control horario
+        {% endblock %}
+    </title>
+
+
+    <!-- CSS GLOBAL -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <!-- CSS ESPECÍFICO DE CADA PANTALLA -->
+
+    {% block styles %}
+    {% endblock %}
+
+
+    {% block extra_head %}
+    {% endblock %}
+
+</head>
+
+
+<body class="{% block body_class %}{% endblock %}">
+
+    {% block body %}
+    {% endblock %}
+
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+
+</html>

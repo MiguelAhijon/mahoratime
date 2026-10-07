@@ -1,178 +1,503 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base_admin.html" %}
 
-<head>
 
-    <meta charset="UTF-8">
+{% block admin_title %}
+    Empleados | Administración
+{% endblock %}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
 
-    <title>Gestión de empleados</title>
+{% block page_title %}
+    Empleados
+{% endblock %}
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
 
-</head>
+{% block admin_content %}
 
-<body>
+<!-- ===================================================== -->
+<!-- CABECERA -->
+<!-- ===================================================== -->
 
-    <main class="contenedor">
+<section class="admin-page-header">
 
-        <h1>Gestión de empleados</h1>
+    <div>
 
-        <p class="subtitulo">
-            Administración de trabajadores
+        <span class="admin-page-badge">
+            Personal
+        </span>
+
+        <h2>
+            Gestión de empleados
+        </h2>
+
+        <p>
+            Administra las personas que pueden utilizar
+            el sistema de control horario.
         </p>
 
+    </div>
 
-        <!-- NUEVO EMPLEADO -->
-
-        <form
-            action="/admin/empleados/nuevo"
-            method="POST"
-        >
-
-            <!-- Protección CSRF -->
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-            >
-
-            <div class="campo">
-
-                <label for="nombre">
-                    Nombre del empleado
-                </label>
-
-                <input
-                    type="text"
-                    id="nombre"
-                    name="nombre"
-                    placeholder="Nombre y apellidos"
-                    required
-                >
-
-            </div>
-
-            <button type="submit">
-                Añadir empleado
-            </button>
-
-        </form>
+</section>
 
 
-        <hr>
+<!-- ===================================================== -->
+<!-- RESUMEN -->
+<!-- ===================================================== -->
 
+<div class="admin-kpi-grid admin-kpi-grid-3">
 
-        <!-- EMPLEADOS REGISTRADOS -->
+    <article class="admin-kpi">
 
-        <table>
+        <div class="admin-kpi-top">
 
-            <thead>
+            <span class="admin-kpi-label">
+                Total
+            </span>
 
-                <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                {% for empleado in empleados %}
-
-                    <tr>
-
-                        <td>
-                            {{ empleado[0] }}
-                        </td>
-
-                        <td>
-                            {{ empleado[1] }}
-                        </td>
-
-                        <td>
-
-                            {% if empleado[2] == 1 %}
-
-                                Activo
-
-                            {% else %}
-
-                                Inactivo
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            <!-- ACTIVAR / DESACTIVAR -->
-
-                            <form
-                                action="/admin/empleados/{{ empleado[0] }}/estado"
-                                method="POST"
-                            >
-
-                                <!-- Protección CSRF -->
-                                <input
-                                    type="hidden"
-                                    name="csrf_token"
-                                    value="{{ csrf_token() }}"
-                                >
-
-                                {% if empleado[2] == 1 %}
-
-                                    <button type="submit">
-                                        Desactivar
-                                    </button>
-
-                                {% else %}
-
-                                    <button type="submit">
-                                        Activar
-                                    </button>
-
-                                {% endif %}
-
-                            </form>
-
-
-                            <!-- EDITAR -->
-
-                            <a href="/admin/empleados/{{ empleado[0] }}/editar">
-                                Editar
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-
-        <div>
-
-            <a href="/admin">
-                ← Volver al panel
-            </a>
+            <span class="admin-kpi-icon">
+                #
+            </span>
 
         </div>
 
-    </main>
+        <strong class="admin-kpi-value">
+            {{ empleados|length }}
+        </strong>
 
-</body>
+        <span class="admin-kpi-description">
+            Empleados registrados
+        </span>
 
-</html>
+    </article>
+
+
+    <article class="admin-kpi">
+
+        <div class="admin-kpi-top">
+
+            <span class="admin-kpi-label">
+                Activos
+            </span>
+
+            <span class="admin-kpi-icon admin-kpi-icon-success">
+                ✓
+            </span>
+
+        </div>
+
+        <strong class="admin-kpi-value">
+            {{ empleados|selectattr('2', 'equalto', 1)|list|length }}
+        </strong>
+
+        <span class="admin-kpi-description">
+            Disponibles para fichar
+        </span>
+
+    </article>
+
+
+    <article class="admin-kpi">
+
+        <div class="admin-kpi-top">
+
+            <span class="admin-kpi-label">
+                Inactivos
+            </span>
+
+            <span class="admin-kpi-icon admin-kpi-icon-neutral">
+                —
+            </span>
+
+        </div>
+
+        <strong class="admin-kpi-value">
+            {{ empleados|selectattr('2', 'equalto', 0)|list|length }}
+        </strong>
+
+        <span class="admin-kpi-description">
+            Sin acceso al fichaje
+        </span>
+
+    </article>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- ALTA + INFORMACIÓN -->
+<!-- ===================================================== -->
+
+<div class="admin-two-columns">
+
+    <!-- NUEVO EMPLEADO -->
+
+    <section class="admin-card admin-form-card">
+
+        <div class="admin-card-header">
+
+            <div>
+
+                <h3>
+                    Nuevo empleado
+                </h3>
+
+                <p>
+                    Añade una persona al sistema
+                </p>
+
+            </div>
+
+            <span class="admin-card-header-icon">
+                +
+            </span>
+
+        </div>
+
+
+        <div class="admin-card-body">
+
+            <form
+                action="{{ url_for('empleados.nuevo_empleado') }}"
+                method="POST"
+                class="admin-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+
+                <div class="campo admin-field">
+
+                    <label for="nombre">
+                        Nombre completo
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nombre"
+                        name="nombre"
+                        placeholder="Ej. Carlos García"
+                        autocomplete="off"
+                        maxlength="150"
+                        required
+                    >
+
+                    <span class="admin-field-help">
+                        Este será el nombre que aparecerá
+                        en la pantalla de fichaje.
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="admin-button admin-button-primary"
+                >
+
+                    <span class="admin-button-icon">
+                        +
+                    </span>
+
+                    <span>
+                        Añadir empleado
+                    </span>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- INFORMACIÓN -->
+
+    <aside class="admin-info-card">
+
+        <div class="admin-info-icon">
+            i
+        </div>
+
+        <div>
+
+            <h3>
+                Gestión segura del personal
+            </h3>
+
+            <p>
+                Si un empleado deja de utilizar el sistema,
+                puedes desactivarlo sin eliminar su historial
+                de fichajes.
+            </p>
+
+
+            <div class="admin-info-points">
+
+                <span>
+                    <b>✓</b>
+                    Los empleados activos pueden fichar.
+                </span>
+
+                <span>
+                    <b>✓</b>
+                    Los inactivos conservan su historial.
+                </span>
+
+                <span>
+                    <b>✓</b>
+                    Puedes reactivarlos posteriormente.
+                </span>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- LISTADO DE EMPLEADOS -->
+<!-- ===================================================== -->
+
+<section class="admin-card admin-section-spacing">
+
+    <div class="admin-card-header">
+
+        <div>
+
+            <h3>
+                Plantilla
+            </h3>
+
+            <p>
+                Empleados registrados en el sistema
+            </p>
+
+        </div>
+
+
+        <span class="admin-card-count">
+
+            {{ empleados|length }}
+
+            {% if empleados|length == 1 %}
+                empleado
+            {% else %}
+                empleados
+            {% endif %}
+
+        </span>
+
+    </div>
+
+
+    {% if empleados %}
+
+        <div class="admin-table-wrapper">
+
+            <table class="admin-table admin-empleados-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Empleado
+                        </th>
+
+                        <th>
+                            Identificador
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th class="admin-table-actions-title">
+                            Acciones
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for empleado in empleados %}
+
+                        <tr>
+
+                            <!-- EMPLEADO -->
+
+                            <td>
+
+                                <div class="admin-empleado">
+
+                                    <div class="admin-empleado-avatar">
+                                        {{ empleado[1][0]|upper }}
+                                    </div>
+
+
+                                    <div class="admin-empleado-data">
+
+                                        <strong>
+                                            {{ empleado[1] }}
+                                        </strong>
+
+                                        <span>
+                                            Empleado
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- IDENTIFICADOR -->
+
+                            <td>
+
+                                <span class="admin-id">
+                                    #{{ empleado[0] }}
+                                </span>
+
+                            </td>
+
+
+                            <!-- ESTADO -->
+
+                            <td>
+
+                                {% if empleado[2] == 1 %}
+
+                                    <span class="status-badge status-active">
+
+                                        <span class="status-dot"></span>
+
+                                        Activo
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge status-inactive">
+
+                                        <span class="status-dot"></span>
+
+                                        Inactivo
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACCIONES -->
+
+                            <td>
+
+                                <div class="admin-table-actions">
+
+                                    <a
+                                        href="{{ url_for(
+                                            'empleados.editar_empleado',
+                                            empleado_id=empleado[0]
+                                        ) }}"
+                                        class="admin-action-button"
+                                        title="Editar empleado"
+                                    >
+                                        Editar
+                                    </a>
+
+
+                                    <form
+                                        action="{{ url_for(
+                                            'empleados.cambiar_estado_empleado',
+                                            empleado_id=empleado[0]
+                                        ) }}"
+                                        method="POST"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+
+                                        {% if empleado[2] == 1 %}
+
+                                            <button
+                                                type="submit"
+                                                class="
+                                                    admin-action-button
+                                                    admin-action-danger
+                                                "
+                                            >
+                                                Desactivar
+                                            </button>
+
+                                        {% else %}
+
+                                            <button
+                                                type="submit"
+                                                class="
+                                                    admin-action-button
+                                                    admin-action-success
+                                                "
+                                            >
+                                                Activar
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="admin-empty">
+
+            <div class="admin-empty-icon">
+                +
+            </div>
+
+            <h4>
+                No hay empleados registrados
+            </h4>
+
+            <p>
+                Añade el primer empleado utilizando
+                el formulario superior.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+    {% block admin_title %}
+        Administración
+    {% endblock %}
+{% endblock %}
+
+
+{% block styles %}
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/admin.css') }}"
+>
+
+{% block admin_styles %}
+{% endblock %}
+
+{% endblock %}
+
+
+{% block body_class %}
+    admin-body
+{% endblock %}
+
+
+{% block body %}
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+
+            <div class="admin-brand-icon">
+                IM
+            </div>
+
+            <div class="admin-brand-text">
+                <strong>Informática Mais</strong>
+                <span>Control horario</span>
+            </div>
+
+        </div>
+
+
+        <nav
+            class="admin-menu"
+            aria-label="Navegación de administración"
+        >
+
+            <span class="admin-menu-label">
+                Gestión
+            </span>
+
+
+            <a
+                href="{{ url_for('admin.panel_admin') }}"
+                class="admin-menu-link
+                {% if request.path == '/admin' %}
+                    activo
+                {% endif %}"
+            >
+                <span class="admin-menu-icon">▦</span>
+                <span>Registros</span>
+            </a>
+
+
+            <a
+                href="/admin/empleados"
+                class="admin-menu-link
+                {% if request.path.startswith('/admin/empleados') %}
+                    activo
+                {% endif %}"
+            >
+                <span class="admin-menu-icon">♙</span>
+                <span>Empleados</span>
+            </a>
+
+
+            <a
+                href="/admin/jornadas"
+                class="admin-menu-link
+                {% if request.path.startswith('/admin/jornadas') %}
+                    activo
+                {% endif %}"
+            >
+                <span class="admin-menu-icon">◷</span>
+                <span>Jornadas</span>
+            </a>
+
+
+            <a
+                href="/admin/incidencias"
+                class="admin-menu-link
+                {% if request.path.startswith('/admin/incidencias') %}
+                    activo
+                {% endif %}"
+            >
+                <span class="admin-menu-icon">!</span>
+                <span>Incidencias</span>
+            </a>
+
+
+            <a
+                href="/admin/informes"
+                class="admin-menu-link
+                {% if request.path.startswith('/admin/informes') %}
+                    activo
+                {% endif %}"
+            >
+                <span class="admin-menu-icon">▥</span>
+                <span>Informes</span>
+            </a>
+
+
+            <div class="admin-menu-separador"></div>
+
+
+            <span class="admin-menu-label">
+                Cuenta
+            </span>
+
+
+            <a
+                href="{{ url_for('auth.cambiar_password') }}"
+                class="admin-menu-link
+                {% if request.path == '/admin/cambiar-password' %}
+                    activo
+                {% endif %}"
+            >
+                <span class="admin-menu-icon">◇</span>
+                <span>Seguridad</span>
+            </a>
+
+        </nav>
+
+
+        <div class="admin-sidebar-footer">
+
+            <a
+                href="{{ url_for('fichajes.inicio') }}"
+                class="admin-menu-link"
+            >
+                <span class="admin-menu-icon">←</span>
+                <span>Ir al fichaje</span>
+            </a>
+
+
+            <form
+                action="{{ url_for('auth.logout_admin') }}"
+                method="POST"
+                class="admin-logout-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button
+                    type="submit"
+                    class="admin-logout"
+                >
+                    <span class="admin-menu-icon">↪</span>
+                    <span>Cerrar sesión</span>
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <div class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div>
+
+                <p class="admin-topbar-contexto">
+                    Panel de administración
+                </p>
+
+                <h1 class="admin-topbar-title">
+                    {% block page_title %}
+                        Control horario
+                    {% endblock %}
+                </h1>
+
+            </div>
+
+
+            <div class="admin-user">
+
+                <div class="admin-user-avatar">
+                    A
+                </div>
+
+                <div class="admin-user-info">
+
+                    <strong>
+                        Administrador
+                    </strong>
+
+                    <span>
+                        Sesión activa
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <main class="admin-content">
+
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+                {% if mensajes %}
+
+                    <div class="mensajes">
+
+                        {% for categoria, mensaje in mensajes %}
+
+                            <div
+                                class="mensaje {{ categoria }}"
+                                role="alert"
+                            >
+                                {{ mensaje }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            {% block admin_content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{% block admin_scripts %}
+{% endblock %}
+
+{% endblock %}
