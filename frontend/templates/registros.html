@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registros de fichaje</title>
+
+    <!-- Utilizamos el mismo CSS de la aplicación -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="contenedor">
+
+        <h1>Registros de fichaje</h1>
+        <p class="subtitulo">Panel de administración</p>
+        
+        <a href="/admin/empleados">
+            Gestionar empleados
+        </a>
+
+        <a href="/admin/jornadas">
+            Ver jornadas trabajadas
+        </a>
+
+        <a href="/admin/incidencias">
+            Ver incidencias
+        </a>
+
+        <a href="/admin/logout">
+            Cerrar sesión
+        </a>
+
+        <!-- Tabla con todos los fichajes -->
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Empleado</th>
+                    <th>Tipo</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Modalidad</th>
+                    <th>Firma</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for fichaje in fichajes %}
+
+                <tr>
+                    <td>{{ fichaje[0] }}</td>
+                    <td>{{ fichaje[1] }}</td>
+                    <td>{{ fichaje[2] }}</td>
+                    <td>{{ fichaje[3] }}</td>
+
+                    <td>
+                        {% if fichaje[5] == "presencial" %}
+                            Presencial
+                        {% elif fichaje[5] == "teletrabajo" %}
+                            Teletrabajo
+                        {% else %}
+                            Sin especificar
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if fichaje[4] %}
+                            <!-- La firma almacenada se muestra como imagen -->
+                            <img
+                                src="{{ fichaje[4] }}"
+                                alt="Firma del empleado"
+                                class="firma-registro"
+                            >
+                        {% else %}
+                            <!-- Fichajes antiguos que no tenían firma -->
+                            Sin firma
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </main>
+
+</body>
+
+</html>

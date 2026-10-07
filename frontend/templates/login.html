@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Acceso administrador</title>
+
+    <!-- Utilizamos el CSS general de la aplicación -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="contenedor">
+
+        <h1>Administración</h1>
+        <p class="subtitulo">Acceso al panel de control</p>
+
+        <!-- Mostramos un mensaje si el usuario o contraseña son incorrectos -->
+        {% if mensaje_error %}
+            <p class="mensaje-error">
+                {{ mensaje_error }}
+            </p>
+        {% endif %}
+
+        <!-- Formulario de inicio de sesión -->
+        <form action="/admin/login" method="POST">
+
+            <div class="campo">
+                <label for="usuario">Usuario</label>
+
+                <input
+                    type="text"
+                    id="usuario"
+                    name="usuario"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="password">Contraseña</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                >
+            </div>
+
+            <button type="submit">
+                Iniciar sesión
+            </button>
+
+        </form>
+
+        <!-- Permite volver a la pantalla de fichaje -->
+        <div class="volver-fichaje">
+            <a href="/">
+                ← Volver al fichaje
+            </a>
+        </div>
+
+    </main>
+
+</body>
+
+</html>

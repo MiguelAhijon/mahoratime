@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de empleados</title>
+
+    <!-- CSS general de la aplicación -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="contenedor">
+
+        <h1>Gestión de empleados</h1>
+        <p class="subtitulo">Administración de trabajadores</p>
+
+        <!-- Formulario para registrar un nuevo empleado -->
+        <form action="/admin/empleados/nuevo" method="POST">
+
+            <div class="campo">
+
+                <label for="nombre">
+                    Nombre del empleado
+                </label>
+
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    placeholder="Nombre y apellidos"
+                    required
+                >
+
+            </div>
+
+            <button type="submit">
+                Añadir empleado
+            </button>
+
+        </form>
+
+        <hr>
+
+        <!-- Tabla con todos los empleados registrados -->
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for empleado in empleados %}
+
+                    <tr>
+
+                        <td>
+                            {{ empleado[0] }}
+                        </td>
+
+                        <td>
+                            {{ empleado[1] }}
+                        </td>
+
+                        <!-- Estado del trabajador -->
+                        <td>
+
+                            {% if empleado[2] == 1 %}
+                                Activo
+                            {% else %}
+                                Inactivo
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Acciones disponibles -->
+                        <td>
+
+                            <!-- Activar o desactivar empleado -->
+                            <form
+                                action="/admin/empleados/{{ empleado[0] }}/estado"
+                                method="POST"
+                            >
+
+                                {% if empleado[2] == 1 %}
+
+                                    <button type="submit">
+                                        Desactivar
+                                    </button>
+
+                                {% else %}
+
+                                    <button type="submit">
+                                        Activar
+                                    </button>
+
+                                {% endif %}
+
+                            </form>
+
+                            <!-- Editar empleado -->
+                            <a href="/admin/empleados/{{ empleado[0] }}/editar">
+                                Editar
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <!-- Volver al panel principal -->
+        <div>
+
+            <a href="/admin">
+                ← Volver al panel
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

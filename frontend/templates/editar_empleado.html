@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Editar empleado</title>
+
+    <!-- CSS general de la aplicación -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="contenedor">
+
+        <h1>Editar empleado</h1>
+        <p class="subtitulo">Modificar datos del trabajador</p>
+
+        <!-- Formulario para modificar el nombre -->
+        <form
+            action="/admin/empleados/{{ empleado[0] }}/editar"
+            method="POST"
+        >
+
+            <div class="campo">
+
+                <label for="nombre">
+                    Nombre del empleado
+                </label>
+
+                <!-- Mostramos automáticamente el nombre actual -->
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    value="{{ empleado[1] }}"
+                    required
+                >
+
+            </div>
+
+            <button type="submit">
+                Guardar cambios
+            </button>
+
+        </form>
+
+        <!-- Volvemos sin realizar cambios -->
+        <div>
+
+            <a href="/admin/empleados">
+                ← Cancelar y volver
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

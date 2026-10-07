@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Control horario</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+    <main class="contenedor">
+
+        <!-- ====================================== -->
+        <!-- CABECERA -->
+        <!-- ====================================== -->
+
+        <h1>
+            Control horario
+        </h1>
+
+        <p class="subtitulo">
+            Registro de jornada laboral
+        </p>
+
+
+        <!-- ====================================== -->
+        <!-- MENSAJES -->
+        <!-- ====================================== -->
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+            {% if mensajes %}
+
+                {% for categoria, mensaje in mensajes %}
+
+                    <div class="mensaje {{ categoria }}">
+                        {{ mensaje }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- ====================================== -->
+        <!-- RELOJ -->
+        <!-- ====================================== -->
+
+        <div class="fecha-hora">
+
+            <p id="fecha"></p>
+
+            <h2 id="hora"></h2>
+
+        </div>
+
+
+        <!-- ====================================== -->
+        <!-- FORMULARIO -->
+        <!-- ====================================== -->
+
+        <form
+            action="/fichar"
+            method="POST"
+            id="formFichaje"
+        >
+
+
+            <!-- EMPLEADO -->
+
+            <div class="campo">
+
+                <label for="empleado">
+                    Empleado
+                </label>
+
+                <select
+                    id="empleado"
+                    name="empleado"
+                    required
+                >
+
+                    <option value="">
+                        Selecciona tu nombre
+                    </option>
+
+                    {% for empleado in empleados %}
+
+                        <option
+                            value="{{ empleado[0] }}"
+                            data-ultimo-tipo="{{ empleado[2] or '' }}"
+                            data-modalidad="{{ empleado[3] or '' }}"
+                        >
+                            {{ empleado[1] }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- ====================================== -->
+            <!-- ESTADO ACTUAL -->
+            <!-- ====================================== -->
+
+            <div
+                id="estadoEmpleado"
+                class="estado-empleado"
+                hidden
+            >
+
+                <strong>
+                    Estado actual
+                </strong>
+
+                <p id="textoEstado"></p>
+
+            </div>
+
+
+            <!-- ====================================== -->
+            <!-- MODALIDAD -->
+            <!-- ====================================== -->
+
+            <div
+                class="campo"
+                id="campoModalidad"
+            >
+
+                <label for="modalidad">
+                    Modalidad de trabajo
+                </label>
+
+                <select
+                    id="modalidad"
+                    name="modalidad"
+                >
+
+                    <option value="">
+                        Selecciona una modalidad
+                    </option>
+
+                    <option value="presencial">
+                        Presencial
+                    </option>
+
+                    <option value="teletrabajo">
+                        Teletrabajo
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ====================================== -->
+            <!-- FIRMA -->
+            <!-- ====================================== -->
+
+            <div class="firma">
+
+                <p>
+                    Firma del empleado
+                </p>
+
+                <canvas
+                    id="canvasFirma"
+                    width="430"
+                    height="160"
+                ></canvas>
+
+                <input
+                    type="hidden"
+                    id="firmaDatos"
+                    name="firma"
+                >
+
+                <button
+                    type="button"
+                    id="borrarFirma"
+                >
+                    Borrar firma
+                </button>
+
+            </div>
+
+
+            <!-- ====================================== -->
+            <!-- BOTONES -->
+            <!-- ====================================== -->
+
+            <div class="botones-fichaje">
+
+                <button
+                    class="entrada"
+                    id="botonEntrada"
+                    type="submit"
+                    name="tipo"
+                    value="entrada"
+                    disabled
+                >
+                    Fichar entrada
+                </button>
+
+
+                <button
+                    class="salida"
+                    id="botonSalida"
+                    type="submit"
+                    name="tipo"
+                    value="salida"
+                    disabled
+                >
+                    Fichar salida
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- ====================================== -->
+        <!-- ADMINISTRACIÓN -->
+        <!-- ====================================== -->
+
+        <div class="acceso-admin">
+
+            <a href="/admin">
+                Acceso administración
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <!-- ====================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ====================================== -->
+
+    <script
+        src="{{ url_for('static', filename='js/reloj.js') }}"
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/firma.js') }}"
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/modalidad.js') }}"
+    ></script>
+
+</body>
+
+</html>
