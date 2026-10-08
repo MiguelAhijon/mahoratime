@@ -1,0 +1,2677 @@
+{% extends "base_admin.html" %}
+
+{% block admin_title %}
+Dashboard | MAIS
+{% endblock %}
+
+{% block page_title %}
+Dashboard
+{% endblock %}
+
+{% block admin_styles %}
+<style>
+
+/* =========================================================
+   MAIS DASHBOARD
+   Grande + compacto + legible
+   ========================================================= */
+
+.dashboard-executive {
+    display: grid;
+    gap: 16px;
+}
+
+
+/* =========================================================
+   CABECERA
+   ========================================================= */
+
+.dashboard-executive-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.dashboard-executive-heading h2 {
+    margin: 0;
+    color: #101828;
+    font-size: 31px;
+    font-weight: 780;
+    letter-spacing: -0.04em;
+}
+
+.dashboard-executive-heading p {
+    margin: 7px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.dashboard-executive-heading .admin-page-badge {
+    margin-bottom: 9px;
+}
+
+.dashboard-health {
+    min-width: 230px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px 17px;
+    border: 1px solid #e4e9f0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow:
+        0 7px 22px rgba(15, 23, 42, 0.05);
+}
+
+.dashboard-health-dot {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow:
+        0 0 0 5px rgba(34, 197, 94, 0.11);
+}
+
+.dashboard-health-copy {
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-health-copy strong {
+    color: #172033;
+    font-size: 14px;
+    font-weight: 760;
+}
+
+.dashboard-health-copy span {
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 10.5px;
+}
+
+
+/* =========================================================
+   KPI
+   ========================================================= */
+
+.dashboard-executive-kpis {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.dashboard-executive-kpi {
+    position: relative;
+    min-width: 0;
+    min-height: 122px;
+    padding: 18px 19px;
+    overflow: hidden;
+    border: 1px solid #e3e8ef;
+    border-radius: 18px;
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff 0%,
+            #ffffff 70%,
+            #f8fbff 100%
+        );
+    box-shadow:
+        0 7px 22px rgba(15, 23, 42, 0.045);
+}
+
+.dashboard-kpi-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dashboard-kpi-heading > span:first-child {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+}
+
+.dashboard-kpi-symbol {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.dashboard-kpi-symbol.success {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.dashboard-kpi-symbol svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dashboard-kpi-number {
+    display: block;
+    margin-top: 9px;
+    color: #111827;
+    font-size: 31px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+}
+
+.dashboard-kpi-number.time {
+    font-size: 28px;
+}
+
+.dashboard-kpi-caption {
+    display: block;
+    margin-top: 8px;
+    overflow: hidden;
+    color: #718096;
+    font-size: 10.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   TARJETAS
+   ========================================================= */
+
+.dashboard-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #dfe6ee;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow:
+        0 8px 24px rgba(15, 23, 42, 0.045);
+}
+
+.dashboard-panel-header {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 14px 19px;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.dashboard-panel-heading {
+    min-width: 0;
+}
+
+.dashboard-panel-heading h3 {
+    margin: 0;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+
+.dashboard-panel-heading p {
+    margin: 5px 0 0;
+    color: #718096;
+    font-size: 11.5px;
+}
+
+.dashboard-panel-pill {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: #52627a;
+    background: #f7f9fc;
+    font-size: 10.5px;
+    font-weight: 760;
+}
+
+
+/* =========================================================
+   DISTRIBUCIÓN PRINCIPAL
+   ========================================================= */
+
+.dashboard-primary-grid,
+.dashboard-secondary-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.65fr)
+        minmax(330px, 0.67fr);
+    gap: 16px;
+    align-items: stretch;
+}
+
+
+/* =========================================================
+   GRÁFICA
+   ========================================================= */
+
+.dashboard-chart-content {
+    padding: 16px 19px 15px;
+}
+
+.dashboard-chart-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.dashboard-chart-number {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.dashboard-chart-number strong {
+    color: #111827;
+    font-size: 36px;
+    font-weight: 820;
+    line-height: 1;
+    letter-spacing: -0.05em;
+}
+
+.dashboard-chart-number span {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 550;
+}
+
+
+/* Selector 7 / 14 / 30 */
+
+.dashboard-periods {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px;
+    border-radius: 12px;
+    background: #f1f5f9;
+}
+
+.dashboard-period {
+    min-width: 65px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 750;
+    text-align: center;
+    text-decoration: none;
+}
+
+.dashboard-period:hover {
+    color: #1d4ed8;
+    background: #ffffff;
+}
+
+.dashboard-period.active {
+    color: #1d4ed8;
+    background: #ffffff;
+    box-shadow:
+        0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+
+/* Leyenda */
+
+.dashboard-chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    margin-bottom: 5px;
+}
+
+.dashboard-chart-legend span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #52627a;
+    font-size: 11.5px;
+    font-weight: 550;
+}
+
+.dashboard-chart-legend i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.dashboard-chart-legend .entrada {
+    background: #22c55e;
+}
+
+.dashboard-chart-legend .salida {
+    background: #ef4444;
+}
+
+
+/* Área gráfica */
+
+.dashboard-chart-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.dashboard-week {
+    --dias: 7;
+
+    position: relative;
+    height: 205px;
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            var(--dias),
+            minmax(42px, 1fr)
+        );
+
+    gap: 8px;
+    align-items: end;
+
+    min-width:
+        calc(var(--dias) * 48px);
+
+    padding: 6px 4px 0;
+}
+
+.dashboard-week::before {
+    content: "";
+
+    position: absolute;
+    inset: 6px 0 42px;
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 44px,
+            #edf1f5 45px
+        );
+
+    pointer-events: none;
+}
+
+.dashboard-day {
+    position: relative;
+    z-index: 1;
+
+    height: 198px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.dashboard-bars {
+    height: 148px;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    gap: 6px;
+}
+
+.dashboard-bar {
+    position: relative;
+
+    width: 18px;
+    min-height: 0;
+
+    border-radius:
+        7px 7px 3px 3px;
+
+    transition:
+        transform 160ms ease,
+        opacity 160ms ease;
+}
+
+.dashboard-bar.has-value {
+    min-height: 14px;
+}
+
+.dashboard-bar:hover {
+    transform: translateY(-3px);
+    opacity: 0.84;
+}
+
+.dashboard-bar.entrada {
+    background:
+        linear-gradient(
+            180deg,
+            #4ade80,
+            #16a34a
+        );
+}
+
+.dashboard-bar.salida {
+    background:
+        linear-gradient(
+            180deg,
+            #fb7185,
+            #dc2626
+        );
+}
+
+.dashboard-bar-value {
+    position: absolute;
+
+    left: 50%;
+    bottom: calc(100% + 6px);
+
+    transform: translateX(-50%);
+
+    min-width: 24px;
+
+    padding: 4px 6px;
+
+    border-radius: 6px;
+
+    color: #ffffff;
+    background: #111827;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    text-align: center;
+
+    opacity: 0;
+
+    pointer-events: none;
+}
+
+.dashboard-bar:hover
+.dashboard-bar-value {
+    opacity: 1;
+}
+
+.dashboard-day-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    margin-top: 9px;
+}
+
+.dashboard-day-label strong {
+    color: #334155;
+
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.dashboard-day-label span {
+    margin-top: 3px;
+
+    color: #94a3b8;
+
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   AHORA MISMO
+   ========================================================= */
+
+.dashboard-now-summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 17px 18px;
+
+    border-bottom: 1px solid #edf1f5;
+}
+
+.dashboard-now-count {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 16px;
+
+    color: #15803d;
+    background: #dcfce7;
+
+    font-size: 27px;
+    font-weight: 850;
+}
+
+.dashboard-now-copy {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-now-copy strong {
+    color: #172033;
+
+    font-size: 15px;
+    font-weight: 780;
+}
+
+.dashboard-now-copy span {
+    margin-top: 5px;
+
+    color: #718096;
+
+    font-size: 11px;
+}
+
+.dashboard-workers {
+    max-height: 170px;
+
+    overflow-y: auto;
+}
+
+.dashboard-worker {
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    min-height: 75px;
+
+    padding: 12px 17px;
+
+    border-bottom: 1px solid #edf1f5;
+}
+
+.dashboard-worker:last-child {
+    border-bottom: 0;
+}
+
+.dashboard-worker-avatar,
+.dashboard-feed-avatar {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+    color: #1d4ed8;
+    background: #eff6ff;
+
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.dashboard-worker-copy,
+.dashboard-feed-copy {
+    min-width: 0;
+
+    display: flex;
+
+    flex: 1;
+    flex-direction: column;
+}
+
+.dashboard-worker-copy strong,
+.dashboard-feed-copy strong {
+    overflow: hidden;
+
+    color: #172033;
+
+    font-size: 14px;
+    font-weight: 780;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-worker-copy span {
+    margin-top: 5px;
+
+    color: #64748b;
+
+    font-size: 12px;
+    font-weight: 520;
+}
+
+.dashboard-worker-copy span strong {
+    color: #334155;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.dashboard-worker-live {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    flex-shrink: 0;
+
+    color: #15803d;
+
+    font-size: 11px;
+    font-weight: 780;
+}
+
+.dashboard-worker-live i {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #22c55e;
+}
+
+.dashboard-now-empty {
+    min-height: 160px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px;
+
+    text-align: center;
+}
+
+.dashboard-now-empty strong {
+    color: #172033;
+
+    font-size: 14px;
+}
+
+.dashboard-now-empty span {
+    margin-top: 5px;
+
+    color: #94a3b8;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   ACTIVIDAD RECIENTE
+   ========================================================= */
+
+.dashboard-feed {
+    display: grid;
+}
+
+.dashboard-feed-row {
+    min-height: 66px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    padding: 10px 17px;
+
+    border-bottom: 1px solid #edf1f5;
+}
+
+.dashboard-feed-row:last-child {
+    border-bottom: 0;
+}
+
+.dashboard-feed-copy span {
+    margin-top: 4px;
+
+    color: #718096;
+
+    font-size: 11px;
+}
+
+.dashboard-feed-badges {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    flex-shrink: 0;
+}
+
+.dashboard-feed-badges .badge {
+    min-height: 28px;
+
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0 10px;
+
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.dashboard-view-all {
+    color: #2563eb;
+
+    font-size: 11.5px;
+    font-weight: 780;
+
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   MODALIDAD
+   ========================================================= */
+
+.dashboard-modality {
+    padding: 20px 19px 22px;
+}
+
+.dashboard-modality-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+}
+
+.dashboard-modality-total strong {
+    color: #111827;
+
+    font-size: 36px;
+    font-weight: 820;
+
+    line-height: 1;
+
+    letter-spacing: -0.05em;
+}
+
+.dashboard-modality-total span {
+    color: #718096;
+
+    font-size: 11px;
+}
+
+.dashboard-modality-row
++ .dashboard-modality-row {
+    margin-top: 19px;
+}
+
+.dashboard-modality-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-bottom: 9px;
+}
+
+.dashboard-modality-name {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    color: #334155;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dashboard-modality-name i {
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+}
+
+.dashboard-modality-name
+.presencial {
+    background: #2563eb;
+}
+
+.dashboard-modality-name
+.teletrabajo {
+    background: #8b5cf6;
+}
+
+.dashboard-modality-heading strong {
+    color: #172033;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.dashboard-progress {
+    height: 11px;
+
+    overflow: hidden;
+
+    border-radius: 999px;
+
+    background: #edf2f7;
+}
+
+.dashboard-progress-value {
+    height: 100%;
+
+    border-radius: inherit;
+}
+
+.dashboard-progress-value.presencial {
+    background:
+        linear-gradient(
+            90deg,
+            #60a5fa,
+            #2563eb
+        );
+}
+
+.dashboard-progress-value.teletrabajo {
+    background:
+        linear-gradient(
+            90deg,
+            #a78bfa,
+            #7c3aed
+        );
+}
+
+
+/* =========================================================
+   PIE
+   ========================================================= */
+
+.dashboard-footer {
+    display: grid;
+
+    grid-template-columns:
+        minmax(340px, 0.8fr)
+        minmax(0, 1.55fr);
+
+    gap: 16px;
+}
+
+.dashboard-system-strip,
+.dashboard-actions {
+    min-height: 106px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+
+/* Sistema */
+
+.dashboard-system-strip {
+    display: grid;
+
+    grid-template-columns:
+        auto 1fr 1fr;
+
+    align-items: center;
+
+    padding: 11px 17px;
+}
+
+.dashboard-system-main {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding-right: 16px;
+}
+
+.dashboard-system-main i {
+    width: 10px;
+    height: 10px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #22c55e;
+
+    box-shadow:
+        0 0 0 4px
+        rgba(34, 197, 94, 0.10);
+}
+
+.dashboard-system-main strong {
+    color: #172033;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+}
+
+.dashboard-system-data {
+    min-width: 0;
+
+    padding: 3px 14px;
+
+    border-left:
+        1px solid #e8edf3;
+}
+
+.dashboard-system-data strong {
+    display: block;
+
+    color: #172033;
+
+    font-size: 17px;
+}
+
+.dashboard-system-data span {
+    display: block;
+
+    margin-top: 4px;
+
+    overflow: hidden;
+
+    color: #718096;
+
+    font-size: 10px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-system-data.warning strong {
+    color: #c2410c;
+}
+
+
+/* Accesos rápidos */
+
+.dashboard-actions {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    overflow: hidden;
+}
+
+.dashboard-action {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    padding: 18px 19px;
+
+    border-right:
+        1px solid #e8edf3;
+
+    color: inherit;
+
+    text-decoration: none;
+
+    transition:
+        background 180ms ease,
+        transform 180ms ease;
+}
+
+.dashboard-action:last-child {
+    border-right: 0;
+}
+
+.dashboard-action:hover {
+    color: inherit;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #f3f7ff
+        );
+}
+
+.dashboard-action-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 52px;
+
+    border-radius: 15px;
+
+    color: #2563eb;
+
+    background:
+        linear-gradient(
+            145deg,
+            #eff6ff,
+            #e4efff
+        );
+
+    font-size: 21px;
+    font-weight: 850;
+}
+
+.dashboard-action-copy {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.dashboard-action-copy strong {
+    overflow: hidden;
+
+    color: #111827;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-action-copy span {
+    overflow: hidden;
+
+    color: #64748b;
+
+    font-size: 10.5px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1250px) {
+
+    .dashboard-executive-kpis {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-primary-grid,
+    .dashboard-secondary-grid,
+    .dashboard-footer {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 800px) {
+
+    .dashboard-executive-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-health {
+        width: 100%;
+    }
+
+    .dashboard-actions {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-action:nth-child(2) {
+        border-right: 0;
+    }
+
+    .dashboard-action:nth-child(-n+2) {
+        border-bottom:
+            1px solid #e8edf3;
+    }
+
+    .dashboard-chart-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .dashboard-executive-kpis,
+    .dashboard-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-action {
+        border-right: 0;
+
+        border-bottom:
+            1px solid #e8edf3;
+    }
+
+    .dashboard-action:last-child {
+        border-bottom: 0;
+    }
+
+    .dashboard-system-strip {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .dashboard-system-main {
+        padding-right: 0;
+    }
+
+    .dashboard-system-data {
+        padding: 8px 0 0;
+
+        border-top:
+            1px solid #e8edf3;
+
+        border-left: 0;
+    }
+}
+
+
+/* =========================================================
+   NUEVO: INTERACCIÓN DE LOS DÍAS DE LA GRÁFICA
+   ========================================================= */
+
+.dashboard-day-link {
+    position: relative;
+
+    color: inherit;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    border-radius: 12px;
+
+    transition:
+        background-color 180ms ease,
+        transform 180ms ease;
+}
+
+.dashboard-day-link:hover {
+    color: inherit;
+
+    background: rgba(37, 99, 235, 0.035);
+
+    transform: translateY(-2px);
+}
+
+.dashboard-day-link:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+
+.dashboard-day-tooltip {
+    position: absolute;
+
+    z-index: 50;
+
+    left: 50%;
+    top: 8px;
+    bottom: auto;
+
+    width: 190px;
+
+    padding: 14px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+
+    color: #172033;
+
+    background: rgba(255, 255, 255, 0.98);
+
+    box-shadow:
+        0 18px 45px
+        rgba(15, 23, 42, 0.16);
+
+    transform:
+        translateX(-50%)
+        translateY(6px)
+        scale(0.97);
+
+    opacity: 0;
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transition:
+        opacity 150ms ease,
+        transform 150ms ease,
+        visibility 150ms ease;
+}
+
+.dashboard-day-link:hover
+.dashboard-day-tooltip,
+.dashboard-day-link:focus-visible
+.dashboard-day-tooltip {
+    opacity: 1;
+    visibility: visible;
+
+    transform:
+        translateX(-50%)
+        translateY(0)
+        scale(1);
+}
+
+.dashboard-day-tooltip::after {
+    display: none;
+}
+
+.dashboard-day-tooltip > strong {
+    display: block;
+
+    margin-bottom: 11px;
+
+    color: #0f172a;
+
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.dashboard-tooltip-row,
+.dashboard-tooltip-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-top: 8px;
+
+    font-size: 10px;
+}
+
+.dashboard-tooltip-row span {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: #64748b;
+}
+
+.dashboard-tooltip-row i {
+    width: 8px;
+    height: 8px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+}
+
+.dashboard-tooltip-row i.entrada {
+    background: #22c55e;
+}
+
+.dashboard-tooltip-row i.salida {
+    background: #ef4444;
+}
+
+.dashboard-tooltip-row b,
+.dashboard-tooltip-total b {
+    color: #172033;
+
+    font-size: 11px;
+}
+
+.dashboard-tooltip-divider {
+    height: 1px;
+
+    margin: 11px 0 8px;
+
+    background: #edf1f5;
+}
+
+.dashboard-tooltip-total span {
+    color: #64748b;
+}
+
+.dashboard-tooltip-total b {
+    font-weight: 800;
+}
+
+.dashboard-day-tooltip small {
+    display: block;
+
+    margin-top: 12px;
+
+    color: #2563eb;
+
+    font-size: 9px;
+    font-weight: 750;
+}
+
+</style>
+{% endblock %}
+
+{% block admin_content %}
+
+<div class="dashboard-executive">
+
+
+    <!-- =====================================================
+         CABECERA
+         ===================================================== -->
+
+    <section class="dashboard-executive-header">
+
+        <div class="dashboard-executive-heading">
+
+            <span class="admin-page-badge">
+                Visión general
+            </span>
+
+            <h2>
+                Centro de control
+            </h2>
+
+            <p>
+                Resumen operativo del
+                {{ fecha_actual }}.
+                Actividad, presencia y estado
+                del sistema en tiempo real.
+            </p>
+
+        </div>
+
+
+        <div class="dashboard-health">
+
+            <span class="dashboard-health-dot"></span>
+
+            <div class="dashboard-health-copy">
+
+                <strong>
+                    Sistema operativo
+                </strong>
+
+                <span>
+                    Todos los servicios funcionan
+                    correctamente
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         KPI PRINCIPALES
+         ===================================================== -->
+
+    <section class="dashboard-executive-kpis">
+
+
+        <!-- EMPLEADOS ACTIVOS -->
+
+        <article class="dashboard-executive-kpi">
+
+            <div class="dashboard-kpi-heading">
+
+                <span>
+                    Empleados activos
+                </span>
+
+                <span class="dashboard-kpi-symbol">
+
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="
+                                M16 21v-2
+                                a4 4 0 0 0-4-4
+                                H6
+                                a4 4 0 0 0-4 4
+                                v2
+                            "
+                        />
+                        <circle
+                            cx="9"
+                            cy="7"
+                            r="4"
+                        />
+                        <path
+                            d="
+                                M22 21v-2
+                                a4 4 0 0 0-3-3.87
+                            "
+                        />
+                        <path
+                            d="
+                                M16 3.13
+                                a4 4 0 0 1 0 7.75
+                            "
+                        />
+                    </svg>
+
+                </span>
+
+            </div>
+
+            <strong class="dashboard-kpi-number">
+                {{ empleados_activos }}
+            </strong>
+
+            <span class="dashboard-kpi-caption">
+
+                {{ empleados_activos }}
+                de
+                {{ total_empleados }}
+                empleados habilitados
+
+            </span>
+
+        </article>
+
+
+        <!-- FICHAJES HOY -->
+
+        <article class="dashboard-executive-kpi">
+
+            <div class="dashboard-kpi-heading">
+
+                <span>
+                    Fichajes hoy
+                </span>
+
+                <span class="dashboard-kpi-symbol">
+
+                    <svg viewBox="0 0 24 24">
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="9"
+                        />
+                        <path
+                            d="M12 7v5l3 2"
+                        />
+                    </svg>
+
+                </span>
+
+            </div>
+
+            <strong class="dashboard-kpi-number">
+                {{ fichajes_hoy }}
+            </strong>
+
+            <span class="dashboard-kpi-caption">
+
+                {{ entradas_hoy }}
+                entradas ·
+                {{ salidas_hoy }}
+                salidas
+
+            </span>
+
+        </article>
+
+
+        <!-- TRABAJANDO AHORA -->
+
+        <article class="dashboard-executive-kpi">
+
+            <div class="dashboard-kpi-heading">
+
+                <span>
+                    Trabajando ahora
+                </span>
+
+                <span
+                    class="
+                        dashboard-kpi-symbol
+                        success
+                    "
+                >
+
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="
+                                M20 6
+                                L9 17
+                                l-5-5
+                            "
+                        />
+                    </svg>
+
+                </span>
+
+            </div>
+
+            <strong class="dashboard-kpi-number">
+                {{ trabajadores_actuales }}
+            </strong>
+
+            <span class="dashboard-kpi-caption">
+
+                {% if trabajadores_actuales == 1 %}
+
+                    1 empleado con jornada abierta
+
+                {% else %}
+
+                    {{ trabajadores_actuales }}
+                    empleados con jornada abierta
+
+                {% endif %}
+
+            </span>
+
+        </article>
+
+
+        <!-- TIEMPO HOY -->
+
+        <article class="dashboard-executive-kpi">
+
+            <div class="dashboard-kpi-heading">
+
+                <span>
+                    Tiempo trabajado hoy
+                </span>
+
+                <span class="dashboard-kpi-symbol">
+
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="
+                                M12 2
+                                v4
+                            "
+                        />
+                        <path
+                            d="
+                                M5.64 5.64
+                                l2.83 2.83
+                            "
+                        />
+                        <path
+                            d="
+                                M2 12
+                                h4
+                            "
+                        />
+                        <path
+                            d="
+                                M18 12
+                                h4
+                            "
+                        />
+                        <path
+                            d="
+                                M15.53 8.47
+                                l2.83-2.83
+                            "
+                        />
+                        <circle
+                            cx="12"
+                            cy="14"
+                            r="6"
+                        />
+                    </svg>
+
+                </span>
+
+            </div>
+
+            <strong
+                class="
+                    dashboard-kpi-number
+                    time
+                "
+            >
+                {{ tiempo_hoy_actual }}
+            </strong>
+
+            <span class="dashboard-kpi-caption">
+                Tiempo acumulado durante la jornada
+            </span>
+
+        </article>
+
+    </section>
+
+
+    <!-- =====================================================
+         FILA PRINCIPAL
+         GRÁFICA + AHORA MISMO
+         ===================================================== -->
+
+    <section class="dashboard-primary-grid">
+
+
+        <!-- =================================================
+             ACTIVIDAD
+             ================================================= -->
+
+        <article class="dashboard-panel">
+
+            <div class="dashboard-panel-header">
+
+                <div class="dashboard-panel-heading">
+
+                    <h3>
+                        Actividad
+                    </h3>
+
+                    <p>
+                        Entradas y salidas registradas
+                        durante el periodo seleccionado
+                    </p>
+
+                </div>
+
+                <span class="dashboard-panel-pill">
+
+                    Últimos
+                    {{ periodo_dias }}
+                    días
+
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-chart-content">
+
+
+                <!-- CABECERA GRÁFICA -->
+
+                <div class="dashboard-chart-toolbar">
+
+                    <div class="dashboard-chart-number">
+
+                        <strong>
+                            {{ movimientos_periodo }}
+                        </strong>
+
+                        <span>
+                            movimientos
+                        </span>
+
+                    </div>
+
+
+                    <!-- SELECTOR DE PERIODO -->
+
+                    <div class="dashboard-periods">
+
+                        <a
+                            href="{{
+                                url_for(
+                                    'admin.panel_admin',
+                                    periodo=7
+                                )
+                            }}"
+                            class="
+                                dashboard-period
+
+                                {% if periodo_dias == 7 %}
+                                    active
+                                {% endif %}
+                            "
+                        >
+                            7 días
+                        </a>
+
+
+                        <a
+                            href="{{
+                                url_for(
+                                    'admin.panel_admin',
+                                    periodo=14
+                                )
+                            }}"
+                            class="
+                                dashboard-period
+
+                                {% if periodo_dias == 14 %}
+                                    active
+                                {% endif %}
+                            "
+                        >
+                            14 días
+                        </a>
+
+
+                        <a
+                            href="{{
+                                url_for(
+                                    'admin.panel_admin',
+                                    periodo=30
+                                )
+                            }}"
+                            class="
+                                dashboard-period
+
+                                {% if periodo_dias == 30 %}
+                                    active
+                                {% endif %}
+                            "
+                        >
+                            30 días
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LEYENDA -->
+
+                <div class="dashboard-chart-legend">
+
+                    <span>
+                        <i class="entrada"></i>
+
+                        {{ entradas_periodo }}
+                        entradas
+                    </span>
+
+                    <span>
+                        <i class="salida"></i>
+
+                        {{ salidas_periodo }}
+                        salidas
+                    </span>
+
+                </div>
+
+
+                <!-- =================================================
+                     GRÁFICA INTERACTIVA
+                     ================================================= -->
+
+                <div class="dashboard-chart-scroll">
+
+                    <div
+                        class="dashboard-week"
+                        style="
+                            --dias:
+                            {{ periodo_dias }};
+                        "
+                    >
+
+                        {% for dia in actividad_periodo %}
+
+                            <a
+                                href="{{
+                                    url_for(
+                                        'admin.actividad_dia',
+                                        fecha=dia.fecha
+                                    )
+                                }}"
+                                class="
+                                    dashboard-day
+                                    dashboard-day-link
+                                "
+                                aria-label="
+                                    Ver actividad del
+                                    {{ dia.fecha_completa }}
+                                "
+                            >
+
+
+                                <!-- =============================
+                                     TOOLTIP DEL DÍA
+                                     ============================= -->
+
+                                <div
+                                    class="
+                                        dashboard-day-tooltip
+                                    "
+                                >
+
+                                    <strong>
+                                        {{ dia.dia }}
+                                        ·
+                                        {{ dia.fecha_completa }}
+                                    </strong>
+
+
+                                    <!-- ENTRADAS -->
+
+                                    <div
+                                        class="
+                                            dashboard-tooltip-row
+                                        "
+                                    >
+
+                                        <span>
+
+                                            <i
+                                                class="
+                                                    entrada
+                                                "
+                                            ></i>
+
+                                            Entradas
+
+                                        </span>
+
+                                        <b>
+                                            {{ dia.entradas }}
+                                        </b>
+
+                                    </div>
+
+
+                                    <!-- SALIDAS -->
+
+                                    <div
+                                        class="
+                                            dashboard-tooltip-row
+                                        "
+                                    >
+
+                                        <span>
+
+                                            <i
+                                                class="
+                                                    salida
+                                                "
+                                            ></i>
+
+                                            Salidas
+
+                                        </span>
+
+                                        <b>
+                                            {{ dia.salidas }}
+                                        </b>
+
+                                    </div>
+
+
+                                    <div
+                                        class="
+                                            dashboard-tooltip-divider
+                                        "
+                                    ></div>
+
+
+                                    <!-- TOTAL -->
+
+                                    <div
+                                        class="
+                                            dashboard-tooltip-total
+                                        "
+                                    >
+
+                                        <span>
+                                            Movimientos
+                                        </span>
+
+                                        <b>
+                                            {{ dia.total }}
+                                        </b>
+
+                                    </div>
+
+
+                                    <small>
+                                        Ver actividad →
+                                    </small>
+
+                                </div>
+
+
+                                <!-- =============================
+                                     BARRAS
+                                     ============================= -->
+
+                                <div class="dashboard-bars">
+
+
+                                    <!-- ENTRADAS -->
+
+                                    <div
+                                        class="
+                                            dashboard-bar
+                                            entrada
+
+                                            {% if dia.entradas > 0 %}
+                                                has-value
+                                            {% endif %}
+                                        "
+                                        style="
+                                            height:
+                                            {{ dia.altura_entradas }}%;
+                                        "
+                                    >
+
+                                        {% if dia.entradas > 0 %}
+
+                                            <span
+                                                class="
+                                                    dashboard-bar-value
+                                                "
+                                            >
+                                                {{ dia.entradas }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    <!-- SALIDAS -->
+
+                                    <div
+                                        class="
+                                            dashboard-bar
+                                            salida
+
+                                            {% if dia.salidas > 0 %}
+                                                has-value
+                                            {% endif %}
+                                        "
+                                        style="
+                                            height:
+                                            {{ dia.altura_salidas }}%;
+                                        "
+                                    >
+
+                                        {% if dia.salidas > 0 %}
+
+                                            <span
+                                                class="
+                                                    dashboard-bar-value
+                                                "
+                                            >
+                                                {{ dia.salidas }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- =============================
+                                     ETIQUETA DEL DÍA
+                                     ============================= -->
+
+                                <div class="dashboard-day-label">
+
+                                    <strong>
+                                        {{ dia.dia }}
+                                    </strong>
+
+                                    <span>
+                                        {{ dia.fecha_corta }}
+                                    </span>
+
+                                </div>
+
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- =================================================
+             AHORA MISMO
+             ================================================= -->
+
+        <article class="dashboard-panel">
+
+            <div class="dashboard-panel-header">
+
+                <div class="dashboard-panel-heading">
+
+                    <h3>
+                        Ahora mismo
+                    </h3>
+
+                    <p>
+                        Estado actual de la plantilla
+                    </p>
+
+                </div>
+
+                <span class="dashboard-panel-pill">
+                    En directo
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-now-summary">
+
+                <div class="dashboard-now-count">
+                    {{ trabajadores_actuales }}
+                </div>
+
+                <div class="dashboard-now-copy">
+
+                    <strong>
+
+                        {% if trabajadores_actuales == 1 %}
+
+                            Persona trabajando
+
+                        {% else %}
+
+                            Personas trabajando
+
+                        {% endif %}
+
+                    </strong>
+
+                    <span>
+                        Jornadas abiertas en este momento
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            {% if empleados_trabajando %}
+
+                <div class="dashboard-workers">
+
+                    {% for empleado in empleados_trabajando %}
+
+                        <div class="dashboard-worker">
+
+                            <div
+                                class="
+                                    dashboard-worker-avatar
+                                "
+                            >
+                                {{
+                                    empleado[1][0]
+                                    | upper
+                                }}
+                            </div>
+
+
+                            <div
+                                class="
+                                    dashboard-worker-copy
+                                "
+                            >
+
+                                <strong>
+                                    {{ empleado[1] }}
+                                </strong>
+
+                                <span>
+
+                                    Entrada a las
+
+                                    <strong>
+                                        {{ empleado[2] }}
+                                    </strong>
+
+                                    ·
+
+                                    {% if empleado[3] == "presencial" %}
+
+                                        Presencial
+
+                                    {% elif empleado[3] == "teletrabajo" %}
+
+                                        Teletrabajo
+
+                                    {% else %}
+
+                                        Sin especificar
+
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+
+                            <div
+                                class="
+                                    dashboard-worker-live
+                                "
+                            >
+
+                                <i></i>
+
+                                Activo
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="dashboard-now-empty">
+
+                    <strong>
+                        Nadie está trabajando ahora
+                    </strong>
+
+                    <span>
+                        No hay jornadas abiertas
+                        en este momento.
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+        </article>
+
+    </section>
+
+
+    <!-- =====================================================
+         SEGUNDA FILA
+         ACTIVIDAD RECIENTE + MODALIDAD
+         ===================================================== -->
+
+    <section class="dashboard-secondary-grid">
+
+
+        <!-- ACTIVIDAD RECIENTE -->
+
+        <article class="dashboard-panel">
+
+            <div class="dashboard-panel-header">
+
+                <div class="dashboard-panel-heading">
+
+                    <h3>
+                        Actividad reciente
+                    </h3>
+
+                    <p>
+                        Últimos movimientos registrados
+                    </p>
+
+                </div>
+
+                <a
+                    href="{{
+                        url_for(
+                            'admin.registros'
+                        )
+                    }}"
+                    class="dashboard-view-all"
+                >
+                    Ver todos →
+                </a>
+
+            </div>
+
+
+            <div class="dashboard-feed">
+
+                {% if actividad_reciente %}
+
+                    {% for fichaje in actividad_reciente[:4] %}
+
+                        <div class="dashboard-feed-row">
+
+
+                            <!-- AVATAR -->
+
+                            <div class="dashboard-feed-avatar">
+
+                                {{
+                                    fichaje[0][0]
+                                    | upper
+                                }}
+
+                            </div>
+
+
+                            <!-- INFORMACIÓN -->
+
+                            <div class="dashboard-feed-copy">
+
+                                <strong>
+                                    {{ fichaje[0] }}
+                                </strong>
+
+                                <span>
+
+                                    {{ fichaje[3] }}
+                                    ·
+                                    {{ fichaje[4] }}
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- BADGES -->
+
+                            <div class="dashboard-feed-badges">
+
+                                <span
+                                    class="
+                                        badge
+
+                                        {% if fichaje[1] == 'entrada' %}
+                                            entrada
+                                        {% else %}
+                                            salida
+                                        {% endif %}
+                                    "
+                                >
+
+                                    {{ fichaje[1] | capitalize }}
+
+                                </span>
+
+
+                                {% if fichaje[2] %}
+
+                                    <span
+                                        class="
+                                            badge
+                                            modalidad
+                                        "
+                                    >
+
+                                        {{ fichaje[2] | capitalize }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="dashboard-now-empty">
+
+                        <strong>
+                            Sin actividad registrada
+                        </strong>
+
+                        <span>
+                            Todavía no existen fichajes.
+                        </span>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+
+        <!-- =================================================
+             MODALIDAD
+             ================================================= -->
+
+        <article class="dashboard-panel">
+
+            <div class="dashboard-panel-header">
+
+                <div class="dashboard-panel-heading">
+
+                    <h3>
+                        Modalidad
+                    </h3>
+
+                    <p>
+                        Distribución de las entradas de hoy
+                    </p>
+
+                </div>
+
+                <span class="dashboard-panel-pill">
+                    Hoy
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-modality">
+
+
+                <!-- TOTAL -->
+
+                <div class="dashboard-modality-total">
+
+                    <strong>
+                        {{
+                            presencial_hoy
+                            +
+                            teletrabajo_hoy
+                        }}
+                    </strong>
+
+                    <span>
+                        entradas registradas
+                    </span>
+
+                </div>
+
+
+                <!-- PRESENCIAL -->
+
+                <div class="dashboard-modality-row">
+
+                    <div class="dashboard-modality-heading">
+
+                        <span class="dashboard-modality-name">
+
+                            <i class="presencial"></i>
+
+                            Presencial
+
+                        </span>
+
+                        <strong>
+                            {{ porcentaje_presencial }}%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="dashboard-progress">
+
+                        <div
+                            class="
+                                dashboard-progress-value
+                                presencial
+                            "
+                            style="
+                                width:
+                                {{ porcentaje_presencial }}%;
+                            "
+                        ></div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TELETRABAJO -->
+
+                <div class="dashboard-modality-row">
+
+                    <div class="dashboard-modality-heading">
+
+                        <span class="dashboard-modality-name">
+
+                            <i class="teletrabajo"></i>
+
+                            Teletrabajo
+
+                        </span>
+
+                        <strong>
+                            {{ porcentaje_teletrabajo }}%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="dashboard-progress">
+
+                        <div
+                            class="
+                                dashboard-progress-value
+                                teletrabajo
+                            "
+                            style="
+                                width:
+                                {{ porcentaje_teletrabajo }}%;
+                            "
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+        <!-- =====================================================
+         ZONA INFERIOR
+         ESTADO DEL SISTEMA + ACCESOS RÁPIDOS
+         ===================================================== -->
+
+    <section class="dashboard-footer">
+
+
+        <!-- =================================================
+             ESTADO DEL SISTEMA
+             ================================================= -->
+
+        <div class="dashboard-system-strip">
+
+
+            <!-- ESTADO GENERAL -->
+
+            <div class="dashboard-system-main">
+
+                <i></i>
+
+                <strong>
+                    Sistema operativo
+                </strong>
+
+            </div>
+
+
+            <!-- EMPLEADOS -->
+
+            <div class="dashboard-system-data">
+
+                <strong>
+                    {{ empleados_activos }}
+                </strong>
+
+                <span>
+                    Empleados activos
+                </span>
+
+            </div>
+
+
+            <!-- JORNADAS ABIERTAS -->
+
+            <div
+                class="
+                    dashboard-system-data
+
+                    {% if incidencias_abiertas > 0 %}
+                        warning
+                    {% endif %}
+                "
+            >
+
+                <strong>
+                    {{ incidencias_abiertas }}
+                </strong>
+
+                <span>
+                    Jornadas abiertas
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             ACCESOS RÁPIDOS
+             ================================================= -->
+
+        <div class="dashboard-actions">
+
+
+            <!-- REGISTROS -->
+
+            <a
+                href="{{ url_for('admin.registros') }}"
+                class="dashboard-action"
+            >
+
+                <div class="dashboard-action-icon">
+                    R
+                </div>
+
+                <div class="dashboard-action-copy">
+
+                    <strong>
+                        Registros
+                    </strong>
+
+                    <span>
+                        Consultar fichajes
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- EMPLEADOS -->
+
+            <a
+                href="{{ url_for('empleados.gestionar_empleados') }}"
+                class="dashboard-action"
+            >
+
+                <div class="dashboard-action-icon">
+                    E
+                </div>
+
+                <div class="dashboard-action-copy">
+
+                    <strong>
+                        Empleados
+                    </strong>
+
+                    <span>
+                        Gestionar plantilla
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- JORNADAS -->
+
+            <a
+                href="{{ url_for('jornadas.jornadas') }}"
+                class="dashboard-action"
+            >
+
+                <div class="dashboard-action-icon">
+                    J
+                </div>
+
+                <div class="dashboard-action-copy">
+
+                    <strong>
+                        Jornadas
+                    </strong>
+
+                    <span>
+                        Consultar tiempos
+                    </span>
+
+                </div>
+
+            </a>
+
+
+            <!-- INFORMES -->
+
+            <a
+                href="{{ url_for('informes.informes') }}"
+                class="dashboard-action"
+            >
+
+                <div class="dashboard-action-icon">
+                    I
+                </div>
+
+                <div class="dashboard-action-copy">
+
+                    <strong>
+                        Informes
+                    </strong>
+
+                    <span>
+                        Analizar y exportar
+                    </span>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+{% endblock %}

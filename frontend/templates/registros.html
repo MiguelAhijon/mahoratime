@@ -190,17 +190,95 @@
 
         <div class="admin-table-wrapper">
 
-            <table class="admin-table">
+            <table
+                class="admin-table"
+                id="tablaRegistros"
+            >
 
                 <thead>
 
                     <tr>
-                        <th>Empleado</th>
-                        <th>Movimiento</th>
-                        <th>Modalidad</th>
-                        <th>Fecha</th>
-                        <th>Hora</th>
-                        <th>Firma</th>
+
+                        <th
+                            class="sortable"
+                            data-column="0"
+                            data-type="text"
+                        >
+                            <button
+                                type="button"
+                                class="sort-button"
+                            >
+                                <span>Empleado</span>
+                                <span class="sort-icon">↕</span>
+                            </button>
+                        </th>
+
+
+                        <th
+                            class="sortable"
+                            data-column="1"
+                            data-type="text"
+                        >
+                            <button
+                                type="button"
+                                class="sort-button"
+                            >
+                                <span>Movimiento</span>
+                                <span class="sort-icon">↕</span>
+                            </button>
+                        </th>
+
+
+                        <th
+                            class="sortable"
+                            data-column="2"
+                            data-type="text"
+                        >
+                            <button
+                                type="button"
+                                class="sort-button"
+                            >
+                                <span>Modalidad</span>
+                                <span class="sort-icon">↕</span>
+                            </button>
+                        </th>
+
+
+                        <th
+                            class="sortable"
+                            data-column="3"
+                            data-type="date"
+                        >
+                            <button
+                                type="button"
+                                class="sort-button"
+                            >
+                                <span>Fecha</span>
+                                <span class="sort-icon">↕</span>
+                            </button>
+                        </th>
+
+
+                        <th
+                            class="sortable"
+                            data-column="4"
+                            data-type="time"
+                        >
+                            <button
+                                type="button"
+                                class="sort-button"
+                            >
+                                <span>Hora</span>
+                                <span class="sort-icon">↕</span>
+                            </button>
+                        </th>
+
+
+                        <!-- Firma no se ordena -->
+                        <th>
+                            Firma
+                        </th>
+
                     </tr>
 
                 </thead>
@@ -214,7 +292,7 @@
 
                             <!-- EMPLEADO -->
 
-                            <td>
+                            <td data-sort-value="{{ fichaje[0] }}">
 
                                 <div class="admin-empleado">
 
@@ -231,9 +309,9 @@
                             </td>
 
 
-                            <!-- TIPO -->
+                            <!-- MOVIMIENTO -->
 
-                            <td>
+                            <td data-sort-value="{{ fichaje[1] }}">
 
                                 {% if fichaje[1] == "entrada" %}
 
@@ -260,7 +338,9 @@
 
                             <!-- MODALIDAD -->
 
-                            <td>
+                            <td
+                                data-sort-value="{% if fichaje[5] %}{{ fichaje[5] }}{% else %}sin especificar{% endif %}"
+                            >
 
                                 {% if fichaje[5] == "presencial" %}
 
@@ -287,14 +367,14 @@
 
                             <!-- FECHA -->
 
-                            <td>
+                            <td data-sort-value="{{ fichaje[2] }}">
                                 {{ fichaje[2] }}
                             </td>
 
 
                             <!-- HORA -->
 
-                            <td>
+                            <td data-sort-value="{{ fichaje[3] }}">
                                 {{ fichaje[3] }}
                             </td>
 
@@ -356,5 +436,486 @@
     {% endif %}
 
 </section>
+
+
+<!-- ===================================================== -->
+<!-- ESTILOS DE ORDENACIÓN -->
+<!-- ===================================================== -->
+
+<style>
+
+    /* -----------------------------------------------------
+       CABECERAS ORDENABLES
+       ----------------------------------------------------- */
+
+    #tablaRegistros th.sortable {
+        padding: 0;
+    }
+
+
+    #tablaRegistros .sort-button {
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+
+        padding: 12px 14px;
+
+        border: 0;
+        outline: 0;
+
+        cursor: pointer;
+
+        color: inherit;
+        background: transparent;
+
+        font: inherit;
+        font-weight: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+
+        text-align: left;
+    }
+
+
+    #tablaRegistros .sort-button:hover {
+        color: #2563eb;
+        background: #f8fbff;
+    }
+
+
+    #tablaRegistros .sort-button:focus-visible {
+        box-shadow:
+            inset 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+
+
+    /* -----------------------------------------------------
+       ICONO
+       ----------------------------------------------------- */
+
+    #tablaRegistros .sort-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 18px;
+        height: 18px;
+
+        border-radius: 5px;
+
+        color: #94a3b8;
+
+        font-size: 12px;
+        line-height: 1;
+
+        transition:
+            color 160ms ease,
+            background-color 160ms ease,
+            transform 160ms ease;
+    }
+
+
+    #tablaRegistros .sort-button:hover .sort-icon {
+        color: #2563eb;
+    }
+
+
+    /* -----------------------------------------------------
+       COLUMNA ACTIVA
+       ----------------------------------------------------- */
+
+    #tablaRegistros th.sortable.sort-active {
+        background: #f5f9ff;
+    }
+
+
+    #tablaRegistros th.sortable.sort-active .sort-button {
+        color: #2563eb;
+    }
+
+
+    #tablaRegistros th.sortable.sort-active .sort-icon {
+        color: #2563eb;
+        background: #eaf2ff;
+    }
+
+
+    /* -----------------------------------------------------
+       FILAS
+       ----------------------------------------------------- */
+
+    #tablaRegistros tbody tr {
+        transition:
+            background-color 150ms ease;
+    }
+
+
+    #tablaRegistros tbody tr:hover {
+        background: #fafcff;
+    }
+
+</style>
+
+
+<!-- ===================================================== -->
+<!-- ORDENACIÓN DE LA TABLA -->
+<!-- ===================================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const tabla = document.getElementById("tablaRegistros");
+
+    if (!tabla) {
+        return;
+    }
+
+
+    const tbody = tabla.querySelector("tbody");
+
+    const cabecerasOrdenables =
+        tabla.querySelectorAll("th.sortable");
+
+
+    /*
+        Estado actual de ordenación.
+
+        column:
+            columna actualmente ordenada.
+
+        direction:
+            asc  -> ascendente
+            desc -> descendente
+    */
+    let columnaActual = null;
+    let direccionActual = "asc";
+
+
+    /* =====================================================
+       OBTENER EL VALOR REAL DE UNA CELDA
+       ===================================================== */
+
+    function obtenerValor(fila, columna) {
+
+        const celda = fila.cells[columna];
+
+        if (!celda) {
+            return "";
+        }
+
+
+        /*
+            Siempre que exista data-sort-value,
+            utilizamos ese valor.
+
+            Esto evita depender del contenido visual
+            de badges, avatares, etc.
+        */
+        const valorPersonalizado =
+            celda.dataset.sortValue;
+
+        if (valorPersonalizado !== undefined) {
+            return valorPersonalizado.trim();
+        }
+
+
+        return celda.textContent.trim();
+    }
+
+
+    /* =====================================================
+       CONVERTIR FECHA DD/MM/YYYY
+       ===================================================== */
+
+    function convertirFecha(valor) {
+
+        if (!valor) {
+            return 0;
+        }
+
+
+        const partes = valor.split("/");
+
+        if (partes.length !== 3) {
+            return 0;
+        }
+
+
+        const dia = Number(partes[0]);
+        const mes = Number(partes[1]) - 1;
+        const anio = Number(partes[2]);
+
+
+        return new Date(
+            anio,
+            mes,
+            dia
+        ).getTime();
+    }
+
+
+    /* =====================================================
+       CONVERTIR HORA HH:MM:SS
+       ===================================================== */
+
+    function convertirHora(valor) {
+
+        if (!valor) {
+            return 0;
+        }
+
+
+        const partes = valor
+            .split(":")
+            .map(Number);
+
+
+        const horas = partes[0] || 0;
+        const minutos = partes[1] || 0;
+        const segundos = partes[2] || 0;
+
+
+        return (
+            horas * 3600
+            + minutos * 60
+            + segundos
+        );
+    }
+
+
+    /* =====================================================
+       NORMALIZAR TEXTO
+       ===================================================== */
+
+    function normalizarTexto(valor) {
+
+        return valor
+            .toLocaleLowerCase("es")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+    }
+
+
+    /* =====================================================
+       COMPARAR DOS FILAS
+       ===================================================== */
+
+    function compararFilas(
+        filaA,
+        filaB,
+        columna,
+        tipo,
+        direccion
+    ) {
+
+        let valorA =
+            obtenerValor(filaA, columna);
+
+        let valorB =
+            obtenerValor(filaB, columna);
+
+
+        /* FECHA */
+
+        if (tipo === "date") {
+
+            valorA = convertirFecha(valorA);
+            valorB = convertirFecha(valorB);
+
+        }
+
+
+        /* HORA */
+
+        else if (tipo === "time") {
+
+            valorA = convertirHora(valorA);
+            valorB = convertirHora(valorB);
+
+        }
+
+
+        /* TEXTO */
+
+        else {
+
+            valorA = normalizarTexto(valorA);
+            valorB = normalizarTexto(valorB);
+
+        }
+
+
+        let resultado = 0;
+
+
+        if (valorA < valorB) {
+
+            resultado = -1;
+
+        } else if (valorA > valorB) {
+
+            resultado = 1;
+
+        }
+
+
+        /*
+            Invertimos el resultado si el usuario
+            ha seleccionado orden descendente.
+        */
+        if (direccion === "desc") {
+            resultado *= -1;
+        }
+
+
+        return resultado;
+    }
+
+
+    /* =====================================================
+       ACTUALIZAR CABECERAS
+       ===================================================== */
+
+    function actualizarCabeceras(
+        cabeceraActiva,
+        direccion
+    ) {
+
+        cabecerasOrdenables.forEach(function (cabecera) {
+
+            cabecera.classList.remove("sort-active");
+
+            const icono =
+                cabecera.querySelector(".sort-icon");
+
+            if (icono) {
+                icono.textContent = "↕";
+            }
+
+        });
+
+
+        cabeceraActiva.classList.add("sort-active");
+
+
+        const iconoActivo =
+            cabeceraActiva.querySelector(".sort-icon");
+
+
+        if (iconoActivo) {
+
+            iconoActivo.textContent =
+                direccion === "asc"
+                    ? "↑"
+                    : "↓";
+
+        }
+
+    }
+
+
+    /* =====================================================
+       ORDENAR TABLA
+       ===================================================== */
+
+    function ordenarTabla(cabecera) {
+
+        const columna =
+            Number(cabecera.dataset.column);
+
+        const tipo =
+            cabecera.dataset.type || "text";
+
+
+        /*
+            Si pulsamos otra columna:
+            empezamos en ascendente.
+
+            Si pulsamos la misma:
+            alternamos ascendente / descendente.
+        */
+        if (columnaActual === columna) {
+
+            direccionActual =
+                direccionActual === "asc"
+                    ? "desc"
+                    : "asc";
+
+        } else {
+
+            columnaActual = columna;
+            direccionActual = "asc";
+
+        }
+
+
+        const filas =
+            Array.from(
+                tbody.querySelectorAll("tr")
+            );
+
+
+        filas.sort(function (filaA, filaB) {
+
+            return compararFilas(
+                filaA,
+                filaB,
+                columna,
+                tipo,
+                direccionActual
+            );
+
+        });
+
+
+        /*
+            Volvemos a insertar las filas
+            en el nuevo orden.
+
+            No se eliminan ni modifican datos.
+        */
+        filas.forEach(function (fila) {
+            tbody.appendChild(fila);
+        });
+
+
+        actualizarCabeceras(
+            cabecera,
+            direccionActual
+        );
+
+    }
+
+
+    /* =====================================================
+       EVENTOS
+       ===================================================== */
+
+    cabecerasOrdenables.forEach(function (cabecera) {
+
+        const boton =
+            cabecera.querySelector(".sort-button");
+
+
+        if (!boton) {
+            return;
+        }
+
+
+        boton.addEventListener("click", function () {
+
+            ordenarTabla(cabecera);
+
+        });
+
+    });
+
+});
+
+</script>
 
 {% endblock %}

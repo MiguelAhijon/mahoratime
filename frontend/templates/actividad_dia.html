@@ -1,0 +1,1011 @@
+{% extends "base_admin.html" %}
+
+{% block admin_title %}
+Actividad del {{ fecha_mostrar }} | MAIS
+{% endblock %}
+
+{% block page_title %}
+Actividad del día
+{% endblock %}
+
+
+{% block admin_styles %}
+<style>
+
+/* =========================================================
+   ACTIVIDAD DEL DÍA
+   ========================================================= */
+
+.day-page {
+    display: grid;
+    gap: 18px;
+}
+
+
+/* =========================================================
+   CABECERA
+   ========================================================= */
+
+.day-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 24px;
+}
+
+.day-header-main {
+    min-width: 0;
+}
+
+.day-back {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 13px;
+
+    color: #2563eb;
+
+    font-size: 13px;
+    font-weight: 750;
+
+    text-decoration: none;
+}
+
+.day-back:hover {
+    color: #1d4ed8;
+}
+
+.day-header h2 {
+    margin: 0;
+
+    color: #111827;
+
+    font-size: 31px;
+    font-weight: 820;
+
+    letter-spacing: -0.045em;
+}
+
+.day-header p {
+    margin: 7px 0 0;
+
+    color: #64748b;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   NAVEGACIÓN ENTRE DÍAS
+   ========================================================= */
+
+.day-navigation {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+}
+
+.day-navigation a,
+.day-navigation span {
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 15px;
+
+    border: 1px solid #dfe6ee;
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    font-size: 12px;
+    font-weight: 750;
+
+    text-decoration: none;
+}
+
+.day-navigation a {
+    color: #334155;
+
+    box-shadow:
+        0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.day-navigation a:hover {
+    color: #1d4ed8;
+
+    border-color: #bfdbfe;
+
+    background: #f8fbff;
+}
+
+.day-navigation span {
+    color: #94a3b8;
+
+    background: #f8fafc;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   KPIs
+   ========================================================= */
+
+.day-kpis {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+.day-kpi {
+    min-width: 0;
+
+    padding: 19px 20px;
+
+    border: 1px solid #e1e7ef;
+    border-radius: 18px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 7px 22px rgba(15, 23, 42, 0.045);
+}
+
+.day-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.day-kpi-label {
+    color: #64748b;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 0.055em;
+
+    text-transform: uppercase;
+}
+
+.day-kpi-icon {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 11px;
+
+    color: #2563eb;
+
+    background: #eff6ff;
+
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.day-kpi-icon.green {
+    color: #15803d;
+
+    background: #dcfce7;
+}
+
+.day-kpi-icon.red {
+    color: #dc2626;
+
+    background: #fef2f2;
+}
+
+.day-kpi-icon.purple {
+    color: #7c3aed;
+
+    background: #f3e8ff;
+}
+
+.day-kpi-value {
+    display: block;
+
+    margin-top: 11px;
+
+    color: #111827;
+
+    font-size: 34px;
+    font-weight: 850;
+
+    line-height: 1;
+
+    letter-spacing: -0.05em;
+}
+
+.day-kpi-caption {
+    display: block;
+
+    margin-top: 8px;
+
+    color: #718096;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   PANEL PRINCIPAL
+   ========================================================= */
+
+.day-panel {
+    overflow: hidden;
+
+    border: 1px solid #dfe6ee;
+    border-radius: 19px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 8px 24px rgba(15, 23, 42, 0.045);
+}
+
+.day-panel-header {
+    min-height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 16px 20px;
+
+    border-bottom: 1px solid #e8edf3;
+}
+
+.day-panel-title h3 {
+    margin: 0;
+
+    color: #111827;
+
+    font-size: 18px;
+    font-weight: 820;
+
+    letter-spacing: -0.025em;
+}
+
+.day-panel-title p {
+    margin: 5px 0 0;
+
+    color: #718096;
+
+    font-size: 11.5px;
+}
+
+.day-panel-count {
+    flex-shrink: 0;
+
+    padding: 8px 12px;
+
+    border-radius: 999px;
+
+    color: #52627a;
+
+    background: #f6f8fb;
+
+    font-size: 10.5px;
+    font-weight: 780;
+}
+
+
+/* =========================================================
+   MOVIMIENTOS
+   ========================================================= */
+
+.day-movements {
+    display: grid;
+}
+
+.day-movement {
+    min-height: 84px;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(220px, 1.4fr)
+        minmax(130px, 0.65fr)
+        minmax(130px, 0.65fr)
+        minmax(140px, 0.7fr);
+
+    align-items: center;
+
+    gap: 18px;
+
+    padding: 14px 20px;
+
+    border-bottom: 1px solid #edf1f5;
+}
+
+.day-movement:last-child {
+    border-bottom: 0;
+}
+
+.day-movement:hover {
+    background: #fafcff;
+}
+
+
+/* Empleado */
+
+.day-employee {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+}
+
+.day-avatar {
+    width: 45px;
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 13px;
+
+    color: #1d4ed8;
+
+    background: #eff6ff;
+
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.day-employee-copy {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.day-employee-copy strong {
+    overflow: hidden;
+
+    color: #172033;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.day-employee-copy span {
+    color: #94a3b8;
+
+    font-size: 10.5px;
+}
+
+
+/* Hora */
+
+.day-time {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.day-time span {
+    color: #94a3b8;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.04em;
+
+    text-transform: uppercase;
+}
+
+.day-time strong {
+    color: #172033;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+
+/* Tipo */
+
+.day-type {
+    display: flex;
+    align-items: center;
+}
+
+.day-badge {
+    min-height: 31px;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    padding: 0 11px;
+
+    border-radius: 999px;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.day-badge::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+}
+
+.day-badge.entry {
+    color: #15803d;
+
+    background: #ecfdf3;
+}
+
+.day-badge.entry::before {
+    background: #22c55e;
+}
+
+.day-badge.exit {
+    color: #dc2626;
+
+    background: #fef2f2;
+}
+
+.day-badge.exit::before {
+    background: #ef4444;
+}
+
+
+/* Modalidad */
+
+.day-modality {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.day-modality-badge {
+    min-height: 31px;
+
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0 11px;
+
+    border-radius: 999px;
+
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.day-modality-badge.presencial {
+    color: #1d4ed8;
+
+    background: #eff6ff;
+}
+
+.day-modality-badge.teletrabajo {
+    color: #7c3aed;
+
+    background: #f5f3ff;
+}
+
+.day-modality-badge.other {
+    color: #64748b;
+
+    background: #f1f5f9;
+}
+
+
+/* =========================================================
+   ESTADO VACÍO
+   ========================================================= */
+
+.day-empty {
+    min-height: 270px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+
+    text-align: center;
+}
+
+.day-empty-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 15px;
+
+    border-radius: 17px;
+
+    color: #64748b;
+
+    background: #f1f5f9;
+
+    font-size: 23px;
+}
+
+.day-empty strong {
+    color: #172033;
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.day-empty span {
+    max-width: 390px;
+
+    margin-top: 7px;
+
+    color: #94a3b8;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1050px) {
+
+    .day-kpis {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .day-movement {
+        grid-template-columns:
+            minmax(200px, 1fr)
+            110px
+            120px
+            130px;
+    }
+}
+
+
+@media (max-width: 760px) {
+
+    .day-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .day-navigation {
+        width: 100%;
+    }
+
+    .day-navigation a,
+    .day-navigation span {
+        flex: 1;
+    }
+
+    .day-movement {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto;
+
+        gap: 12px;
+    }
+
+    .day-time {
+        align-items: flex-end;
+    }
+
+    .day-type,
+    .day-modality {
+        padding-left: 58px;
+    }
+}
+
+
+@media (max-width: 520px) {
+
+    .day-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .day-header h2 {
+        font-size: 27px;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block admin_content %}
+
+<div class="day-page">
+
+
+    <!-- =====================================================
+         CABECERA
+         ===================================================== -->
+
+    <section class="day-header">
+
+        <div class="day-header-main">
+
+            <a
+                href="{{ url_for('admin.panel_admin') }}"
+                class="day-back"
+            >
+                ← Volver al dashboard
+            </a>
+
+            <h2>
+                Actividad del {{ fecha_mostrar }}
+            </h2>
+
+            <p>
+                Consulta detallada de todos los movimientos
+                registrados durante esta jornada.
+            </p>
+
+        </div>
+
+
+        <nav class="day-navigation">
+
+            <a
+                href="{{
+                    url_for(
+                        'admin.actividad_dia',
+                        fecha=fecha_anterior
+                    )
+                }}"
+            >
+                ← Día anterior
+            </a>
+
+
+            {% if fecha_siguiente %}
+
+                <a
+                    href="{{
+                        url_for(
+                            'admin.actividad_dia',
+                            fecha=fecha_siguiente
+                        )
+                    }}"
+                >
+                    Día siguiente →
+                </a>
+
+            {% else %}
+
+                <span>
+                    Día siguiente →
+                </span>
+
+            {% endif %}
+
+        </nav>
+
+    </section>
+
+
+    <!-- =====================================================
+         RESUMEN
+         ===================================================== -->
+
+    <section class="day-kpis">
+
+
+        <article class="day-kpi">
+
+            <div class="day-kpi-top">
+
+                <span class="day-kpi-label">
+                    Movimientos
+                </span>
+
+                <span class="day-kpi-icon">
+                    ↕
+                </span>
+
+            </div>
+
+            <strong class="day-kpi-value">
+                {{ total_movimientos }}
+            </strong>
+
+            <span class="day-kpi-caption">
+                operaciones registradas
+            </span>
+
+        </article>
+
+
+        <article class="day-kpi">
+
+            <div class="day-kpi-top">
+
+                <span class="day-kpi-label">
+                    Entradas
+                </span>
+
+                <span class="day-kpi-icon green">
+                    ↓
+                </span>
+
+            </div>
+
+            <strong class="day-kpi-value">
+                {{ total_entradas }}
+            </strong>
+
+            <span class="day-kpi-caption">
+                inicios de jornada
+            </span>
+
+        </article>
+
+
+        <article class="day-kpi">
+
+            <div class="day-kpi-top">
+
+                <span class="day-kpi-label">
+                    Salidas
+                </span>
+
+                <span class="day-kpi-icon red">
+                    ↑
+                </span>
+
+            </div>
+
+            <strong class="day-kpi-value">
+                {{ total_salidas }}
+            </strong>
+
+            <span class="day-kpi-caption">
+                cierres de jornada
+            </span>
+
+        </article>
+
+
+        <article class="day-kpi">
+
+            <div class="day-kpi-top">
+
+                <span class="day-kpi-label">
+                    Empleados
+                </span>
+
+                <span class="day-kpi-icon purple">
+                    #
+                </span>
+
+            </div>
+
+            <strong class="day-kpi-value">
+                {{ empleados_unicos }}
+            </strong>
+
+            <span class="day-kpi-caption">
+                empleados con actividad
+            </span>
+
+        </article>
+
+    </section>
+
+
+    <!-- =====================================================
+         LISTADO
+         ===================================================== -->
+
+    <section class="day-panel">
+
+        <header class="day-panel-header">
+
+            <div class="day-panel-title">
+
+                <h3>
+                    Movimientos del día
+                </h3>
+
+                <p>
+                    Historial cronológico de entradas y salidas
+                </p>
+
+            </div>
+
+            <span class="day-panel-count">
+
+                {{ total_movimientos }}
+
+                {% if total_movimientos == 1 %}
+                    movimiento
+                {% else %}
+                    movimientos
+                {% endif %}
+
+            </span>
+
+        </header>
+
+
+        {% if movimientos %}
+
+            <div class="day-movements">
+
+                {% for movimiento in movimientos %}
+
+                    <article class="day-movement">
+
+
+                        <!-- EMPLEADO -->
+
+                        <div class="day-employee">
+
+                            <div class="day-avatar">
+                                {{ movimiento[1][0]|upper }}
+                            </div>
+
+                            <div class="day-employee-copy">
+
+                                <strong>
+                                    {{ movimiento[1] }}
+                                </strong>
+
+                                <span>
+                                    Movimiento #{{ movimiento[0] }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- HORA -->
+
+                        <div class="day-time">
+
+                            <span>
+                                Hora
+                            </span>
+
+                            <strong>
+                                {{ movimiento[3] }}
+                            </strong>
+
+                        </div>
+
+
+                        <!-- TIPO -->
+
+                        <div class="day-type">
+
+                            {% if movimiento[2] == "entrada" %}
+
+                                <span class="day-badge entry">
+                                    Entrada
+                                </span>
+
+                            {% else %}
+
+                                <span class="day-badge exit">
+                                    Salida
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- MODALIDAD -->
+
+                        <div class="day-modality">
+
+                            {% if movimiento[4] == "presencial" %}
+
+                                <span
+                                    class="
+                                        day-modality-badge
+                                        presencial
+                                    "
+                                >
+                                    Presencial
+                                </span>
+
+                            {% elif movimiento[4] == "teletrabajo" %}
+
+                                <span
+                                    class="
+                                        day-modality-badge
+                                        teletrabajo
+                                    "
+                                >
+                                    Teletrabajo
+                                </span>
+
+                            {% else %}
+
+                                <span
+                                    class="
+                                        day-modality-badge
+                                        other
+                                    "
+                                >
+                                    Sin modalidad
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="day-empty">
+
+                <div class="day-empty-icon">
+                    ◷
+                </div>
+
+                <strong>
+                    No hubo actividad este día
+                </strong>
+
+                <span>
+                    No existen entradas ni salidas registradas
+                    para el {{ fecha_mostrar }}.
+                </span>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}
