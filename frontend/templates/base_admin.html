@@ -3,7 +3,7 @@
 
 {% block title %}
     {% block admin_title %}
-        Administración
+        Administración | MAIS
     {% endblock %}
 {% endblock %}
 
@@ -22,7 +22,7 @@
 
 
 {% block body_class %}
-    admin-body
+admin-body
 {% endblock %}
 
 
@@ -30,45 +30,142 @@
 
 <div class="admin-layout">
 
+
+    <!-- ================================================= -->
     <!-- SIDEBAR -->
+    <!-- ================================================= -->
 
     <aside class="admin-sidebar">
 
+        <!-- BRAND -->
+
         <div class="admin-brand">
 
-            <div class="admin-brand-icon">
-                IM
-            </div>
+            <a
+                href="{{ url_for('admin.panel_admin') }}"
+                class="admin-brand-link"
+                aria-label="MAIS Informática"
+            >
 
-            <div class="admin-brand-text">
-                <strong>Informática Mais</strong>
-                <span>Control horario</span>
+                <img
+                    src="{{ url_for('static', filename='img/logo-mais.jpg') }}"
+                    alt="MAIS Informática"
+                    class="admin-brand-logo"
+                >
+
+            </a>
+
+            <div class="admin-brand-product">
+
+                <span class="admin-brand-product-dot"></span>
+
+                <span>
+                    Control Horario
+                </span>
+
             </div>
 
         </div>
 
 
+        <!-- NAVEGACIÓN -->
+
         <nav
             class="admin-menu"
-            aria-label="Navegación de administración"
+            aria-label="Navegación principal"
         >
 
             <span class="admin-menu-label">
                 Gestión
             </span>
 
+            <!-- DASHBOARD -->
+
+<a
+    href="{{ url_for('admin.panel_admin') }}"
+    class="admin-menu-link
+    {% if request.path == '/admin' %}
+        activo
+    {% endif %}"
+>
+
+    <span class="admin-menu-icon">
+
+        <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+        >
+            <rect x="3" y="3" width="7" height="7" rx="2"/>
+            <rect x="14" y="3" width="7" height="4" rx="2"/>
+            <rect x="14" y="10" width="7" height="11" rx="2"/>
+            <rect x="3" y="13" width="7" height="8" rx="2"/>
+        </svg>
+
+    </span>
+
+    <span class="admin-menu-text">
+        Dashboard
+    </span>
+
+</a>
+
+
+            <!-- REGISTROS -->
 
             <a
-                href="{{ url_for('admin.panel_admin') }}"
+                href="{{ url_for('admin.registros') }}"
                 class="admin-menu-link
-                {% if request.path == '/admin' %}
+                {% if request.path == '/admin/registros' %}
                     activo
                 {% endif %}"
             >
-                <span class="admin-menu-icon">▦</span>
-                <span>Registros</span>
+
+                <span class="admin-menu-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <rect
+                            x="3"
+                            y="3"
+                            width="7"
+                            height="7"
+                            rx="2"
+                        />
+                        <rect
+                            x="14"
+                            y="3"
+                            width="7"
+                            height="7"
+                            rx="2"
+                        />
+                        <rect
+                            x="3"
+                            y="14"
+                            width="7"
+                            height="7"
+                            rx="2"
+                        />
+                        <rect
+                            x="14"
+                            y="14"
+                            width="7"
+                            height="7"
+                            rx="2"
+                        />
+                    </svg>
+
+                </span>
+
+                <span class="admin-menu-text">
+                    Registros
+                </span>
+
             </a>
 
+
+            <!-- EMPLEADOS -->
 
             <a
                 href="/admin/empleados"
@@ -77,10 +174,39 @@
                     activo
                 {% endif %}"
             >
-                <span class="admin-menu-icon">♙</span>
-                <span>Empleados</span>
+
+                <span class="admin-menu-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                        />
+                        <circle
+                            cx="9"
+                            cy="7"
+                            r="4"
+                        />
+                        <path
+                            d="M22 21v-2a4 4 0 0 0-3-3.87"
+                        />
+                        <path
+                            d="M16 3.13a4 4 0 0 1 0 7.75"
+                        />
+                    </svg>
+
+                </span>
+
+                <span class="admin-menu-text">
+                    Empleados
+                </span>
+
             </a>
 
+
+            <!-- JORNADAS -->
 
             <a
                 href="/admin/jornadas"
@@ -89,10 +215,31 @@
                     activo
                 {% endif %}"
             >
-                <span class="admin-menu-icon">◷</span>
-                <span>Jornadas</span>
+
+                <span class="admin-menu-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="9"
+                        />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+
+                </span>
+
+                <span class="admin-menu-text">
+                    Jornadas
+                </span>
+
             </a>
 
+
+            <!-- INCIDENCIAS -->
 
             <a
                 href="/admin/incidencias"
@@ -101,10 +248,30 @@
                     activo
                 {% endif %}"
             >
-                <span class="admin-menu-icon">!</span>
-                <span>Incidencias</span>
+
+                <span class="admin-menu-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M10.3 3.6 2.4 17.3A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.7L13.7 3.6a2 2 0 0 0-3.4 0Z"
+                        />
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                    </svg>
+
+                </span>
+
+                <span class="admin-menu-text">
+                    Incidencias
+                </span>
+
             </a>
 
+
+            <!-- INFORMES -->
 
             <a
                 href="/admin/informes"
@@ -113,8 +280,25 @@
                     activo
                 {% endif %}"
             >
-                <span class="admin-menu-icon">▥</span>
-                <span>Informes</span>
+
+                <span class="admin-menu-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M4 19V9" />
+                        <path d="M10 19V5" />
+                        <path d="M16 19v-7" />
+                        <path d="M22 19V3" />
+                    </svg>
+
+                </span>
+
+                <span class="admin-menu-text">
+                    Informes
+                </span>
+
             </a>
 
 
@@ -122,9 +306,11 @@
 
 
             <span class="admin-menu-label">
-                Cuenta
+                Sistema
             </span>
 
+
+            <!-- SEGURIDAD -->
 
             <a
                 href="{{ url_for('auth.cambiar_password') }}"
@@ -133,23 +319,62 @@
                     activo
                 {% endif %}"
             >
-                <span class="admin-menu-icon">◇</span>
-                <span>Seguridad</span>
+
+                <span class="admin-menu-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
+                        />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+
+                </span>
+
+                <span class="admin-menu-text">
+                    Seguridad
+                </span>
+
             </a>
 
         </nav>
 
 
+        <!-- FOOTER SIDEBAR -->
+
         <div class="admin-sidebar-footer">
+
+
+            <!-- IR AL FICHAJE -->
 
             <a
                 href="{{ url_for('fichajes.inicio') }}"
                 class="admin-menu-link"
             >
-                <span class="admin-menu-icon">←</span>
-                <span>Ir al fichaje</span>
+
+                <span class="admin-menu-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M19 12H5" />
+                        <path d="m12 19-7-7 7-7" />
+                    </svg>
+
+                </span>
+
+                <span class="admin-menu-text">
+                    Ir al fichaje
+                </span>
+
             </a>
 
+
+            <!-- LOGOUT -->
 
             <form
                 action="{{ url_for('auth.logout_admin') }}"
@@ -167,8 +392,26 @@
                     type="submit"
                     class="admin-logout"
                 >
-                    <span class="admin-menu-icon">↪</span>
-                    <span>Cerrar sesión</span>
+
+                    <span class="admin-menu-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                            />
+                            <path d="m16 17 5-5-5-5" />
+                            <path d="M21 12H9" />
+                        </svg>
+
+                    </span>
+
+                    <span class="admin-menu-text">
+                        Cerrar sesión
+                    </span>
+
                 </button>
 
             </form>
@@ -178,26 +421,41 @@
     </aside>
 
 
-    <!-- CONTENIDO PRINCIPAL -->
+    <!-- ================================================= -->
+    <!-- ÁREA PRINCIPAL -->
+    <!-- ================================================= -->
 
     <div class="admin-main">
 
+
+        <!-- TOPBAR -->
+
         <header class="admin-topbar">
 
-            <div>
+            <div class="admin-topbar-heading">
 
-                <p class="admin-topbar-contexto">
-                    Panel de administración
-                </p>
+                <div class="admin-topbar-eyebrow">
+
+                    <span class="admin-topbar-eyebrow-dot"></span>
+
+                    <span>
+                        MAIS Workspace
+                    </span>
+
+                </div>
 
                 <h1 class="admin-topbar-title">
+
                     {% block page_title %}
                         Control horario
                     {% endblock %}
+
                 </h1>
 
             </div>
 
+
+            <!-- USUARIO -->
 
             <div class="admin-user">
 
@@ -212,7 +470,11 @@
                     </strong>
 
                     <span>
+
+                        <span class="admin-online-dot"></span>
+
                         Sesión activa
+
                     </span>
 
                 </div>
@@ -222,7 +484,12 @@
         </header>
 
 
+        <!-- CONTENIDO -->
+
         <main class="admin-content">
+
+
+            <!-- MENSAJES -->
 
             {% with mensajes = get_flashed_messages(with_categories=true) %}
 
@@ -236,7 +503,13 @@
                                 class="mensaje {{ categoria }}"
                                 role="alert"
                             >
-                                {{ mensaje }}
+
+                                <span class="mensaje-indicator"></span>
+
+                                <span>
+                                    {{ mensaje }}
+                                </span>
+
                             </div>
 
                         {% endfor %}

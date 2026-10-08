@@ -21,6 +21,10 @@
 
 {% block admin_content %}
 
+<!-- ===================================================== -->
+<!-- CABECERA -->
+<!-- ===================================================== -->
+
 <section class="admin-page-header">
 
     <div>
@@ -43,7 +47,9 @@
 </section>
 
 
+<!-- ===================================================== -->
 <!-- FILTROS -->
+<!-- ===================================================== -->
 
 <section class="admin-card admin-filter-card">
 
@@ -66,6 +72,8 @@
         method="GET"
         class="admin-filter-form"
     >
+
+        <!-- EMPLEADO -->
 
         <div class="campo">
 
@@ -99,6 +107,8 @@
 
         </div>
 
+
+        <!-- MODALIDAD -->
 
         <div class="campo">
 
@@ -138,6 +148,8 @@
         </div>
 
 
+        <!-- DESDE -->
+
         <div class="campo">
 
             <label for="desde">
@@ -154,6 +166,8 @@
         </div>
 
 
+        <!-- HASTA -->
+
         <div class="campo">
 
             <label for="hasta">
@@ -169,6 +183,8 @@
 
         </div>
 
+
+        <!-- ACCIONES -->
 
         <div class="admin-filter-actions">
 
@@ -193,21 +209,31 @@
 </section>
 
 
+<!-- ===================================================== -->
 <!-- EXPORTACIONES -->
+<!-- IMPORTANTE: ESTA LÓGICA SE MANTIENE SIN MODIFICAR -->
+<!-- ===================================================== -->
 
 <div class="admin-section-header">
 
     <div>
-        <h3>Exportar información</h3>
+
+        <h3>
+            Exportar información
+        </h3>
+
         <p>
             Descarga el informe respetando los filtros actuales
         </p>
+
     </div>
 
 </div>
 
 
 <div class="report-export-grid">
+
+    <!-- CSV -->
 
     <a
         href="{{ url_for(
@@ -226,11 +252,15 @@
 
         <span>
             <strong>Exportar CSV</strong>
-            <span>Datos compatibles con hojas de cálculo</span>
+            <span>
+                Datos compatibles con hojas de cálculo
+            </span>
         </span>
 
     </a>
 
+
+    <!-- EXCEL -->
 
     <a
         href="{{ url_for(
@@ -249,11 +279,15 @@
 
         <span>
             <strong>Exportar Excel</strong>
-            <span>Informe estructurado en formato Excel</span>
+            <span>
+                Informe estructurado en formato Excel
+            </span>
         </span>
 
     </a>
 
+
+    <!-- PDF -->
 
     <a
         href="{{ url_for(
@@ -272,7 +306,9 @@
 
         <span>
             <strong>Exportar PDF</strong>
-            <span>Documento preparado para consulta</span>
+            <span>
+                Documento preparado para consulta
+            </span>
         </span>
 
     </a>
@@ -280,13 +316,22 @@
 </div>
 
 
+<!-- ===================================================== -->
 <!-- RESUMEN GENERAL -->
+<!-- ===================================================== -->
 
 <div class="admin-section-header">
 
     <div>
-        <h3>Resumen general</h3>
-        <p>Principales indicadores del periodo seleccionado</p>
+
+        <h3>
+            Resumen general
+        </h3>
+
+        <p>
+            Principales indicadores del periodo seleccionado
+        </p>
+
     </div>
 
 </div>
@@ -296,38 +341,57 @@
 
     <article class="report-summary-item">
         <span>Días trabajados</span>
-        <strong>{{ resumen_general.dias_trabajados }}</strong>
+        <strong>
+            {{ resumen_general.dias_trabajados }}
+        </strong>
     </article>
+
 
     <article class="report-summary-item">
         <span>Tiempo total</span>
-        <strong>{{ resumen_general.tiempo_total }}</strong>
+        <strong>
+            {{ resumen_general.tiempo_total }}
+        </strong>
     </article>
+
 
     <article class="report-summary-item">
         <span>Media diaria</span>
-        <strong>{{ resumen_general.media_diaria }}</strong>
+        <strong>
+            {{ resumen_general.media_diaria }}
+        </strong>
     </article>
+
 
     <article class="report-summary-item">
         <span>Tramos</span>
-        <strong>{{ resumen_general.numero_tramos }}</strong>
+        <strong>
+            {{ resumen_general.numero_tramos }}
+        </strong>
     </article>
+
 
     <article class="report-summary-item">
         <span>Presencial</span>
-        <strong>{{ resumen_general.tiempo_presencial }}</strong>
+        <strong>
+            {{ resumen_general.tiempo_presencial }}
+        </strong>
     </article>
+
 
     <article class="report-summary-item">
         <span>Teletrabajo</span>
-        <strong>{{ resumen_general.tiempo_teletrabajo }}</strong>
+        <strong>
+            {{ resumen_general.tiempo_teletrabajo }}
+        </strong>
     </article>
 
 </div>
 
 
+<!-- ===================================================== -->
 <!-- RESUMEN POR EMPLEADO -->
+<!-- ===================================================== -->
 
 <section class="admin-card">
 
@@ -347,18 +411,119 @@
 
     <div class="admin-table-wrapper">
 
-        <table class="admin-table">
+        <table
+            class="admin-table tabla-ordenable"
+            id="tablaResumenEmpleados"
+        >
 
             <thead>
 
                 <tr>
-                    <th>Empleado</th>
-                    <th>Días</th>
-                    <th>Tramos</th>
-                    <th>Total</th>
-                    <th>Media diaria</th>
-                    <th>Presencial</th>
-                    <th>Teletrabajo</th>
+
+                    <th
+                        class="sortable"
+                        data-column="0"
+                        data-type="text"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Empleado</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="1"
+                        data-type="number"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Días</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="2"
+                        data-type="number"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Tramos</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="3"
+                        data-type="duration-text"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Total</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="4"
+                        data-type="duration-text"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Media diaria</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="5"
+                        data-type="duration-text"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Presencial</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="6"
+                        data-type="duration-text"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Teletrabajo</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
                 </tr>
 
             </thead>
@@ -370,7 +535,9 @@
 
                     <tr>
 
-                        <td>
+                        <!-- EMPLEADO -->
+
+                        <td data-sort-value="{{ empleado.nombre }}">
 
                             <div class="admin-empleado">
 
@@ -386,29 +553,61 @@
 
                         </td>
 
-                        <td>
+
+                        <!-- DÍAS -->
+
+                        <td
+                            data-sort-value="{{ empleado.dias_trabajados }}"
+                        >
                             {{ empleado.dias_trabajados }}
                         </td>
 
-                        <td>
+
+                        <!-- TRAMOS -->
+
+                        <td
+                            data-sort-value="{{ empleado.numero_tramos }}"
+                        >
                             {{ empleado.numero_tramos }}
                         </td>
 
-                        <td>
+
+                        <!-- TOTAL -->
+
+                        <td
+                            data-sort-value="{{ empleado.tiempo_total }}"
+                        >
+
                             <span class="time-pill">
                                 {{ empleado.tiempo_total }}
                             </span>
+
                         </td>
 
-                        <td>
+
+                        <!-- MEDIA DIARIA -->
+
+                        <td
+                            data-sort-value="{{ empleado.media_diaria }}"
+                        >
                             {{ empleado.media_diaria }}
                         </td>
 
-                        <td>
+
+                        <!-- PRESENCIAL -->
+
+                        <td
+                            data-sort-value="{{ empleado.tiempo_presencial }}"
+                        >
                             {{ empleado.tiempo_presencial }}
                         </td>
 
-                        <td>
+
+                        <!-- TELETRABAJO -->
+
+                        <td
+                            data-sort-value="{{ empleado.tiempo_teletrabajo }}"
+                        >
                             {{ empleado.tiempo_teletrabajo }}
                         </td>
 
@@ -417,9 +616,11 @@
                 {% else %}
 
                     <tr>
+
                         <td colspan="7">
                             No existen datos para los filtros seleccionados.
                         </td>
+
                     </tr>
 
                 {% endfor %}
@@ -433,7 +634,9 @@
 </section>
 
 
-<!-- DETALLE -->
+<!-- ===================================================== -->
+<!-- DETALLE DE JORNADAS -->
+<!-- ===================================================== -->
 
 <section class="admin-card admin-section-spacing">
 
@@ -441,7 +644,10 @@
 
         <div>
             <h3>Detalle de jornadas</h3>
-            <p>Información utilizada para generar el informe</p>
+
+            <p>
+                Información utilizada para generar el informe
+            </p>
         </div>
 
         <span class="admin-card-count">
@@ -453,17 +659,104 @@
 
     <div class="admin-table-wrapper">
 
-        <table class="admin-table">
+        <table
+            class="admin-table tabla-ordenable"
+            id="tablaDetalleInforme"
+        >
 
             <thead>
 
                 <tr>
-                    <th>Empleado</th>
-                    <th>Fecha</th>
-                    <th>Entrada</th>
-                    <th>Salida</th>
-                    <th>Modalidad</th>
-                    <th>Tiempo trabajado</th>
+
+                    <th
+                        class="sortable"
+                        data-column="0"
+                        data-type="text"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Empleado</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="1"
+                        data-type="date"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Fecha</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="2"
+                        data-type="time"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Entrada</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="3"
+                        data-type="time"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Salida</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="4"
+                        data-type="text"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Modalidad</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
+
+                    <th
+                        class="sortable"
+                        data-column="5"
+                        data-type="duration"
+                    >
+                        <button
+                            type="button"
+                            class="sort-button"
+                        >
+                            <span>Tiempo trabajado</span>
+                            <span class="sort-icon">↕</span>
+                        </button>
+                    </th>
+
                 </tr>
 
             </thead>
@@ -475,29 +768,51 @@
 
                     <tr>
 
-                        <td>
+                        <!-- EMPLEADO -->
+
+                        <td data-sort-value="{{ jornada.nombre }}">
+
                             <strong>
                                 {{ jornada.nombre }}
                             </strong>
+
                         </td>
 
-                        <td>
+
+                        <!-- FECHA -->
+
+                        <td data-sort-value="{{ jornada.fecha }}">
                             {{ jornada.fecha }}
                         </td>
 
-                        <td>
+
+                        <!-- ENTRADA -->
+
+                        <td data-sort-value="{{ jornada.entrada }}">
+
                             <span class="time-value">
                                 {{ jornada.entrada }}
                             </span>
+
                         </td>
 
-                        <td>
+
+                        <!-- SALIDA -->
+
+                        <td data-sort-value="{{ jornada.salida }}">
+
                             <span class="time-value">
                                 {{ jornada.salida }}
                             </span>
+
                         </td>
 
-                        <td>
+
+                        <!-- MODALIDAD -->
+
+                        <td
+                            data-sort-value="{% if jornada.modalidad %}{{ jornada.modalidad }}{% else %}sin especificar{% endif %}"
+                        >
 
                             {% if jornada.modalidad == "presencial" %}
 
@@ -521,10 +836,17 @@
 
                         </td>
 
-                        <td>
+
+                        <!-- TIEMPO -->
+
+                        <td
+                            data-sort-value="{{ jornada.segundos_totales }}"
+                        >
+
                             <span class="time-pill">
                                 {{ jornada.duracion_texto }}
                             </span>
+
                         </td>
 
                     </tr>
@@ -532,9 +854,11 @@
                 {% else %}
 
                     <tr>
+
                         <td colspan="6">
                             No existen jornadas para los filtros seleccionados.
                         </td>
+
                     </tr>
 
                 {% endfor %}
@@ -546,5 +870,641 @@
     </div>
 
 </section>
+
+
+<!-- ===================================================== -->
+<!-- ESTILOS DE TABLAS ORDENABLES -->
+<!-- ===================================================== -->
+
+<style>
+
+    .tabla-ordenable th.sortable {
+        padding: 0;
+    }
+
+
+    .tabla-ordenable .sort-button {
+        width: 100%;
+
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+
+        padding: 12px 14px;
+
+        border: 0;
+        outline: 0;
+
+        cursor: pointer;
+
+        color: inherit;
+        background: transparent;
+
+        font: inherit;
+        font-weight: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+
+        text-align: left;
+
+        transition:
+            color 160ms ease,
+            background-color 160ms ease;
+    }
+
+
+    .tabla-ordenable .sort-button:hover {
+        color: #2563eb;
+        background: #f8fbff;
+    }
+
+
+    .tabla-ordenable .sort-button:focus-visible {
+        box-shadow:
+            inset 0 0 0 2px
+            rgba(37, 99, 235, 0.25);
+    }
+
+
+    .tabla-ordenable .sort-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 18px;
+        height: 18px;
+
+        border-radius: 5px;
+
+        color: #94a3b8;
+
+        font-size: 12px;
+        line-height: 1;
+
+        transition:
+            color 160ms ease,
+            background-color 160ms ease;
+    }
+
+
+    .tabla-ordenable
+    .sort-button:hover
+    .sort-icon {
+        color: #2563eb;
+    }
+
+
+    .tabla-ordenable
+    th.sortable.sort-active {
+        background: #f5f9ff;
+    }
+
+
+    .tabla-ordenable
+    th.sortable.sort-active
+    .sort-button {
+        color: #2563eb;
+    }
+
+
+    .tabla-ordenable
+    th.sortable.sort-active
+    .sort-icon {
+        color: #2563eb;
+        background: #eaf2ff;
+    }
+
+
+    .tabla-ordenable tbody tr {
+        transition:
+            background-color 150ms ease;
+    }
+
+
+    .tabla-ordenable tbody tr:hover {
+        background: #fafcff;
+    }
+
+</style>
+
+
+<!-- ===================================================== -->
+<!-- ORDENACIÓN DE TABLAS -->
+<!-- ===================================================== -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const tablas =
+            document.querySelectorAll(
+                ".tabla-ordenable"
+            );
+
+
+        tablas.forEach(function (tabla) {
+
+            const tbody =
+                tabla.querySelector("tbody");
+
+
+            const cabeceras =
+                tabla.querySelectorAll(
+                    "th.sortable"
+                );
+
+
+            if (!tbody || !cabeceras.length) {
+                return;
+            }
+
+
+            let columnaActual = null;
+            let direccionActual = "asc";
+
+
+            /* =============================================
+               OBTENER VALOR
+               ============================================= */
+
+            function obtenerValor(
+                fila,
+                columna
+            ) {
+
+                const celda =
+                    fila.cells[columna];
+
+
+                if (!celda) {
+                    return "";
+                }
+
+
+                if (
+                    celda.dataset.sortValue
+                    !== undefined
+                ) {
+
+                    return (
+                        celda.dataset.sortValue
+                            .trim()
+                    );
+
+                }
+
+
+                return (
+                    celda.textContent.trim()
+                );
+
+            }
+
+
+            /* =============================================
+               FECHA DD/MM/YYYY
+               ============================================= */
+
+            function convertirFecha(valor) {
+
+                if (!valor) {
+                    return 0;
+                }
+
+
+                const partes =
+                    valor.split("/");
+
+
+                if (partes.length !== 3) {
+                    return 0;
+                }
+
+
+                return new Date(
+                    Number(partes[2]),
+                    Number(partes[1]) - 1,
+                    Number(partes[0])
+                ).getTime();
+
+            }
+
+
+            /* =============================================
+               HORA HH:MM:SS
+               ============================================= */
+
+            function convertirHora(valor) {
+
+                if (!valor) {
+                    return 0;
+                }
+
+
+                const partes =
+                    valor
+                        .split(":")
+                        .map(Number);
+
+
+                return (
+                    (partes[0] || 0) * 3600
+                    +
+                    (partes[1] || 0) * 60
+                    +
+                    (partes[2] || 0)
+                );
+
+            }
+
+
+            /* =============================================
+               DURACIONES EN TEXTO
+               Ejemplos:
+               8 h 15 min
+               45 min
+               0 h 30 min
+               ============================================= */
+
+            function convertirDuracionTexto(
+                valor
+            ) {
+
+                if (!valor) {
+                    return 0;
+                }
+
+
+                const texto =
+                    valor
+                        .toLocaleLowerCase("es")
+                        .trim();
+
+
+                let horas = 0;
+                let minutos = 0;
+
+
+                const coincidenciaHoras =
+                    texto.match(
+                        /(\d+)\s*h/
+                    );
+
+
+                const coincidenciaMinutos =
+                    texto.match(
+                        /(\d+)\s*min/
+                    );
+
+
+                if (coincidenciaHoras) {
+
+                    horas =
+                        Number(
+                            coincidenciaHoras[1]
+                        ) || 0;
+
+                }
+
+
+                if (coincidenciaMinutos) {
+
+                    minutos =
+                        Number(
+                            coincidenciaMinutos[1]
+                        ) || 0;
+
+                }
+
+
+                return (
+                    horas * 3600
+                    +
+                    minutos * 60
+                );
+
+            }
+
+
+            /* =============================================
+               TEXTO
+               ============================================= */
+
+            function normalizarTexto(valor) {
+
+                return valor
+                    .toLocaleLowerCase("es")
+                    .normalize("NFD")
+                    .replace(
+                        /[\u0300-\u036f]/g,
+                        ""
+                    );
+
+            }
+
+
+            /* =============================================
+               CONVERTIR SEGÚN TIPO
+               ============================================= */
+
+            function convertirValor(
+                valor,
+                tipo
+            ) {
+
+                if (tipo === "date") {
+
+                    return convertirFecha(
+                        valor
+                    );
+
+                }
+
+
+                if (tipo === "time") {
+
+                    return convertirHora(
+                        valor
+                    );
+
+                }
+
+
+                if (
+                    tipo === "number"
+                    ||
+                    tipo === "duration"
+                ) {
+
+                    return (
+                        Number(valor) || 0
+                    );
+
+                }
+
+
+                if (
+                    tipo === "duration-text"
+                ) {
+
+                    return convertirDuracionTexto(
+                        valor
+                    );
+
+                }
+
+
+                return normalizarTexto(
+                    valor
+                );
+
+            }
+
+
+            /* =============================================
+               CABECERAS
+               ============================================= */
+
+            function actualizarCabeceras(
+                cabeceraActiva,
+                direccion
+            ) {
+
+                cabeceras.forEach(
+                    function (cabecera) {
+
+                        cabecera.classList.remove(
+                            "sort-active"
+                        );
+
+
+                        const icono =
+                            cabecera.querySelector(
+                                ".sort-icon"
+                            );
+
+
+                        if (icono) {
+
+                            icono.textContent =
+                                "↕";
+
+                        }
+
+                    }
+                );
+
+
+                cabeceraActiva.classList.add(
+                    "sort-active"
+                );
+
+
+                const iconoActivo =
+                    cabeceraActiva.querySelector(
+                        ".sort-icon"
+                    );
+
+
+                if (iconoActivo) {
+
+                    iconoActivo.textContent =
+                        direccion === "asc"
+                            ? "↑"
+                            : "↓";
+
+                }
+
+            }
+
+
+            /* =============================================
+               ORDENACIÓN
+               ============================================= */
+
+            function ordenarTabla(
+                cabecera
+            ) {
+
+                const columna =
+                    Number(
+                        cabecera.dataset.column
+                    );
+
+
+                const tipo =
+                    cabecera.dataset.type
+                    || "text";
+
+
+                if (
+                    columnaActual === columna
+                ) {
+
+                    direccionActual =
+                        direccionActual === "asc"
+                            ? "desc"
+                            : "asc";
+
+                } else {
+
+                    columnaActual = columna;
+                    direccionActual = "asc";
+
+                }
+
+
+                const filas =
+                    Array.from(
+                        tbody.querySelectorAll(
+                            "tr"
+                        )
+                    );
+
+
+                /*
+                    Si solo existe la fila
+                    "No existen datos...",
+                    no hacemos nada.
+                */
+                if (
+                    filas.length === 1
+                    &&
+                    filas[0].cells.length === 1
+                ) {
+
+                    return;
+
+                }
+
+
+                filas.sort(
+                    function (
+                        filaA,
+                        filaB
+                    ) {
+
+                        let valorA =
+                            obtenerValor(
+                                filaA,
+                                columna
+                            );
+
+
+                        let valorB =
+                            obtenerValor(
+                                filaB,
+                                columna
+                            );
+
+
+                        valorA =
+                            convertirValor(
+                                valorA,
+                                tipo
+                            );
+
+
+                        valorB =
+                            convertirValor(
+                                valorB,
+                                tipo
+                            );
+
+
+                        let resultado = 0;
+
+
+                        if (valorA < valorB) {
+
+                            resultado = -1;
+
+                        }
+
+                        else if (
+                            valorA > valorB
+                        ) {
+
+                            resultado = 1;
+
+                        }
+
+
+                        if (
+                            direccionActual
+                            === "desc"
+                        ) {
+
+                            resultado *= -1;
+
+                        }
+
+
+                        return resultado;
+
+                    }
+                );
+
+
+                filas.forEach(
+                    function (fila) {
+
+                        tbody.appendChild(
+                            fila
+                        );
+
+                    }
+                );
+
+
+                actualizarCabeceras(
+                    cabecera,
+                    direccionActual
+                );
+
+            }
+
+
+            /* =============================================
+               EVENTOS
+               ============================================= */
+
+            cabeceras.forEach(
+                function (cabecera) {
+
+                    const boton =
+                        cabecera.querySelector(
+                            ".sort-button"
+                        );
+
+
+                    if (!boton) {
+                        return;
+                    }
+
+
+                    boton.addEventListener(
+                        "click",
+                        function () {
+
+                            ordenarTabla(
+                                cabecera
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+        });
+
+    }
+);
+
+</script>
 
 {% endblock %}

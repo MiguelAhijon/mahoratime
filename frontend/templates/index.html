@@ -2,22 +2,20 @@
 
 
 {% block title %}
-    Control horario
+    Fichaje | MAIS
 {% endblock %}
 
 
 {% block styles %}
-
 <link
     rel="stylesheet"
     href="{{ url_for('static', filename='css/fichaje.css') }}"
 >
-
 {% endblock %}
 
 
 {% block body_class %}
-    fichaje-body
+fichaje-body
 {% endblock %}
 
 
@@ -25,316 +23,680 @@
 
 <div class="fichaje-page">
 
+
+    <!-- =====================================================
+         CABECERA
+         ===================================================== -->
+
     <header class="fichaje-header">
 
-        <div class="fichaje-brand">
+        <a
+            href="{{ url_for('fichajes.inicio') }}"
+            class="fichaje-brand"
+            aria-label="MAIS Informática"
+        >
+            <img
+                src="{{ url_for('static', filename='img/logo-mais.jpg') }}"
+                alt="MAIS Informática"
+                class="fichaje-logo"
+            >
 
-            <div class="fichaje-brand-icon">
-                IM
+            <div class="fichaje-producto">
+                <span class="producto-dot"></span>
+                <span>Control Horario</span>
+            </div>
+        </a>
+
+
+        <div class="fichaje-header-right">
+
+            <div class="sistema-activo">
+                <span class="sistema-activo-dot"></span>
+                Sistema operativo
             </div>
 
-            <div class="fichaje-brand-text">
-                <strong>Informática Mais</strong>
-                <span>Control horario</span>
-            </div>
+            <a
+                href="{{ url_for('admin.panel_admin') }}"
+                class="acceso-admin-link"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+                    <rect
+                        x="4"
+                        y="11"
+                        width="16"
+                        height="10"
+                        rx="2"
+                    ></rect>
+
+                    <path
+                        d="M8 11V7a4 4 0 0 1 8 0v4"
+                    ></path>
+                </svg>
+
+                <span>
+                    Administración
+                </span>
+            </a>
 
         </div>
-
-
-        <a
-            href="{{ url_for('admin.panel_admin') }}"
-            class="acceso-admin-link"
-        >
-            Administración
-        </a>
 
     </header>
 
 
+    <!-- =====================================================
+         CONTENIDO
+         ===================================================== -->
+
     <main class="fichaje-main">
 
-        <section class="fichaje-panel">
 
-            <div class="fichaje-panel-header">
+        <!-- =================================================
+             COLUMNA DE IDENTIDAD / RELOJ
+             ================================================= -->
 
-                <span class="etiqueta-superior">
+        <section class="fichaje-hero">
+
+            <div class="hero-contenido">
+
+                <span class="hero-eyebrow">
+                    <span></span>
                     Registro de jornada
                 </span>
 
                 <h1>
-                    Ficha tu jornada
+                    Tu jornada,<br>
+                    <span>registrada.</span>
                 </h1>
 
-                <p>
-                    Selecciona tu nombre, indica la modalidad
-                    de trabajo y firma antes de registrar
-                    la entrada o salida.
+                <p class="hero-descripcion">
+                    Registra tu entrada y salida de forma rápida,
+                    segura y trazable.
                 </p>
 
-            </div>
 
+                <!-- RELOJ -->
 
-            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                <div class="reloj-premium">
 
-                {% if mensajes %}
+                    <div class="reloj-superior">
 
-                    <div class="mensajes">
+                        <span class="reloj-live">
+                            <span></span>
+                            En directo
+                        </span>
 
-                        {% for categoria, mensaje in mensajes %}
-
-                            <div
-                                class="mensaje {{ categoria }}"
-                                role="alert"
-                            >
-                                {{ mensaje }}
-                            </div>
-
-                        {% endfor %}
+                        <span class="reloj-zona">
+                            Hora local
+                        </span>
 
                     </div>
 
-                {% endif %}
 
-            {% endwith %}
-
-
-            <div class="reloj-card">
-
-                <p
-                    id="fecha"
-                    class="reloj-fecha"
-                ></p>
-
-                <h2
-                    id="hora"
-                    class="reloj-hora"
-                ></h2>
-
-                <span class="reloj-indicador">
-                    Hora actual
-                </span>
-
-            </div>
+                    <h2
+                        id="hora"
+                        class="reloj-hora"
+                    ></h2>
 
 
-            <form
-                action="/fichar"
-                method="POST"
-                id="formFichaje"
-                class="fichaje-form"
-            >
-
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="{{ csrf_token() }}"
-                >
-
-
-                <div class="campo">
-
-                    <label for="empleado">
-                        Empleado
-                    </label>
-
-                    <select
-                        id="empleado"
-                        name="empleado"
-                        required
-                    >
-
-                        <option value="">
-                            Selecciona tu nombre
-                        </option>
-
-                        {% for empleado in empleados %}
-
-                            <option
-                                value="{{ empleado[0] }}"
-                                data-ultimo-tipo="{{ empleado[2] or '' }}"
-                                data-modalidad="{{ empleado[3] or '' }}"
-                            >
-                                {{ empleado[1] }}
-                            </option>
-
-                        {% endfor %}
-
-                    </select>
+                    <p
+                        id="fecha"
+                        class="reloj-fecha"
+                    ></p>
 
                 </div>
 
 
-                <div
-                    id="estadoEmpleado"
-                    class="estado-empleado"
-                    hidden
-                >
+                <!-- SEGURIDAD / INFO -->
 
-                    <div class="estado-empleado-icono">
-                        ●
+                <div class="hero-info">
+
+                    <div class="hero-info-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
+                            ></path>
+
+                            <path
+                                d="m9 12 2 2 4-4"
+                            ></path>
+                        </svg>
+
                     </div>
 
                     <div>
+                        <strong>Registro protegido</strong>
 
-                        <span class="estado-empleado-label">
-                            Estado actual
+                        <span>
+                            Los fichajes quedan registrados
+                            con fecha y hora del sistema.
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             TERMINAL DE FICHAJE
+             ================================================= -->
+
+        <section class="fichaje-terminal">
+
+            <div class="terminal-card">
+
+
+                <!-- CABECERA -->
+
+                <div class="terminal-header">
+
+                    <div>
+
+                        <span class="terminal-step">
+                            Terminal de fichaje
                         </span>
 
-                        <p id="textoEstado"></p>
+                        <h2>
+                            Registrar jornada
+                        </h2>
+
+                        <p>
+                            Identifícate y completa los datos
+                            para registrar tu movimiento.
+                        </p>
+
+                    </div>
+
+
+                    <div class="terminal-status">
+
+                        <span></span>
+
+                        Listo
 
                     </div>
 
                 </div>
 
 
-                <div
-                    class="campo"
-                    id="campoModalidad"
+                <!-- MENSAJES -->
+
+                {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+                    {% if mensajes %}
+
+                        <div class="mensajes">
+
+                            {% for categoria, mensaje in mensajes %}
+
+                                <div
+                                    class="mensaje {{ categoria }}"
+                                    role="alert"
+                                >
+
+                                    <span class="mensaje-dot"></span>
+
+                                    <span>
+                                        {{ mensaje }}
+                                    </span>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                {% endwith %}
+
+
+                <!-- FORMULARIO -->
+
+                <form
+                    action="/fichar"
+                    method="POST"
+                    id="formFichaje"
+                    class="fichaje-form"
                 >
 
-                    <label for="modalidad">
-                        Modalidad de trabajo
-                    </label>
-
-                    <select
-                        id="modalidad"
-                        name="modalidad"
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
                     >
 
-                        <option value="">
-                            Selecciona una modalidad
-                        </option>
 
-                        <option value="presencial">
-                            Presencial
-                        </option>
+                    <!-- EMPLEADO -->
 
-                        <option value="teletrabajo">
-                            Teletrabajo
-                        </option>
+                    <div class="campo">
 
-                    </select>
+                        <div class="campo-label">
 
-                </div>
-
-
-                <div class="firma">
-
-                    <div class="firma-header">
-
-                        <div>
-
-                            <label class="firma-titulo">
-                                Firma del empleado
+                            <label for="empleado">
+                                Empleado
                             </label>
 
-                            <p class="firma-ayuda">
-                                Firma dentro del recuadro antes
-                                de registrar el fichaje.
-                            </p>
+                            <span>
+                                01
+                            </span>
 
                         </div>
 
 
-                        <button
-                            type="button"
-                            id="borrarFirma"
-                            class="boton-borrar-firma"
+                        <div class="select-wrapper">
+
+                            <span class="input-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="8"
+                                        r="4"
+                                    ></circle>
+
+                                    <path
+                                        d="M4 21a8 8 0 0 1 16 0"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <select
+                                id="empleado"
+                                name="empleado"
+                                required
+                            >
+
+                                <option value="">
+                                    Selecciona tu nombre
+                                </option>
+
+                                {% for empleado in empleados %}
+
+                                    <option
+                                        value="{{ empleado[0] }}"
+                                        data-ultimo-tipo="{{ empleado[2] or '' }}"
+                                        data-modalidad="{{ empleado[3] or '' }}"
+                                    >
+                                        {{ empleado[1] }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ESTADO -->
+
+                    <div
+                        id="estadoEmpleado"
+                        class="estado-empleado"
+                        hidden
+                    >
+
+                        <div class="estado-empleado-icono">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="9"
+                                ></circle>
+
+                                <path
+                                    d="M12 7v5l3 2"
+                                ></path>
+                            </svg>
+
+                        </div>
+
+
+                        <div class="estado-empleado-contenido">
+
+                            <span class="estado-empleado-label">
+                                Estado actual
+                            </span>
+
+                            <p id="textoEstado"></p>
+
+                        </div>
+
+
+                        <span class="estado-live">
+                            <span></span>
+                            Actual
+                        </span>
+
+                    </div>
+
+
+                    <!-- MODALIDAD -->
+
+                    <div
+                        class="campo"
+                        id="campoModalidad"
+                    >
+
+                        <div class="campo-label">
+
+                            <label for="modalidad">
+                                Modalidad de trabajo
+                            </label>
+
+                            <span>
+                                02
+                            </span>
+
+                        </div>
+
+
+                        <div class="select-wrapper">
+
+                            <span class="input-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M3 21h18"
+                                    ></path>
+
+                                    <path
+                                        d="M6 21V7l6-4 6 4v14"
+                                    ></path>
+
+                                    <path
+                                        d="M9 10h1"
+                                    ></path>
+
+                                    <path
+                                        d="M14 10h1"
+                                    ></path>
+
+                                    <path
+                                        d="M9 14h1"
+                                    ></path>
+
+                                    <path
+                                        d="M14 14h1"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <select
+                                id="modalidad"
+                                name="modalidad"
+                            >
+
+                                <option value="">
+                                    Selecciona una modalidad
+                                </option>
+
+                                <option value="presencial">
+                                    Presencial
+                                </option>
+
+                                <option value="teletrabajo">
+                                    Teletrabajo
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FIRMA -->
+
+                    <div class="firma">
+
+                        <div class="firma-header">
+
+                            <div>
+
+                                <div class="campo-label firma-label">
+
+                                    <label class="firma-titulo">
+                                        Firma del empleado
+                                    </label>
+
+                                    <span>
+                                        03
+                                    </span>
+
+                                </div>
+
+                                <p class="firma-ayuda">
+                                    Firma dentro del área antes
+                                    de confirmar el fichaje.
+                                </p>
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                id="borrarFirma"
+                                class="boton-borrar-firma"
+                            >
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M3 6h18"
+                                    ></path>
+
+                                    <path
+                                        d="M8 6V4h8v2"
+                                    ></path>
+
+                                    <path
+                                        d="M19 6l-1 14H6L5 6"
+                                    ></path>
+                                </svg>
+
+                                Borrar
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="firma-canvas-wrapper">
+
+                            <canvas
+                                id="canvasFirma"
+                                width="430"
+                                height="160"
+                            ></canvas>
+
+
+                            <div class="firma-placeholder">
+
+                                <span class="firma-linea"></span>
+
+                                <span>
+                                    Firma aquí
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <input
+                            type="hidden"
+                            id="firmaDatos"
+                            name="firma"
                         >
-                            Borrar firma
+
+                    </div>
+
+
+                    <!-- ACCIONES -->
+
+                    <div class="acciones-label">
+
+                        <span>
+                            04
+                        </span>
+
+                        <p>
+                            Selecciona el movimiento
+                        </p>
+
+                    </div>
+
+
+                    <div class="botones-fichaje">
+
+
+                        <!-- ENTRADA -->
+
+                        <button
+                            class="entrada"
+                            id="botonEntrada"
+                            type="submit"
+                            name="tipo"
+                            value="entrada"
+                            disabled
+                        >
+
+                            <span class="boton-fichaje-icono">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M5 12h14"
+                                    ></path>
+
+                                    <path
+                                        d="m13 6 6 6-6 6"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <span class="boton-fichaje-texto">
+
+                                <strong>
+                                    Fichar entrada
+                                </strong>
+
+                                <small>
+                                    Comenzar jornada
+                                </small>
+
+                            </span>
+
+                        </button>
+
+
+                        <!-- SALIDA -->
+
+                        <button
+                            class="salida"
+                            id="botonSalida"
+                            type="submit"
+                            name="tipo"
+                            value="salida"
+                            disabled
+                        >
+
+                            <span class="boton-fichaje-icono">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M19 12H5"
+                                    ></path>
+
+                                    <path
+                                        d="m11 18-6-6 6-6"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <span class="boton-fichaje-texto">
+
+                                <strong>
+                                    Fichar salida
+                                </strong>
+
+                                <small>
+                                    Finalizar jornada
+                                </small>
+
+                            </span>
+
                         </button>
 
                     </div>
 
+                </form>
 
-                    <div class="firma-canvas-wrapper">
-
-                        <canvas
-                            id="canvasFirma"
-                            width="430"
-                            height="160"
-                        ></canvas>
-
-                        <span class="firma-placeholder">
-                            Firma aquí
-                        </span>
-
-                    </div>
-
-
-                    <input
-                        type="hidden"
-                        id="firmaDatos"
-                        name="firma"
-                    >
-
-                </div>
-
-
-                <div class="botones-fichaje">
-
-                    <button
-                        class="entrada"
-                        id="botonEntrada"
-                        type="submit"
-                        name="tipo"
-                        value="entrada"
-                        disabled
-                    >
-
-                        <span class="boton-fichaje-icono">
-                            →
-                        </span>
-
-                        <span>
-                            <strong>Fichar entrada</strong>
-                            <small>Comenzar jornada</small>
-                        </span>
-
-                    </button>
-
-
-                    <button
-                        class="salida"
-                        id="botonSalida"
-                        type="submit"
-                        name="tipo"
-                        value="salida"
-                        disabled
-                    >
-
-                        <span class="boton-fichaje-icono">
-                            ←
-                        </span>
-
-                        <span>
-                            <strong>Fichar salida</strong>
-                            <small>Finalizar jornada</small>
-                        </span>
-
-                    </button>
-
-                </div>
-
-            </form>
+            </div>
 
         </section>
 
     </main>
 
 
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
     <footer class="fichaje-footer">
 
         <span>
-            Informática Mais
+            © MAIS Informática
         </span>
 
-        <span class="fichaje-footer-separador">
-            •
-        </span>
+        <span class="fichaje-footer-separador"></span>
 
         <span>
             Sistema de control horario
+        </span>
+
+        <span class="fichaje-footer-separador"></span>
+
+        <span class="footer-secure">
+            <span></span>
+            Sistema activo
         </span>
 
     </footer>

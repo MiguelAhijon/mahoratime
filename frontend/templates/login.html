@@ -2,22 +2,20 @@
 
 
 {% block title %}
-    Acceso administrador
+    Administración | MAIS
 {% endblock %}
 
 
 {% block styles %}
-
 <link
     rel="stylesheet"
     href="{{ url_for('static', filename='css/login.css') }}"
 >
-
 {% endblock %}
 
 
 {% block body_class %}
-    login-body
+login-body
 {% endblock %}
 
 
@@ -25,269 +23,700 @@
 
 <div class="login-page">
 
-    <section class="login-brand-panel">
 
-        <div class="login-brand-content">
+    <!-- =====================================================
+         CABECERA
+         ===================================================== -->
 
-            <div class="login-logo">
-                IM
+    <header class="login-topbar">
+
+        <a
+            href="{{ url_for('fichajes.inicio') }}"
+            class="login-topbar-brand"
+            aria-label="MAIS Informática"
+        >
+            <img
+                src="{{ url_for('static', filename='img/logo-mais.jpg') }}"
+                alt="MAIS Informática"
+                class="login-topbar-logo"
+            >
+
+            <div class="login-product">
+                <span></span>
+                Control horario
             </div>
-
-            <span class="login-eyebrow">
-                Informática Mais
-            </span>
-
-            <h1>
-                Gestión del tiempo,
-                <span>más sencilla.</span>
-            </h1>
-
-            <p>
-                Accede al área de administración para consultar
-                fichajes, jornadas, empleados, incidencias e informes.
-            </p>
+        </a>
 
 
-            <div class="login-features">
+        <a
+            href="{{ url_for('fichajes.inicio') }}"
+            class="login-topbar-back"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+            >
+                <path d="M19 12H5"></path>
+                <path d="m11 18-6-6 6-6"></path>
+            </svg>
 
-                <div class="login-feature">
+            Volver al fichaje
+        </a>
 
-                    <span class="login-feature-icon">
-                        ✓
-                    </span>
-
-                    <div>
-                        <strong>Control centralizado</strong>
-
-                        <span>
-                            Toda la información laboral
-                            en un único lugar.
-                        </span>
-                    </div>
-
-                </div>
+    </header>
 
 
-                <div class="login-feature">
+    <!-- =====================================================
+         CONTENIDO
+         ===================================================== -->
 
-                    <span class="login-feature-icon">
-                        ✓
-                    </span>
+    <main class="login-main">
 
-                    <div>
-                        <strong>Acceso protegido</strong>
 
-                        <span>
-                            Sesiones seguras y protección
-                            de formularios.
-                        </span>
-                    </div>
+        <!-- =================================================
+             PANEL DE IDENTIDAD
+             ================================================= -->
+
+        <section class="login-brand-panel">
+
+            <div class="login-brand-grid"></div>
+
+            <div class="login-glow login-glow-one"></div>
+            <div class="login-glow login-glow-two"></div>
+
+
+            <div class="login-brand-content">
+
+                <div class="login-brand-status">
+
+                    <span class="login-brand-status-dot"></span>
+
+                    MAIS Workspace
 
                 </div>
 
 
-                <div class="login-feature">
-
-                    <span class="login-feature-icon">
-                        ✓
-                    </span>
-
-                    <div>
-                        <strong>Informes y trazabilidad</strong>
-
-                        <span>
-                            Consulta y exporta la
-                            información registrada.
-                        </span>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
+                <h1>
+                    El control de tu empresa,
+                    <span>en un solo lugar.</span>
+                </h1>
 
 
-        <div class="login-brand-footer">
-            Sistema de control horario
-        </div>
-
-    </section>
-
-
-    <main class="login-form-panel">
-
-        <div class="login-card">
-
-            <div class="login-card-header">
-
-                <span class="login-card-badge">
-                    Área privada
-                </span>
-
-                <h2>
-                    Bienvenido
-                </h2>
-
-                <p>
-                    Introduce tus credenciales para acceder
-                    al panel de administración.
+                <p class="login-brand-description">
+                    Supervisa jornadas, empleados e incidencias
+                    desde un entorno centralizado, seguro y diseñado
+                    para simplificar la gestión diaria.
                 </p>
 
-            </div>
+
+                <!-- MÉTRICAS VISUALES -->
+
+                <div class="login-system-preview">
+
+                    <div class="preview-top">
+
+                        <div>
+
+                            <span class="preview-label">
+                                Sistema
+                            </span>
+
+                            <strong>
+                                Control horario
+                            </strong>
+
+                        </div>
 
 
-            {% if mensaje_error %}
+                        <div class="preview-online">
+                            <span></span>
+                            Operativo
+                        </div>
 
-                <div
-                    class="login-error"
-                    role="alert"
-                >
-
-                    <div class="login-error-icon">
-                        !
                     </div>
 
-                    <div>
 
-                        <strong>
-                            No se ha podido iniciar sesión
-                        </strong>
+                    <div class="preview-metrics">
 
-                        <span>
-                            {{ mensaje_error }}
+                        <div class="preview-metric">
+
+                            <div class="preview-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="8"
+                                        r="4"
+                                    ></circle>
+
+                                    <path
+                                        d="M4 21a8 8 0 0 1 16 0"
+                                    ></path>
+                                </svg>
+
+                            </div>
+
+                            <div>
+                                <strong>Empleados</strong>
+                                <span>Gestión centralizada</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="preview-metric">
+
+                            <div class="preview-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                    ></circle>
+
+                                    <path
+                                        d="M12 7v5l3 2"
+                                    ></path>
+                                </svg>
+
+                            </div>
+
+                            <div>
+                                <strong>Jornadas</strong>
+                                <span>Seguimiento preciso</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="preview-metric">
+
+                            <div class="preview-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M4 19V9"
+                                    ></path>
+
+                                    <path
+                                        d="M10 19V5"
+                                    ></path>
+
+                                    <path
+                                        d="M16 19v-7"
+                                    ></path>
+
+                                    <path
+                                        d="M22 19V3"
+                                    ></path>
+                                </svg>
+
+                            </div>
+
+                            <div>
+                                <strong>Informes</strong>
+                                <span>Datos y trazabilidad</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="preview-footer">
+
+                        <div class="preview-security">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
+                                ></path>
+
+                                <path
+                                    d="m9 12 2 2 4-4"
+                                ></path>
+                            </svg>
+
+                            <span>
+                                Acceso administrativo protegido
+                            </span>
+
+                        </div>
+
+
+                        <span class="preview-version">
+                            MAIS / CH
                         </span>
 
                     </div>
 
                 </div>
 
-            {% endif %}
+
+                <!-- FEATURES -->
+
+                <div class="login-features">
+
+                    <div class="login-feature">
+
+                        <span class="login-feature-number">
+                            01
+                        </span>
+
+                        <div>
+                            <strong>Control centralizado</strong>
+
+                            <span>
+                                Toda la actividad laboral desde
+                                una única plataforma.
+                            </span>
+                        </div>
+
+                    </div>
 
 
-            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                    <div class="login-feature">
 
-                {% if mensajes %}
+                        <span class="login-feature-number">
+                            02
+                        </span>
 
-                    <div class="mensajes">
+                        <div>
+                            <strong>Trazabilidad</strong>
 
-                        {% for categoria, mensaje in mensajes %}
+                            <span>
+                                Registro de jornadas, incidencias
+                                y correcciones administrativas.
+                            </span>
+                        </div>
 
-                            <div
-                                class="mensaje {{ categoria }}"
-                                role="alert"
+                    </div>
+
+
+                    <div class="login-feature">
+
+                        <span class="login-feature-number">
+                            03
+                        </span>
+
+                        <div>
+                            <strong>Seguridad</strong>
+
+                            <span>
+                                Acceso protegido y gestión segura
+                                de la sesión administrativa.
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="login-brand-footer">
+
+                <span>
+                    © MAIS Informática
+                </span>
+
+                <span class="brand-footer-line"></span>
+
+                <span>
+                    Sistema de control horario
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             PANEL DE LOGIN
+             ================================================= -->
+
+        <section class="login-form-panel">
+
+
+            <div class="login-form-wrapper">
+
+
+                <!-- IDENTIFICADOR SUPERIOR -->
+
+                <div class="login-security-label">
+
+                    <div class="security-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <rect
+                                x="4"
+                                y="11"
+                                width="16"
+                                height="10"
+                                rx="2"
+                            ></rect>
+
+                            <path
+                                d="M8 11V7a4 4 0 0 1 8 0v4"
+                            ></path>
+                        </svg>
+
+                    </div>
+
+
+                    <div>
+                        <span>
+                            Acceso restringido
+                        </span>
+
+                        <strong>
+                            Área de administración
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <!-- CABECERA -->
+
+                <div class="login-card-header">
+
+                    <span class="login-card-eyebrow">
+                        Autenticación
+                    </span>
+
+                    <h2>
+                        Bienvenido de nuevo.
+                    </h2>
+
+                    <p>
+                        Introduce tus credenciales para acceder
+                        al workspace de administración.
+                    </p>
+
+                </div>
+
+
+                <!-- ERROR LOGIN -->
+
+                {% if mensaje_error %}
+
+                    <div
+                        class="login-error"
+                        role="alert"
+                    >
+
+                        <div class="login-error-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
                             >
-                                {{ mensaje }}
-                            </div>
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="9"
+                                ></circle>
 
-                        {% endfor %}
+                                <path
+                                    d="M12 8v5"
+                                ></path>
+
+                                <path
+                                    d="M12 17h.01"
+                                ></path>
+                            </svg>
+
+                        </div>
+
+
+                        <div>
+
+                            <strong>
+                                Acceso no autorizado
+                            </strong>
+
+                            <span>
+                                {{ mensaje_error }}
+                            </span>
+
+                        </div>
 
                     </div>
 
                 {% endif %}
 
-            {% endwith %}
+
+                <!-- FLASH -->
+
+                {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+                    {% if mensajes %}
+
+                        <div class="mensajes">
+
+                            {% for categoria, mensaje in mensajes %}
+
+                                <div
+                                    class="mensaje {{ categoria }}"
+                                    role="alert"
+                                >
+                                    {{ mensaje }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                {% endwith %}
 
 
-            <form
-                action="{{ url_for('auth.login_admin') }}"
-                method="POST"
-                class="login-form"
-            >
+                <!-- FORMULARIO -->
 
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="{{ csrf_token() }}"
+                <form
+                    action="{{ url_for('auth.login_admin') }}"
+                    method="POST"
+                    class="login-form"
                 >
 
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
 
-                <div class="campo login-campo">
 
-                    <label for="usuario">
-                        Usuario
-                    </label>
+                    <!-- USUARIO -->
 
-                    <div class="login-input-wrapper">
+                    <div class="login-field">
 
-                        <span class="login-input-icon">
-                            @
-                        </span>
+                        <div class="login-field-header">
 
-                        <input
-                            type="text"
-                            id="usuario"
-                            name="usuario"
-                            placeholder="Introduce tu usuario"
-                            autocomplete="username"
-                            maxlength="100"
-                            required
-                            autofocus
-                        >
+                            <label for="usuario">
+                                Usuario
+                            </label>
+
+                            <span>
+                                ID de acceso
+                            </span>
+
+                        </div>
+
+
+                        <div class="login-input-wrapper">
+
+                            <span class="login-input-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="8"
+                                        r="4"
+                                    ></circle>
+
+                                    <path
+                                        d="M4 21a8 8 0 0 1 16 0"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <input
+                                type="text"
+                                id="usuario"
+                                name="usuario"
+                                placeholder="Introduce tu usuario"
+                                autocomplete="username"
+                                maxlength="100"
+                                required
+                                autofocus
+                            >
+
+                        </div>
 
                     </div>
 
-                </div>
+
+                    <!-- CONTRASEÑA -->
+
+                    <div class="login-field">
+
+                        <div class="login-field-header">
+
+                            <label for="password">
+                                Contraseña
+                            </label>
+
+                            <span>
+                                Credencial privada
+                            </span>
+
+                        </div>
 
 
-                <div class="campo login-campo">
+                        <div class="login-input-wrapper">
 
-                    <label for="password">
-                        Contraseña
-                    </label>
+                            <span class="login-input-icon">
 
-                    <div class="login-input-wrapper">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <rect
+                                        x="4"
+                                        y="11"
+                                        width="16"
+                                        height="10"
+                                        rx="2"
+                                    ></rect>
 
-                        <span class="login-input-icon">
-                            •
-                        </span>
+                                    <path
+                                        d="M8 11V7a4 4 0 0 1 8 0v4"
+                                    ></path>
+                                </svg>
 
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Introduce tu contraseña"
-                            autocomplete="current-password"
-                            required
-                        >
+                            </span>
+
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Introduce tu contraseña"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                        </div>
 
                     </div>
 
+
+                    <!-- INFO SESIÓN -->
+
+                    <div class="login-session-info">
+
+                        <span class="session-dot"></span>
+
+                        <span>
+                            La sesión se iniciará en este dispositivo
+                        </span>
+
+                    </div>
+
+
+                    <!-- BOTÓN -->
+
+                    <button
+                        type="submit"
+                        class="login-submit"
+                    >
+
+                        <span class="login-submit-main">
+
+                            <span class="login-submit-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M5 12h14"
+                                    ></path>
+
+                                    <path
+                                        d="m13 6 6 6-6 6"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <span class="login-submit-copy">
+
+                                <strong>
+                                    Acceder al workspace
+                                </strong>
+
+                                <small>
+                                    Panel de administración
+                                </small>
+
+                            </span>
+
+                        </span>
+
+
+                        <span class="login-submit-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+                </form>
+
+
+                <!-- PIE -->
+
+                <div class="login-form-footer">
+
+                    <div class="login-form-secure">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
+                            ></path>
+                        </svg>
+
+                        <span>
+                            Acceso protegido
+                        </span>
+
+                    </div>
+
+
+                    <a
+                        href="{{ url_for('fichajes.inicio') }}"
+                        class="login-back"
+                    >
+                        Volver al fichaje
+
+                        <span>
+                            ↗
+                        </span>
+                    </a>
+
                 </div>
 
-
-                <button
-                    type="submit"
-                    class="login-submit"
-                >
-
-                    <span>
-                        Iniciar sesión
-                    </span>
-
-                    <span class="login-submit-arrow">
-                        →
-                    </span>
-
-                </button>
-
-            </form>
-
-
-            <div class="login-divider">
-                <span></span>
             </div>
 
-
-            <a
-                href="{{ url_for('fichajes.inicio') }}"
-                class="login-back"
-            >
-                <span>←</span>
-                Volver al fichaje
-            </a>
-
-        </div>
+        </section>
 
     </main>
 
