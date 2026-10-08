@@ -1,8 +1,22 @@
+# Entorno virtual
 .venv/
+
+# Archivos generados por Python
 __pycache__/
 *.pyc
+
+# Variables privadas
 .env
+
+# Configuración del editor
 .vscode/
+
+# Archivos del sistema operativo
 .DS_Store
 Thumbs.db
+
+# Base de datos local
 control_horario.db
+
+# Copias de seguridad de la base de datos
+backups/

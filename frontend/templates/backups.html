@@ -1,0 +1,480 @@
+{% extends "base_admin.html" %}
+
+
+{% block admin_title %}
+    Copias de seguridad | MAIS
+{% endblock %}
+
+
+{% block page_title %}
+    Copias de seguridad
+{% endblock %}
+
+
+{% block admin_content %}
+
+<div class="backup-page">
+
+    <div class="backup-hero">
+
+        <div>
+            <div class="backup-eyebrow">
+                PROTECCIÓN DE DATOS
+            </div>
+
+            <h2>
+                Sistema de recuperación
+            </h2>
+
+            <p>
+                Gestiona las copias de seguridad de la
+                base de datos del sistema de control horario.
+            </p>
+        </div>
+
+        <div class="backup-status">
+            <span class="backup-status-dot"></span>
+            Sistema protegido
+        </div>
+
+    </div>
+
+
+    <div class="backup-stats">
+
+        <div class="backup-stat">
+            <span>Copias disponibles</span>
+            <strong>{{ copias|length }}</strong>
+        </div>
+
+        <div class="backup-stat">
+            <span>Retención automática</span>
+            <strong>30 días</strong>
+        </div>
+
+        <div class="backup-stat">
+            <span>Estado</span>
+            <strong>Activo</strong>
+        </div>
+
+    </div>
+
+
+    <div class="backup-actions-card">
+
+        <div>
+            <h3>Crear copia manual</h3>
+
+            <p>
+                Guarda el estado actual de la base de datos
+                antes de realizar cambios importantes.
+            </p>
+        </div>
+
+        <form
+            action="{{ url_for('backups.crear_backup_manual') }}"
+            method="POST"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button
+                type="submit"
+                class="backup-primary-button"
+            >
+                Crear copia ahora
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <div class="backup-table-card">
+
+        <div class="backup-table-heading">
+
+            <div>
+                <h3>Historial de copias</h3>
+
+                <p>
+                    Copias disponibles para recuperación.
+                </p>
+            </div>
+
+        </div>
+
+
+        {% if copias %}
+
+            <div class="backup-table-wrapper">
+
+                <table class="backup-table">
+
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Tamaño</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for copia in copias %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="
+                                        backup-type
+                                        backup-type-{{ copia.tipo|lower }}
+                                    ">
+                                        {{ copia.tipo }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ copia.fecha }}
+                                </td>
+
+                                <td>
+                                    {{ copia.hora }}
+                                </td>
+
+                                <td>
+                                    {{ copia.tamano }} MB
+                                </td>
+
+                                <td>
+
+                                    {% if copia.valido %}
+
+                                        <span class="backup-valid">
+                                            ● Válida
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="backup-invalid">
+                                            ● No válida
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if copia.valido %}
+
+                                        <form
+                                            action="{{ url_for('backups.restaurar') }}"
+                                            method="POST"
+                                            onsubmit="
+                                                return confirm(
+                                                    'ATENCIÓN: vas a restaurar esta copia de seguridad. ' +
+                                                    'Los datos actuales serán sustituidos por los datos de esta copia. ' +
+                                                    'Antes se creará automáticamente una copia de emergencia. ' +
+                                                    '¿Quieres continuar?'
+                                                );
+                                            "
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <input
+                                                type="hidden"
+                                                name="backup"
+                                                value="{{ copia.nombre }}"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="backup-restore-button"
+                                            >
+                                                Restaurar
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="backup-disabled">
+                                            No disponible
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="backup-empty">
+
+                <strong>
+                    No existen copias de seguridad.
+                </strong>
+
+                <p>
+                    Crea una copia manual para comenzar.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<style>
+
+.backup-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.backup-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding: 32px;
+    border-radius: 22px;
+    background:
+        linear-gradient(
+            135deg,
+            #111318,
+            #1b1f27
+        );
+    color: white;
+}
+
+.backup-eyebrow {
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    opacity: .55;
+}
+
+.backup-hero h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.backup-hero p {
+    margin: 0;
+    max-width: 650px;
+    opacity: .65;
+    line-height: 1.6;
+}
+
+.backup-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+    padding: 10px 15px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 999px;
+    background: rgba(255,255,255,.06);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.backup-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #46d37c;
+    box-shadow: 0 0 14px rgba(70,211,124,.65);
+}
+
+.backup-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.backup-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 22px;
+    border: 1px solid #e6e8ec;
+    border-radius: 18px;
+    background: white;
+}
+
+.backup-stat span {
+    color: #7b8190;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.backup-stat strong {
+    font-size: 22px;
+    color: #16181d;
+}
+
+.backup-actions-card,
+.backup-table-card {
+    padding: 24px;
+    border: 1px solid #e6e8ec;
+    border-radius: 20px;
+    background: white;
+}
+
+.backup-actions-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.backup-actions-card h3,
+.backup-table-heading h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.backup-actions-card p,
+.backup-table-heading p {
+    margin: 0;
+    color: #7b8190;
+    font-size: 13px;
+}
+
+.backup-primary-button {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 18px;
+    background: #16181d;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.backup-primary-button:hover {
+    opacity: .88;
+}
+
+.backup-table-heading {
+    margin-bottom: 20px;
+}
+
+.backup-table-wrapper {
+    overflow-x: auto;
+}
+
+.backup-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.backup-table th {
+    padding: 13px 14px;
+    border-bottom: 1px solid #e8eaee;
+    color: #8a8f9b;
+    font-size: 11px;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.backup-table td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #f0f1f3;
+    font-size: 13px;
+}
+
+.backup-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.backup-type {
+    display: inline-flex;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: #f1f3f6;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.backup-valid {
+    color: #23864b;
+    font-weight: 700;
+}
+
+.backup-invalid {
+    color: #c23b3b;
+    font-weight: 700;
+}
+
+.backup-restore-button {
+    border: 1px solid #d9dce2;
+    border-radius: 9px;
+    padding: 8px 12px;
+    background: white;
+    color: #25282e;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.backup-restore-button:hover {
+    border-color: #16181d;
+}
+
+.backup-disabled {
+    color: #a1a5ae;
+    font-size: 12px;
+}
+
+.backup-empty {
+    padding: 40px;
+    text-align: center;
+    color: #777d89;
+}
+
+@media (max-width: 900px) {
+
+    .backup-hero,
+    .backup-actions-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .backup-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+{% endblock %}
