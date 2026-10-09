@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}
+Acceso no permitido | MAIS Control Horario
+{% endblock %}
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/errors.css') }}"
+>
+{% endblock %}
+
+{% block body_class %}
+error-page
+{% endblock %}
+
+{% block body %}
+
+<main class="error-shell">
+
+    <section class="error-card">
+
+        <div class="error-code">
+            403
+        </div>
+
+        <p class="error-label">
+            ACCESO NO PERMITIDO
+        </p>
+
+        <h1>
+            No tienes acceso a este recurso
+        </h1>
+
+        <p class="error-description">
+            La operación solicitada requiere permisos
+            que no están disponibles para esta sesión.
+        </p>
+
+        <div class="error-actions">
+
+            <a
+                href="{{ url_for('fichajes.inicio') }}"
+                class="error-button error-button-primary"
+            >
+                Volver al fichaje
+            </a>
+
+            <a
+                href="{{ url_for('auth.login_admin') }}"
+                class="error-button error-button-secondary"
+            >
+                Acceso administración
+            </a>
+
+        </div>
+
+        <p class="error-reference">
+            MAIS · Control Horario
+        </p>
+
+    </section>
+
+</main>
+
+{% endblock %}

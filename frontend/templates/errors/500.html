@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}
+Error interno | MAIS Control Horario
+{% endblock %}
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/errors.css') }}"
+>
+{% endblock %}
+
+{% block body_class %}
+error-page
+{% endblock %}
+
+{% block body %}
+
+<main class="error-shell">
+
+    <section class="error-card">
+
+        <div class="error-code">
+            500
+        </div>
+
+        <p class="error-label">
+            ERROR INTERNO
+        </p>
+
+        <h1>
+            No hemos podido completar la operación
+        </h1>
+
+        <p class="error-description">
+            Se ha producido un error inesperado.
+            La incidencia ha quedado registrada
+            para facilitar su diagnóstico.
+        </p>
+
+        <div class="error-actions">
+
+            <a
+                href="{{ url_for('fichajes.inicio') }}"
+                class="error-button error-button-primary"
+            >
+                Volver al fichaje
+            </a>
+
+            <button
+                type="button"
+                class="error-button error-button-secondary"
+                onclick="window.location.reload()"
+            >
+                Reintentar
+            </button>
+
+        </div>
+
+        <p class="error-reference">
+            MAIS · Control Horario
+        </p>
+
+    </section>
+
+</main>
+
+{% endblock %}

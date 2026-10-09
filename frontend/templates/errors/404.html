@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}
+Página no encontrada | MAIS Control Horario
+{% endblock %}
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/errors.css') }}"
+>
+{% endblock %}
+
+{% block body_class %}
+error-page
+{% endblock %}
+
+{% block body %}
+
+<main class="error-shell">
+
+    <section class="error-card">
+
+        <div class="error-code">
+            404
+        </div>
+
+        <p class="error-label">
+            PÁGINA NO ENCONTRADA
+        </p>
+
+        <h1>
+            Esta página no existe
+        </h1>
+
+        <p class="error-description">
+            La dirección solicitada no está disponible
+            o puede haber cambiado.
+        </p>
+
+        <div class="error-actions">
+
+            <a
+                href="{{ url_for('fichajes.inicio') }}"
+                class="error-button error-button-primary"
+            >
+                Volver al fichaje
+            </a>
+
+            <a
+                href="{{ url_for('auth.login_admin') }}"
+                class="error-button error-button-secondary"
+            >
+                Administración
+            </a>
+
+        </div>
+
+        <p class="error-reference">
+            MAIS · Control Horario
+        </p>
+
+    </section>
+
+</main>
+
+{% endblock %}

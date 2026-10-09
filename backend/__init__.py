@@ -7,6 +7,9 @@ from backend.config import (
     DevelopmentConfig,
     ProductionConfig,
 )
+from backend.error_handlers import (
+    registrar_manejadores_errores,
+)
 from backend.extensions import csrf, limiter
 from backend.logging_config import configurar_logging
 
@@ -137,6 +140,14 @@ def create_app(testing=False):
 
     app.register_blueprint(
         backups_bp
+    )
+
+    # ------------------------------------------
+    # MANEJADORES GLOBALES DE ERRORES
+    # ------------------------------------------
+
+    registrar_manejadores_errores(
+        app
     )
 
     # ------------------------------------------
