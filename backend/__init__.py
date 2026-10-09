@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from flask import Flask
-from backend.routes.backups import backups_bp
+
 from backend.config import (
     DevelopmentConfig,
     ProductionConfig,
@@ -11,6 +11,7 @@ from backend.extensions import csrf, limiter
 
 from backend.routes.admin import admin_bp
 from backend.routes.auth import auth_bp
+from backend.routes.backups import backups_bp
 from backend.routes.empleados import empleados_bp
 from backend.routes.fichajes import fichajes_bp
 from backend.routes.incidencias import incidencias_bp
@@ -22,7 +23,7 @@ from backend.services.backup_service import (
 )
 
 
-def create_app():
+def create_app(testing=False):
 
     base_dir = (
         Path(__file__)
@@ -68,6 +69,18 @@ def create_app():
         )
 
     # ------------------------------------------
+    # CONFIGURACIÓN DE TESTING
+    # ------------------------------------------
+
+    if testing:
+
+        app.config.update(
+            TESTING=True,
+            WTF_CSRF_ENABLED=False,
+            RATELIMIT_ENABLED=False,
+        )
+
+    # ------------------------------------------
     # INICIALIZAR EXTENSIONES
     # ------------------------------------------
 
@@ -105,6 +118,7 @@ def create_app():
     app.register_blueprint(
         informes_bp
     )
+
     app.register_blueprint(
         backups_bp
     )
@@ -113,58 +127,60 @@ def create_app():
     # COPIA DE SEGURIDAD AUTOMÁTICA
     # ------------------------------------------
 
-    try:
+    if not testing:
 
-        resultado_backup = (
-            ejecutar_backup_automatico()
-        )
+        try:
 
-        if (
-            resultado_backup[
-                "backup_creado"
-            ]
-            is not None
-        ):
-
-            print(
-                "[BACKUP] Copia automática "
-                "creada correctamente:"
+            resultado_backup = (
+                ejecutar_backup_automatico()
             )
 
-            print(
+            if (
                 resultado_backup[
                     "backup_creado"
                 ]
+                is not None
+            ):
+
+                print(
+                    "[BACKUP] Copia automática "
+                    "creada correctamente:"
+                )
+
+                print(
+                    resultado_backup[
+                        "backup_creado"
+                    ]
+                )
+
+            else:
+
+                print(
+                    "[BACKUP] Ya existe una "
+                    "copia automática de hoy."
+                )
+
+            eliminados = (
+                resultado_backup[
+                    "backups_eliminados"
+                ]
             )
 
-        else:
+            if eliminados > 0:
+
+                print(
+                    f"[BACKUP] {eliminados} "
+                    "copia(s) automática(s) "
+                    "antigua(s) eliminada(s)."
+                )
+
+        except Exception as error:
 
             print(
-                "[BACKUP] Ya existe una "
-                "copia automática de hoy."
+                "[BACKUP] ERROR al crear "
+                "la copia automática:"
             )
 
-        eliminados = (
-            resultado_backup[
-                "backups_eliminados"
-            ]
-        )
-
-        if eliminados > 0:
-
-            print(
-                f"[BACKUP] {eliminados} "
-                "copia(s) automática(s) "
-                "antigua(s) eliminada(s)."
-            )
-
-    except Exception as error:
-
-        print(
-            "[BACKUP] ERROR al crear "
-            "la copia automática:"
-        )
-
-        print(error)
+            print(error)
 
     return app

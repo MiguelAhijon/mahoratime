@@ -1,0 +1,181 @@
+import sys
+from pathlib import Path
+import sqlite3
+
+import pytest
+from dotenv import load_dotenv
+
+
+# --------------------------------------------------
+# RUTA RAÍZ DEL PROYECTO
+# --------------------------------------------------
+
+BASE_DIR = (
+    Path(__file__)
+    .resolve()
+    .parent
+    .parent
+)
+
+# Permite importar backend desde pytest.
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(
+        0,
+        str(BASE_DIR)
+    )
+
+# Carga las variables locales necesarias,
+# incluida SECRET_KEY.
+load_dotenv(
+    BASE_DIR / ".env"
+)
+
+
+from backend import create_app
+
+
+# --------------------------------------------------
+# APLICACIÓN DE PRUEBAS
+# --------------------------------------------------
+
+@pytest.fixture
+def app(tmp_path):
+    """
+    Crea una aplicación Flask aislada para cada test.
+
+    Cada prueba utiliza su propia base de datos temporal,
+    por lo que nunca se modifica control_horario.db.
+    """
+
+    ruta_db_test = (
+        tmp_path
+        / "control_horario_test.db"
+    )
+
+    app = create_app(
+        testing=True
+    )
+
+    app.config[
+        "DATABASE_PATH"
+    ] = ruta_db_test
+
+    crear_base_datos_test(
+        ruta_db_test
+    )
+
+    yield app
+
+
+# --------------------------------------------------
+# CLIENTE HTTP DE PRUEBAS
+# --------------------------------------------------
+
+@pytest.fixture
+def client(app):
+    """
+    Proporciona el cliente de pruebas de Flask.
+    """
+
+    return app.test_client()
+
+
+# --------------------------------------------------
+# RUTA DE LA BD TEMPORAL
+# --------------------------------------------------
+
+@pytest.fixture
+def db_path(app):
+    """
+    Devuelve la ruta de la base de datos
+    temporal utilizada por el test.
+    """
+
+    return Path(
+        app.config["DATABASE_PATH"]
+    )
+
+
+# --------------------------------------------------
+# CREACIÓN DE LA BD DE TEST
+# --------------------------------------------------
+
+def crear_base_datos_test(ruta_db):
+    """
+    Crea una base de datos temporal con
+    el esquema necesario para los tests.
+    """
+
+    conexion = sqlite3.connect(
+        ruta_db
+    )
+
+    conexion.execute("""
+        CREATE TABLE empleados (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL,
+            activo INTEGER NOT NULL DEFAULT 1
+        )
+    """)
+
+    conexion.execute("""
+        CREATE TABLE fichajes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            empleado_id INTEGER NOT NULL,
+            tipo TEXT NOT NULL,
+            fecha TEXT NOT NULL,
+            hora TEXT NOT NULL,
+            firma TEXT,
+            fecha_hora TEXT,
+            modalidad TEXT,
+            FOREIGN KEY (empleado_id)
+                REFERENCES empleados(id)
+        )
+    """)
+
+    conexion.execute("""
+        CREATE TABLE administradores (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL
+        )
+    """)
+
+    conexion.execute("""
+        CREATE TABLE correcciones (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fichaje_id INTEGER NOT NULL,
+            administrador_id INTEGER NOT NULL,
+            accion TEXT NOT NULL,
+            motivo TEXT NOT NULL,
+            fecha_correccion TEXT NOT NULL
+        )
+    """)
+
+    # Empleado activo para las pruebas.
+    conexion.execute("""
+        INSERT INTO empleados (
+            nombre,
+            activo
+        )
+        VALUES (?, ?)
+    """, (
+        "Empleado Test",
+        1,
+    ))
+
+    # Empleado inactivo para comprobar
+    # que no aparece en el fichaje.
+    conexion.execute("""
+        INSERT INTO empleados (
+            nombre,
+            activo
+        )
+        VALUES (?, ?)
+    """, (
+        "Empleado Inactivo",
+        0,
+    ))
+
+    conexion.commit()
+    conexion.close()
