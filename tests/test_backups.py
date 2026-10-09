@@ -1,3 +1,4 @@
+import logging
 import os
 import sqlite3
 from datetime import datetime, timedelta
@@ -138,7 +139,41 @@ def entorno_backups(
         "db": ruta_db,
         "backups": ruta_backups,
     }
+@pytest.fixture
+def entorno_backups_web(
+    db_path,
+    tmp_path,
+    monkeypatch,
+):
+    """
+    Aísla el servicio de backups para las
+    pruebas realizadas mediante rutas Flask.
 
+    Utiliza la base de datos temporal que
+    ya ha creado pytest para la aplicación.
+    """
+
+    ruta_backups = (
+        tmp_path
+        / "backups_web"
+    )
+
+    monkeypatch.setattr(
+        backup_service,
+        "DATABASE_PATH",
+        db_path,
+    )
+
+    monkeypatch.setattr(
+        backup_service,
+        "BACKUP_DIR",
+        ruta_backups,
+    )
+
+    return {
+        "db": db_path,
+        "backups": ruta_backups,
+    }
 
 def obtener_nombres_empleados(ruta_db):
     """
@@ -1115,4 +1150,133 @@ def test_restaurar_rechaza_nombre_inexistente(
     assert (
         "La copia seleccionada no existe."
         in contenido
+    )
+  
+  # ==================================================
+# LOGGING DE BACKUPS
+# ==================================================
+
+
+def test_backup_manual_genera_log_info(
+    client,
+    entorno_backups_web,
+    caplog,
+):
+    """
+    La creación manual de una copia debe
+    quedar registrada como evento informativo.
+    """
+
+    iniciar_sesion(
+        client
+    )
+
+    caplog.clear()
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="backend",
+    ):
+        respuesta = client.post(
+            "/admin/backups/crear",
+            follow_redirects=False,
+        )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "Backup manual creado correctamente:"
+        in caplog.text
+    )
+
+
+def test_restauracion_inexistente_genera_warning(
+    client,
+    entorno_backups_web,
+    caplog,
+):
+    """
+    Intentar restaurar una copia inexistente
+    debe quedar registrado como advertencia.
+    """
+
+    iniciar_sesion(
+        client
+    )
+
+    caplog.clear()
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="backend",
+    ):
+        respuesta = client.post(
+            "/admin/backups/restaurar",
+            data={
+                "backup": "../../no_existe.db",
+            },
+            follow_redirects=False,
+        )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "Intento de restauración con "
+        "una copia inexistente o no permitida."
+        in caplog.text
+    )
+
+
+def test_restauracion_correcta_genera_logs(
+    client,
+    entorno_backups_web,
+    caplog,
+):
+    """
+    Una restauración correcta debe registrar
+    el inicio, la copia de emergencia y
+    la finalización de la operación.
+    """
+
+    backup = (
+        backup_service.crear_backup(
+            tipo="manual"
+        )
+    )
+
+    iniciar_sesion(
+        client
+    )
+
+    caplog.clear()
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="backend",
+    ):
+        respuesta = client.post(
+            "/admin/backups/restaurar",
+            data={
+                "backup": backup.name,
+            },
+            follow_redirects=False,
+        )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "Inicio de restauración del backup:"
+        in caplog.text
+    )
+
+    assert (
+        "Backup de emergencia creado "
+        "antes de la restauración:"
+        in caplog.text
+    )
+
+    assert (
+        "Restauración completada "
+        "correctamente desde:"
+        in caplog.text
     )

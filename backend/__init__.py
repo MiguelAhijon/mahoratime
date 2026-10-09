@@ -8,6 +8,7 @@ from backend.config import (
     ProductionConfig,
 )
 from backend.extensions import csrf, limiter
+from backend.logging_config import configurar_logging
 
 from backend.routes.admin import admin_bp
 from backend.routes.auth import auth_bp
@@ -81,6 +82,21 @@ def create_app(testing=False):
         )
 
     # ------------------------------------------
+    # CONFIGURAR LOGGING
+    # ------------------------------------------
+
+    configurar_logging(
+        app,
+        base_dir,
+    )
+
+    if not testing:
+
+        app.logger.info(
+            "Aplicación iniciada."
+        )
+
+    # ------------------------------------------
     # INICIALIZAR EXTENSIONES
     # ------------------------------------------
 
@@ -135,29 +151,25 @@ def create_app(testing=False):
                 ejecutar_backup_automatico()
             )
 
-            if (
+            backup_creado = (
                 resultado_backup[
                     "backup_creado"
                 ]
-                is not None
-            ):
+            )
 
-                print(
-                    "[BACKUP] Copia automática "
-                    "creada correctamente:"
-                )
+            if backup_creado is not None:
 
-                print(
-                    resultado_backup[
-                        "backup_creado"
-                    ]
+                app.logger.info(
+                    "Backup automático creado "
+                    "correctamente: %s",
+                    backup_creado.name,
                 )
 
             else:
 
-                print(
-                    "[BACKUP] Ya existe una "
-                    "copia automática de hoy."
+                app.logger.info(
+                    "Ya existe una copia "
+                    "automática de hoy."
                 )
 
             eliminados = (
@@ -168,19 +180,17 @@ def create_app(testing=False):
 
             if eliminados > 0:
 
-                print(
-                    f"[BACKUP] {eliminados} "
-                    "copia(s) automática(s) "
-                    "antigua(s) eliminada(s)."
+                app.logger.info(
+                    "%s copia(s) automática(s) "
+                    "antigua(s) eliminada(s).",
+                    eliminados,
                 )
 
-        except Exception as error:
+        except Exception:
 
-            print(
-                "[BACKUP] ERROR al crear "
-                "la copia automática:"
+            app.logger.exception(
+                "Error al crear la copia "
+                "de seguridad automática."
             )
-
-            print(error)
 
     return app

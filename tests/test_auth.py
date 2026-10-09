@@ -1,3 +1,4 @@
+import logging
 import sqlite3
 
 from werkzeug.security import check_password_hash
@@ -485,4 +486,159 @@ def test_cambio_password_correcto(
     assert not check_password_hash(
         hash_guardado,
         ADMIN_TEST_PASSWORD,
+    )
+
+
+# ==================================================
+# TESTS DE LOGGING
+# ==================================================
+
+def test_login_correcto_genera_log_info(
+    client,
+    caplog,
+):
+    """
+    Un login correcto debe quedar registrado
+    como un evento informativo.
+    """
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="backend",
+    ):
+        iniciar_sesion(
+            client
+        )
+
+    assert (
+        "Inicio de sesión de administrador correcto."
+        in caplog.text
+    )
+
+
+def test_login_incorrecto_genera_log_warning(
+    client,
+    caplog,
+):
+    """
+    Un login incorrecto debe quedar registrado
+    como una advertencia.
+    """
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="backend",
+    ):
+        client.post(
+            "/admin/login",
+            data={
+                "usuario": ADMIN_TEST_USUARIO,
+                "password": "PasswordIncorrecta",
+            },
+        )
+
+    assert (
+        "Intento de inicio de sesión "
+        "de administrador incorrecto."
+        in caplog.text
+    )
+
+
+def test_logout_genera_log_info(
+    client,
+    caplog,
+):
+    """
+    El cierre de una sesión autenticada debe
+    quedar registrado.
+    """
+
+    iniciar_sesion(
+        client
+    )
+
+    caplog.clear()
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="backend",
+    ):
+        client.post(
+            "/admin/logout"
+        )
+
+    assert (
+        "Sesión de administrador cerrada."
+        in caplog.text
+    )
+
+
+def test_password_incorrecta_genera_log_warning(
+    client,
+    caplog,
+):
+    """
+    Un intento de cambio de contraseña con
+    la contraseña actual incorrecta debe
+    quedar registrado como advertencia.
+    """
+
+    iniciar_sesion(
+        client
+    )
+
+    caplog.clear()
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="backend",
+    ):
+        client.post(
+            "/admin/cambiar-password",
+            data={
+                "password_actual": "Incorrecta123",
+                "password_nueva": PASSWORD_NUEVA,
+                "password_confirmacion": PASSWORD_NUEVA,
+            },
+        )
+
+    assert (
+        "Intento fallido de cambio "
+        "de contraseña"
+        in caplog.text
+    )
+
+
+def test_cambio_password_genera_log_info(
+    client,
+    caplog,
+):
+    """
+    Un cambio correcto de contraseña debe
+    quedar registrado como evento informativo.
+    """
+
+    iniciar_sesion(
+        client
+    )
+
+    caplog.clear()
+
+    with caplog.at_level(
+        logging.INFO,
+        logger="backend",
+    ):
+        client.post(
+            "/admin/cambiar-password",
+            data={
+                "password_actual": ADMIN_TEST_PASSWORD,
+                "password_nueva": PASSWORD_NUEVA,
+                "password_confirmacion": PASSWORD_NUEVA,
+            },
+        )
+
+    assert (
+        "Contraseña de administrador "
+        "modificada correctamente."
+        in caplog.text
     )

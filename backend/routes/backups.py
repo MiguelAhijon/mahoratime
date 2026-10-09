@@ -3,6 +3,7 @@ from pathlib import Path
 
 from flask import (
     Blueprint,
+    current_app,
     flash,
     redirect,
     render_template,
@@ -110,16 +111,25 @@ def crear_backup_manual():
             tipo="manual"
         )
 
+        current_app.logger.info(
+            "Backup manual creado correctamente: %s",
+            ruta.name,
+        )
+
         flash(
             f"Copia de seguridad creada correctamente: "
             f"{ruta.name}",
             "success"
         )
 
-    except Exception as error:
+    except Exception:
+
+        current_app.logger.exception(
+            "Error al crear un backup manual."
+        )
 
         flash(
-            f"No se pudo crear la copia: {error}",
+            "No se pudo crear la copia de seguridad.",
             "error"
         )
 
@@ -156,6 +166,11 @@ def restaurar():
         or nombre_seguro not in backups_disponibles
     ):
 
+        current_app.logger.warning(
+            "Intento de restauración con "
+            "una copia inexistente o no permitida."
+        )
+
         flash(
             "La copia seleccionada no existe.",
             "error"
@@ -171,6 +186,11 @@ def restaurar():
         ]
     )
 
+    current_app.logger.warning(
+        "Inicio de restauración del backup: %s",
+        ruta_backup.name,
+    )
+
     try:
 
         resultado = restaurar_backup(
@@ -183,6 +203,18 @@ def restaurar():
             ].name
         )
 
+        current_app.logger.info(
+            "Backup de emergencia creado "
+            "antes de la restauración: %s",
+            emergencia,
+        )
+
+        current_app.logger.info(
+            "Restauración completada "
+            "correctamente desde: %s",
+            ruta_backup.name,
+        )
+
         flash(
             "Copia restaurada correctamente. "
             "Antes de la restauración se creó "
@@ -190,10 +222,17 @@ def restaurar():
             "success"
         )
 
-    except Exception as error:
+    except Exception:
+
+        current_app.logger.exception(
+            "Error durante la restauración "
+            "del backup: %s",
+            ruta_backup.name,
+        )
 
         flash(
-            f"No se pudo restaurar la copia: {error}",
+            "No se pudo restaurar la copia "
+            "de seguridad.",
             "error"
         )
 

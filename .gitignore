@@ -20,3 +20,9 @@ control_horario.db
 
 # Copias de seguridad de la base de datos
 backups/
+
+# Logs de la aplicación
+logs/
+
+# Archivos generados por pytest
+.pytest_cache/

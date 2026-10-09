@@ -2,6 +2,7 @@ import time
 
 from flask import (
     Blueprint,
+    current_app,
     flash,
     redirect,
     render_template,
@@ -19,7 +20,10 @@ from backend.database import conectar_db
 from backend.extensions import limiter
 
 
-auth_bp = Blueprint("auth", __name__)
+auth_bp = Blueprint(
+    "auth",
+    __name__,
+)
 
 
 # ==================================================
@@ -34,10 +38,13 @@ VENTANA_INTENTOS_SEGUNDOS = 60
 # INICIO DE SESIÓN
 # ==================================================
 
-@auth_bp.route("/admin/login", methods=["GET", "POST"])
+@auth_bp.route(
+    "/admin/login",
+    methods=["GET", "POST"],
+)
 @limiter.limit(
     "5 per minute",
-    methods=["POST"]
+    methods=["POST"],
 )
 def login_admin():
 
@@ -45,7 +52,9 @@ def login_admin():
     # lo enviamos directamente al panel.
     if session.get("admin_id"):
         return redirect(
-            url_for("admin.panel_admin")
+            url_for(
+                "admin.panel_admin"
+            )
         )
 
     mensaje_error = None
@@ -54,12 +63,12 @@ def login_admin():
 
         usuario = request.form.get(
             "usuario",
-            ""
+            "",
         ).strip()
 
         password = request.form.get(
             "password",
-            ""
+            "",
         )
 
         # ------------------------------------------
@@ -79,8 +88,13 @@ def login_admin():
             or ahora - inicio_ventana
             >= VENTANA_INTENTOS_SEGUNDOS
         ):
-            session["inicio_intentos_login"] = ahora
-            session["intentos_login"] = 0
+            session[
+                "inicio_intentos_login"
+            ] = ahora
+
+            session[
+                "intentos_login"
+            ] = 0
 
         # ------------------------------------------
         # BUSCAR ADMINISTRADOR
@@ -94,7 +108,7 @@ def login_admin():
             FROM administradores
             WHERE usuario = ?
             """,
-            (usuario,)
+            (usuario,),
         ).fetchone()
 
         conexion.close()
@@ -107,22 +121,33 @@ def login_admin():
             administrador
             and check_password_hash(
                 administrador[2],
-                password
+                password,
             )
         ):
+
+            # Guardamos el ID antes de limpiar
+            # cualquier información temporal.
+            admin_id = administrador[0]
 
             # Eliminamos todos los datos temporales
             # de la sesión anterior.
             session.clear()
 
             # Guardamos únicamente el ID.
-            session["admin_id"] = administrador[0]
+            session["admin_id"] = admin_id
 
             # Aplicamos la duración configurada.
             session.permanent = True
 
+            current_app.logger.info(
+                "Inicio de sesión de "
+                "administrador correcto."
+            )
+
             return redirect(
-                url_for("admin.panel_admin")
+                url_for(
+                    "admin.panel_admin"
+                )
             )
 
         # ------------------------------------------
@@ -130,14 +155,26 @@ def login_admin():
         # ------------------------------------------
 
         intentos_realizados = (
-            session.get("intentos_login", 0) + 1
+            session.get(
+                "intentos_login",
+                0,
+            )
+            + 1
         )
 
-        session["intentos_login"] = intentos_realizados
+        session[
+            "intentos_login"
+        ] = intentos_realizados
 
         intentos_restantes = max(
             0,
-            MAX_INTENTOS_LOGIN - intentos_realizados
+            MAX_INTENTOS_LOGIN
+            - intentos_realizados,
+        )
+
+        current_app.logger.warning(
+            "Intento de inicio de sesión "
+            "de administrador incorrecto."
         )
 
         if intentos_restantes > 1:
@@ -165,7 +202,7 @@ def login_admin():
 
     return render_template(
         "login.html",
-        mensaje_error=mensaje_error
+        mensaje_error=mensaje_error,
     )
 
 
@@ -173,13 +210,28 @@ def login_admin():
 # CERRAR SESIÓN
 # ==================================================
 
-@auth_bp.route("/admin/logout", methods=["POST"])
+@auth_bp.route(
+    "/admin/logout",
+    methods=["POST"],
+)
 def logout_admin():
+
+    habia_sesion = bool(
+        session.get("admin_id")
+    )
 
     session.clear()
 
+    if habia_sesion:
+
+        current_app.logger.info(
+            "Sesión de administrador cerrada."
+        )
+
     return redirect(
-        url_for("auth.login_admin")
+        url_for(
+            "auth.login_admin"
+        )
     )
 
 
@@ -189,34 +241,39 @@ def logout_admin():
 
 @auth_bp.route(
     "/admin/cambiar-password",
-    methods=["GET", "POST"]
+    methods=["GET", "POST"],
 )
 def cambiar_password():
 
     # Solo un administrador autenticado
     # puede acceder a esta página.
-    admin_id = session.get("admin_id")
+    admin_id = session.get(
+        "admin_id"
+    )
 
     if not admin_id:
+
         return redirect(
-            url_for("auth.login_admin")
+            url_for(
+                "auth.login_admin"
+            )
         )
 
     if request.method == "POST":
 
         password_actual = request.form.get(
             "password_actual",
-            ""
+            "",
         )
 
         password_nueva = request.form.get(
             "password_nueva",
-            ""
+            "",
         )
 
         password_confirmacion = request.form.get(
             "password_confirmacion",
-            ""
+            "",
         )
 
         # ------------------------------------------
@@ -231,7 +288,7 @@ def cambiar_password():
             FROM administradores
             WHERE id = ?
             """,
-            (admin_id,)
+            (admin_id,),
         ).fetchone()
 
         if not administrador:
@@ -239,8 +296,15 @@ def cambiar_password():
             conexion.close()
             session.clear()
 
+            current_app.logger.warning(
+                "Se detectó una sesión asociada "
+                "a un administrador inexistente."
+            )
+
             return redirect(
-                url_for("auth.login_admin")
+                url_for(
+                    "auth.login_admin"
+                )
             )
 
         # ------------------------------------------
@@ -249,35 +313,48 @@ def cambiar_password():
 
         if not check_password_hash(
             administrador[2],
-            password_actual
+            password_actual,
+        ):
+
+            conexion.close()
+
+            current_app.logger.warning(
+                "Intento fallido de cambio "
+                "de contraseña: contraseña "
+                "actual incorrecta."
+            )
+
+            flash(
+                "La contraseña actual no es correcta.",
+                "error",
+            )
+
+            return redirect(
+                url_for(
+                    "auth.cambiar_password"
+                )
+            )
+
+        # ------------------------------------------
+        # VALIDAR COINCIDENCIA
+        # ------------------------------------------
+
+        if (
+            password_nueva
+            != password_confirmacion
         ):
 
             conexion.close()
 
             flash(
-                "La contraseña actual no es correcta.",
-                "error"
-            )
-
-            return redirect(
-                url_for("auth.cambiar_password")
-            )
-
-        # ------------------------------------------
-        # VALIDIDAR COINCIDENCIA
-        # ------------------------------------------
-
-        if password_nueva != password_confirmacion:
-
-            conexion.close()
-
-            flash(
                 "Las nuevas contraseñas no coinciden.",
-                "error"
+                "error",
             )
 
             return redirect(
-                url_for("auth.cambiar_password")
+                url_for(
+                    "auth.cambiar_password"
+                )
             )
 
         # ------------------------------------------
@@ -291,11 +368,13 @@ def cambiar_password():
             flash(
                 "La nueva contraseña debe tener "
                 "al menos 10 caracteres.",
-                "error"
+                "error",
             )
 
             return redirect(
-                url_for("auth.cambiar_password")
+                url_for(
+                    "auth.cambiar_password"
+                )
             )
 
         # ------------------------------------------
@@ -304,7 +383,8 @@ def cambiar_password():
 
         if not any(
             caracter.isupper()
-            for caracter in password_nueva
+            for caracter
+            in password_nueva
         ):
 
             conexion.close()
@@ -312,11 +392,13 @@ def cambiar_password():
             flash(
                 "La nueva contraseña debe contener "
                 "al menos una letra mayúscula.",
-                "error"
+                "error",
             )
 
             return redirect(
-                url_for("auth.cambiar_password")
+                url_for(
+                    "auth.cambiar_password"
+                )
             )
 
         # ------------------------------------------
@@ -325,7 +407,8 @@ def cambiar_password():
 
         if not any(
             caracter.islower()
-            for caracter in password_nueva
+            for caracter
+            in password_nueva
         ):
 
             conexion.close()
@@ -333,11 +416,13 @@ def cambiar_password():
             flash(
                 "La nueva contraseña debe contener "
                 "al menos una letra minúscula.",
-                "error"
+                "error",
             )
 
             return redirect(
-                url_for("auth.cambiar_password")
+                url_for(
+                    "auth.cambiar_password"
+                )
             )
 
         # ------------------------------------------
@@ -346,7 +431,8 @@ def cambiar_password():
 
         if not any(
             caracter.isdigit()
-            for caracter in password_nueva
+            for caracter
+            in password_nueva
         ):
 
             conexion.close()
@@ -354,29 +440,36 @@ def cambiar_password():
             flash(
                 "La nueva contraseña debe contener "
                 "al menos un número.",
-                "error"
+                "error",
             )
 
             return redirect(
-                url_for("auth.cambiar_password")
+                url_for(
+                    "auth.cambiar_password"
+                )
             )
 
         # ------------------------------------------
         # IMPEDIR REUTILIZAR LA ACTUAL
         # ------------------------------------------
 
-        if password_nueva == password_actual:
+        if (
+            password_nueva
+            == password_actual
+        ):
 
             conexion.close()
 
             flash(
                 "La nueva contraseña debe ser diferente "
                 "de la contraseña actual.",
-                "error"
+                "error",
             )
 
             return redirect(
-                url_for("auth.cambiar_password")
+                url_for(
+                    "auth.cambiar_password"
+                )
             )
 
         # ------------------------------------------
@@ -393,11 +486,19 @@ def cambiar_password():
             SET password_hash = ?
             WHERE id = ?
             """,
-            (nuevo_hash, admin_id)
+            (
+                nuevo_hash,
+                admin_id,
+            ),
         )
 
         conexion.commit()
         conexion.close()
+
+        current_app.logger.info(
+            "Contraseña de administrador "
+            "modificada correctamente."
+        )
 
         # Cerramos la sesión para obligar al
         # administrador a autenticarse de nuevo.
@@ -406,11 +507,13 @@ def cambiar_password():
         flash(
             "Contraseña actualizada correctamente. "
             "Inicia sesión de nuevo.",
-            "success"
+            "success",
         )
 
         return redirect(
-            url_for("auth.login_admin")
+            url_for(
+                "auth.login_admin"
+            )
         )
 
     return render_template(
