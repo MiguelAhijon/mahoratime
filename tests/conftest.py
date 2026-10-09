@@ -4,6 +4,7 @@ import sqlite3
 
 import pytest
 from dotenv import load_dotenv
+from werkzeug.security import generate_password_hash
 
 
 # --------------------------------------------------
@@ -17,21 +18,26 @@ BASE_DIR = (
     .parent
 )
 
-# Permite importar backend desde pytest.
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(
         0,
         str(BASE_DIR)
     )
 
-# Carga las variables locales necesarias,
-# incluida SECRET_KEY.
 load_dotenv(
     BASE_DIR / ".env"
 )
 
 
 from backend import create_app
+
+
+# --------------------------------------------------
+# DATOS FICTICIOS DE TEST
+# --------------------------------------------------
+
+ADMIN_TEST_USUARIO = "admin_test"
+ADMIN_TEST_PASSWORD = "Password123"
 
 
 # --------------------------------------------------
@@ -74,7 +80,7 @@ def app(tmp_path):
 @pytest.fixture
 def client(app):
     """
-    Proporciona el cliente de pruebas de Flask.
+    Proporciona el cliente HTTP de Flask.
     """
 
     return app.test_client()
@@ -152,7 +158,10 @@ def crear_base_datos_test(ruta_db):
         )
     """)
 
-    # Empleado activo para las pruebas.
+    # ----------------------------------------------
+    # EMPLEADOS FICTICIOS
+    # ----------------------------------------------
+
     conexion.execute("""
         INSERT INTO empleados (
             nombre,
@@ -164,8 +173,6 @@ def crear_base_datos_test(ruta_db):
         1,
     ))
 
-    # Empleado inactivo para comprobar
-    # que no aparece en el fichaje.
     conexion.execute("""
         INSERT INTO empleados (
             nombre,
@@ -175,6 +182,25 @@ def crear_base_datos_test(ruta_db):
     """, (
         "Empleado Inactivo",
         0,
+    ))
+
+    # ----------------------------------------------
+    # ADMINISTRADOR FICTICIO
+    # ----------------------------------------------
+
+    password_hash = generate_password_hash(
+        ADMIN_TEST_PASSWORD
+    )
+
+    conexion.execute("""
+        INSERT INTO administradores (
+            usuario,
+            password_hash
+        )
+        VALUES (?, ?)
+    """, (
+        ADMIN_TEST_USUARIO,
+        password_hash,
     ))
 
     conexion.commit()
