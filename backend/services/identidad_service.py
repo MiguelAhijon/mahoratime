@@ -1,0 +1,163 @@
+import sqlite3
+
+from backend.database import conectar_db
+
+
+def columna_existe(
+    conexion,
+    tabla,
+    columna,
+):
+    """
+    Comprueba si una columna existe
+    dentro de una tabla SQLite.
+    """
+
+    columnas = conexion.execute(
+        f"PRAGMA table_info({tabla})"
+    ).fetchall()
+
+    return any(
+        informacion[1] == columna
+        for informacion in columnas
+    )
+
+
+def crear_tablas_identidad(
+    conexion,
+):
+    """
+    Crea las tablas necesarias para el
+    sistema de identidad del empleado.
+
+    La operación es idempotente y conserva
+    todos los datos existentes.
+    """
+
+    conexion.execute("""
+        CREATE TABLE IF NOT EXISTS
+        credenciales_webauthn (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            empleado_id INTEGER NOT NULL,
+
+            credential_id TEXT NOT NULL UNIQUE,
+
+            public_key TEXT NOT NULL,
+
+            sign_count INTEGER NOT NULL DEFAULT 0,
+
+            nombre_dispositivo TEXT,
+
+            fecha_registro TEXT NOT NULL,
+
+            ultimo_uso TEXT,
+
+            activo INTEGER NOT NULL DEFAULT 1,
+
+            FOREIGN KEY (empleado_id)
+                REFERENCES empleados(id)
+        )
+    """)
+
+    conexion.execute("""
+        CREATE TABLE IF NOT EXISTS
+        desafios_fichaje (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            token TEXT NOT NULL UNIQUE,
+
+            empleado_id INTEGER,
+
+            tipo TEXT NOT NULL,
+
+            modalidad TEXT,
+
+            fecha_creacion TEXT NOT NULL,
+
+            fecha_expiracion TEXT NOT NULL,
+
+            usado INTEGER NOT NULL DEFAULT 0,
+
+            fecha_uso TEXT,
+
+            origen TEXT NOT NULL,
+
+            FOREIGN KEY (empleado_id)
+                REFERENCES empleados(id)
+        )
+    """)
+
+
+def migrar_fichajes_identidad(
+    conexion,
+):
+    """
+    Añade a fichajes los campos de trazabilidad
+    de identidad que todavía no existan.
+
+    ALTER TABLE solo se ejecuta cuando es
+    necesario, por lo que la migración puede
+    ejecutarse repetidamente.
+    """
+
+    if not columna_existe(
+        conexion,
+        "fichajes",
+        "metodo_autenticacion",
+    ):
+        conexion.execute("""
+            ALTER TABLE fichajes
+            ADD COLUMN metodo_autenticacion TEXT
+        """)
+
+    if not columna_existe(
+        conexion,
+        "fichajes",
+        "origen_fichaje",
+    ):
+        conexion.execute("""
+            ALTER TABLE fichajes
+            ADD COLUMN origen_fichaje TEXT
+        """)
+
+    if not columna_existe(
+        conexion,
+        "fichajes",
+        "credencial_verificada",
+    ):
+        conexion.execute("""
+            ALTER TABLE fichajes
+            ADD COLUMN credencial_verificada
+            INTEGER NOT NULL DEFAULT 0
+        """)
+
+
+def inicializar_sistema_identidad():
+    """
+    Inicializa la estructura de persistencia
+    necesaria para el sistema de identidad.
+
+    No elimina ni modifica los fichajes
+    existentes.
+    """
+
+    conexion = conectar_db()
+
+    try:
+        crear_tablas_identidad(
+            conexion
+        )
+
+        migrar_fichajes_identidad(
+            conexion
+        )
+
+        conexion.commit()
+
+    except sqlite3.Error:
+        conexion.rollback()
+        raise
+
+    finally:
+        conexion.close()

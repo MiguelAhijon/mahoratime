@@ -143,8 +143,10 @@ def test_tabla_fichajes_tiene_esquema_correcto(
         "firma",
         "fecha_hora",
         "modalidad",
+        "metodo_autenticacion",
+        "origen_fichaje",
+        "credencial_verificada",
     ]
-
 
 def test_tablas_administradores_y_correcciones(
     tmp_path,

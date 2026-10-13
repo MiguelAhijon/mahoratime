@@ -1,17 +1,27 @@
 from pathlib import Path
 import sqlite3
 
+from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash
 
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = BASE_DIR / "control_horario.db"
 
+# Cargar las variables de entorno antes de importar
+# cualquier módulo perteneciente al paquete backend.
+load_dotenv(BASE_DIR / ".env")
+
+
+from backend.services.identidad_service import (
+    crear_tablas_identidad,
+    migrar_fichajes_identidad,
+)
 
 def crear_tablas(conexion):
     """
-    Crea las tablas necesarias si todavía
-    no existen.
+    Crea las tablas principales necesarias
+    si todavía no existen.
 
     No elimina ni sobrescribe datos existentes.
     """
@@ -34,6 +44,10 @@ def crear_tablas(conexion):
             firma TEXT,
             fecha_hora TEXT,
             modalidad TEXT,
+            metodo_autenticacion TEXT,
+            origen_fichaje TEXT,
+            credencial_verificada
+                INTEGER NOT NULL DEFAULT 0,
             FOREIGN KEY (empleado_id)
                 REFERENCES empleados(id)
         )
@@ -61,6 +75,14 @@ def crear_tablas(conexion):
                 REFERENCES administradores(id)
         )
     """)
+
+    crear_tablas_identidad(
+        conexion
+    )
+
+    migrar_fichajes_identidad(
+        conexion
+    )
 
 
 def crear_administrador_inicial(
@@ -106,15 +128,22 @@ def inicializar_base_datos(
     password_admin=None,
 ):
     """
-    Inicializa una base de datos nueva o comprueba
-    una base existente sin eliminar información.
+    Inicializa una base de datos nueva o actualiza
+    de forma segura una base existente.
+
+    No elimina registros existentes.
+
+    También comprueba la estructura necesaria
+    para el sistema de identidad y WebAuthn.
 
     El administrador inicial solo se crea cuando
     se proporcionan usuario y contraseña y todavía
     no existe ningún administrador.
     """
 
-    ruta_db = Path(ruta_db)
+    ruta_db = Path(
+        ruta_db
+    )
 
     ruta_db.parent.mkdir(
         parents=True,
@@ -166,20 +195,27 @@ def inicializar_base_datos(
 
 def main():
     """
-    Inicialización manual de la base de datos.
+    Inicialización manual y actualización
+    segura de la base de datos.
     """
 
     print()
-    print("MAIS - Inicialización de base de datos")
-    print("-------------------------------------")
-    print()
     print(
-        f"Base de datos: {DATABASE_PATH}"
+        "MAIS - Inicialización de base de datos"
+    )
+    print(
+        "-------------------------------------"
     )
     print()
 
+    print(
+        f"Base de datos: {DATABASE_PATH}"
+    )
+
+    print()
+
     respuesta = input(
-        "¿Deseas comprobar/inicializar "
+        "¿Deseas comprobar/actualizar "
         "esta base de datos? [s/N]: "
     ).strip().lower()
 
@@ -200,13 +236,21 @@ def main():
         "Estructura de base de datos "
         "comprobada correctamente."
     )
+
     print(
         f"Ruta: {resultado['ruta']}"
     )
+
     print()
+
     print(
         "No se han eliminado registros "
         "existentes."
+    )
+
+    print(
+        "El sistema de identidad está "
+        "preparado."
     )
 
 
