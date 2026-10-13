@@ -1,0 +1,1110 @@
+/* =========================================================
+   EXPLORADOR DE DATOS
+   ========================================================= */
+
+.datos-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+
+    padding: 30px 32px;
+    margin-bottom: 22px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+
+    background:
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(37, 99, 235, 0.10),
+            transparent 30%
+        ),
+        linear-gradient(
+            135deg,
+            #ffffff 0%,
+            #f8fafc 100%
+        );
+
+    box-shadow:
+        0 12px 35px rgba(15, 23, 42, 0.05);
+}
+
+
+.datos-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 10px;
+
+    color: #64748b;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+
+.datos-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #2563eb;
+
+    box-shadow:
+        0 0 0 5px rgba(37, 99, 235, 0.10);
+}
+
+
+.datos-hero h2 {
+    margin: 0 0 8px;
+
+    color: #0f172a;
+
+    font-size: clamp(28px, 3vw, 38px);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+}
+
+
+.datos-hero p {
+    max-width: 690px;
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+.datos-health {
+    min-width: 240px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 15px 17px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+
+    background: rgba(255, 255, 255, 0.82);
+}
+
+
+.datos-health-indicator {
+    width: 10px;
+    height: 10px;
+
+    flex: 0 0 auto;
+
+    border-radius: 50%;
+}
+
+
+.datos-health-indicator.correcto {
+    background: #16a34a;
+
+    box-shadow:
+        0 0 0 5px rgba(22, 163, 74, 0.10);
+}
+
+
+.datos-health-indicator.error {
+    background: #dc2626;
+
+    box-shadow:
+        0 0 0 5px rgba(220, 38, 38, 0.10);
+}
+
+
+.datos-health strong,
+.datos-health span {
+    display: block;
+}
+
+
+.datos-health strong {
+    color: #0f172a;
+
+    font-size: 13px;
+}
+
+
+.datos-health span {
+    margin-top: 3px;
+
+    color: #94a3b8;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   KPI
+   ========================================================= */
+
+.datos-kpis {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 16px;
+
+    margin-bottom: 22px;
+}
+
+
+.datos-kpi {
+    padding: 20px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 8px 25px rgba(15, 23, 42, 0.035);
+}
+
+
+.datos-kpi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 20px;
+
+    color: #64748b;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+
+.datos-kpi-code {
+    padding: 5px 7px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+
+    color: #94a3b8;
+    background: #f8fafc;
+
+    font-size: 9px;
+    letter-spacing: 0.08em;
+}
+
+
+.datos-kpi > strong {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #0f172a;
+
+    font-size: 31px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+
+.datos-kpi p {
+    margin: 0;
+
+    color: #94a3b8;
+
+    font-size: 12px;
+}
+
+
+.datos-kpi .datos-status-text {
+    color: #16a34a;
+
+    font-size: 24px;
+}
+
+
+/* =========================================================
+   INSIGHTS
+   ========================================================= */
+
+.datos-insights {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.5fr)
+        minmax(300px, 0.7fr);
+    gap: 16px;
+
+    margin-bottom: 22px;
+}
+
+
+.datos-panel,
+.datos-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 17px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 8px 30px rgba(15, 23, 42, 0.035);
+}
+
+
+.datos-panel {
+    padding: 22px;
+}
+
+
+.datos-panel-heading,
+.datos-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+
+.datos-panel-heading {
+    margin-bottom: 24px;
+}
+
+
+.datos-section-label {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #2563eb;
+
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+
+.datos-panel h3,
+.datos-card h3 {
+    margin: 0;
+
+    color: #0f172a;
+
+    font-size: 17px;
+    letter-spacing: -0.02em;
+}
+
+
+.datos-panel-total,
+.datos-result-count,
+.datos-readonly {
+    padding: 7px 10px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+
+    color: #64748b;
+    background: #f8fafc;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+.datos-distribution {
+    display: grid;
+    gap: 19px;
+}
+
+
+.datos-distribution-top {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 8px;
+
+    color: #64748b;
+
+    font-size: 12px;
+}
+
+
+.datos-distribution-top strong {
+    color: #0f172a;
+}
+
+
+.datos-progress {
+    height: 7px;
+
+    overflow: hidden;
+
+    border-radius: 999px;
+
+    background: #eef2f7;
+}
+
+
+.datos-progress span {
+    display: block;
+
+    height: 100%;
+
+    border-radius: inherit;
+
+    background:
+        linear-gradient(
+            90deg,
+            #2563eb,
+            #60a5fa
+        );
+}
+
+
+.datos-modalidades {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+
+.datos-modalidades > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 16px;
+
+    border: 1px solid #edf0f4;
+    border-radius: 13px;
+
+    background: #fafbfc;
+}
+
+
+.datos-modalidad-dot {
+    width: 9px;
+    height: 36px;
+
+    border-radius: 999px;
+}
+
+
+.datos-modalidad-dot.presencial {
+    background: #2563eb;
+}
+
+
+.datos-modalidad-dot.remoto {
+    background: #0f172a;
+}
+
+.datos-modalidad-dot.sin-especificar {
+    background: #94a3b8;
+}
+
+.datos-modalidades strong,
+.datos-modalidades span {
+    display: block;
+}
+
+
+.datos-modalidades strong {
+    color: #0f172a;
+
+    font-size: 21px;
+}
+
+
+.datos-modalidades div div span {
+    margin-top: 2px;
+
+    color: #94a3b8;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   TABS
+   ========================================================= */
+
+.datos-tabs {
+    display: flex;
+    gap: 4px;
+
+    padding: 5px;
+    margin-bottom: 14px;
+
+    width: fit-content;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    background: #f8fafc;
+}
+
+
+.datos-tab {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 9px 14px;
+
+    border: 0;
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    color: #64748b;
+    background: transparent;
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    transition:
+        background 160ms ease,
+        color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+
+.datos-tab span {
+    min-width: 20px;
+
+    padding: 2px 6px;
+
+    border-radius: 999px;
+
+    color: #94a3b8;
+    background: #e9eef5;
+
+    font-size: 9px;
+}
+
+
+.datos-tab.activo {
+    color: #0f172a;
+    background: #ffffff;
+
+    box-shadow:
+        0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+
+.datos-tab.activo span {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+
+.datos-tab-panel {
+    display: none;
+}
+
+
+.datos-tab-panel.activo {
+    display: block;
+}
+
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+.datos-card {
+    overflow: hidden;
+
+    margin-bottom: 20px;
+}
+
+
+.datos-card-header {
+    padding: 22px 24px;
+
+    border-bottom: 1px solid #edf0f4;
+}
+
+
+.datos-card-header p {
+    margin: 6px 0 0;
+
+    color: #94a3b8;
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   FILTROS
+   ========================================================= */
+
+.datos-filtros {
+    display: grid;
+    grid-template-columns:
+        minmax(180px, 1.4fr)
+        repeat(4, minmax(125px, 0.8fr))
+        auto;
+    gap: 11px;
+    align-items: end;
+
+    padding: 18px 24px;
+
+    border-bottom: 1px solid #edf0f4;
+
+    background: #fafbfc;
+}
+
+
+.datos-field label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #64748b;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+
+.datos-field input,
+.datos-field select {
+    width: 100%;
+    min-height: 39px;
+
+    padding: 0 11px;
+
+    border: 1px solid #dfe4ea;
+    border-radius: 9px;
+    outline: none;
+
+    color: #0f172a;
+    background: #ffffff;
+
+    font: inherit;
+    font-size: 12px;
+
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+
+.datos-field input:focus,
+.datos-field select:focus {
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.09);
+}
+
+
+.datos-filter-actions {
+    display: flex;
+    gap: 7px;
+}
+
+
+.datos-button-primary,
+.datos-button-secondary {
+    min-height: 39px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 13px;
+
+    border-radius: 9px;
+
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+
+.datos-button-primary {
+    border: 1px solid #0f172a;
+
+    cursor: pointer;
+
+    color: #ffffff;
+    background: #0f172a;
+}
+
+
+.datos-button-primary:hover {
+    background: #1e293b;
+}
+
+
+.datos-button-secondary {
+    border: 1px solid #dfe4ea;
+
+    color: #475569;
+    background: #ffffff;
+}
+
+
+/* =========================================================
+   TABLAS
+   ========================================================= */
+
+.datos-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+
+.datos-table {
+    width: 100%;
+
+    border-collapse: collapse;
+}
+
+
+.datos-table th {
+    padding: 11px 15px;
+
+    border-bottom: 1px solid #e8ecf1;
+
+    color: #94a3b8;
+    background: #fafbfc;
+
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+    text-align: left;
+    text-transform: uppercase;
+
+    white-space: nowrap;
+}
+
+
+.datos-table td {
+    padding: 13px 15px;
+
+    border-bottom: 1px solid #f0f2f5;
+
+    color: #475569;
+
+    font-size: 12px;
+
+    vertical-align: middle;
+}
+
+
+.datos-table tbody tr {
+    transition:
+        background-color 140ms ease;
+}
+
+
+.datos-table tbody tr:hover {
+    background: #fafcff;
+}
+
+
+.datos-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+
+.datos-id {
+    color: #94a3b8;
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: 10px;
+}
+
+
+.datos-person {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+
+.datos-person strong {
+    color: #1e293b;
+
+    font-size: 12px;
+}
+
+
+.datos-avatar {
+    width: 29px;
+    height: 29px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+
+    color: #2563eb;
+    background: #eff6ff;
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+
+.datos-badge,
+.datos-status,
+.datos-firma {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 5px 8px;
+
+    border-radius: 7px;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+
+.datos-badge.entrada {
+    color: #166534;
+    background: #dcfce7;
+}
+
+
+.datos-badge.salida {
+    color: #1e40af;
+    background: #dbeafe;
+}
+
+
+.datos-badge.modalidad {
+    color: #475569;
+    background: #f1f5f9;
+}
+
+
+.datos-badge.auditoria {
+    color: #6d28d9;
+    background: #ede9fe;
+}
+
+
+.datos-status.activo {
+    color: #166534;
+    background: #dcfce7;
+}
+
+
+.datos-status.inactivo {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+
+.datos-firma.si {
+    color: #166534;
+    background: #f0fdf4;
+}
+
+
+.datos-firma.no {
+    color: #94a3b8;
+    background: #f8fafc;
+}
+
+
+.datos-muted {
+    color: #cbd5e1;
+}
+
+
+.datos-mono {
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: 10px !important;
+}
+
+
+.datos-motivo {
+    max-width: 320px;
+
+    white-space: normal;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   PAGINACIÓN
+   ========================================================= */
+
+.datos-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 15px 20px;
+
+    border-top: 1px solid #edf0f4;
+
+    color: #94a3b8;
+    background: #fafbfc;
+
+    font-size: 11px;
+}
+
+
+.datos-pagination strong {
+    color: #475569;
+}
+
+
+.datos-pagination-actions {
+    display: flex;
+    gap: 7px;
+}
+
+
+.datos-pagination-actions a {
+    padding: 7px 10px;
+
+    border: 1px solid #dfe4ea;
+    border-radius: 8px;
+
+    color: #475569;
+    background: #ffffff;
+
+    text-decoration: none;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   VACÍO
+   ========================================================= */
+
+.datos-empty {
+    padding: 55px 25px;
+
+    text-align: center;
+}
+
+
+.datos-empty-icon {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 13px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+
+    color: #64748b;
+    background: #f8fafc;
+
+    font-size: 14px;
+    font-weight: 900;
+}
+
+
+.datos-empty h4 {
+    margin: 0 0 6px;
+
+    color: #1e293b;
+
+    font-size: 14px;
+}
+
+
+.datos-empty p {
+    margin: 0;
+
+    color: #94a3b8;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   SEGURIDAD
+   ========================================================= */
+
+.datos-security-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 15px 17px;
+
+    border: 1px solid #dbeafe;
+    border-radius: 13px;
+
+    color: #475569;
+    background: #f8fbff;
+}
+
+
+.datos-security-icon {
+    width: 25px;
+    height: 25px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    border-radius: 8px;
+
+    color: #2563eb;
+    background: #dbeafe;
+
+    font-size: 11px;
+    font-weight: 900;
+}
+
+
+.datos-security-note strong {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: #1e3a8a;
+
+    font-size: 11px;
+}
+
+
+.datos-security-note p {
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1200px) {
+
+    .datos-kpis {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .datos-filtros {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 900px) {
+
+    .datos-hero {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .datos-health {
+        min-width: 0;
+    }
+
+    .datos-insights {
+        grid-template-columns: 1fr;
+    }
+
+    .datos-filtros {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .datos-hero {
+        padding: 22px;
+    }
+
+    .datos-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .datos-modalidades {
+        grid-template-columns: 1fr;
+    }
+
+    .datos-tabs {
+        width: 100%;
+
+        overflow-x: auto;
+    }
+
+    .datos-tab {
+        flex: 1 0 auto;
+        justify-content: center;
+    }
+
+    .datos-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .datos-filter-actions {
+        width: 100%;
+    }
+
+    .datos-button-primary,
+    .datos-button-secondary {
+        flex: 1;
+    }
+
+    .datos-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}

@@ -1,0 +1,1071 @@
+{% extends "base_admin.html" %}
+
+
+{% block admin_title %}
+    Explorador de datos | Administración
+{% endblock %}
+
+
+{% block page_title %}
+    Explorador de datos
+{% endblock %}
+
+
+{% block admin_styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/datos.css') }}"
+>
+{% endblock %}
+
+
+{% block admin_content %}
+
+<!-- =========================================================
+     CABECERA
+     ========================================================= -->
+
+<section class="datos-hero">
+
+    <div class="datos-hero-content">
+
+        <div class="datos-eyebrow">
+            <span class="datos-eyebrow-dot"></span>
+            Base de datos
+        </div>
+
+        <h2>
+            Centro de datos
+        </h2>
+
+        <p>
+            Consulta el estado y la información almacenada
+            por el sistema de control horario desde una
+            interfaz segura y de solo lectura.
+        </p>
+
+    </div>
+
+    <div class="datos-health">
+
+        <span class="datos-health-indicator
+            {% if estado_integridad %}
+                correcto
+            {% else %}
+                error
+            {% endif %}
+        ">
+        </span>
+
+        <div>
+            <strong>
+                {% if estado_integridad %}
+                    Base de datos operativa
+                {% else %}
+                    Revisar base de datos
+                {% endif %}
+            </strong>
+
+            <span>
+                Integridad SQLite · {{ tamano_db }}
+            </span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     KPI
+     ========================================================= -->
+
+<section class="datos-kpis">
+
+    <article class="datos-kpi">
+
+        <div class="datos-kpi-header">
+            <span>Empleados</span>
+            <span class="datos-kpi-code">EMP</span>
+        </div>
+
+        <strong>
+            {{ total_empleados }}
+        </strong>
+
+        <p>
+            {{ empleados_activos }}
+            activos actualmente
+        </p>
+
+    </article>
+
+
+    <article class="datos-kpi">
+
+        <div class="datos-kpi-header">
+            <span>Fichajes</span>
+            <span class="datos-kpi-code">LOG</span>
+        </div>
+
+        <strong>
+            {{ total_fichajes }}
+        </strong>
+
+        <p>
+            {{ total_entradas }} entradas ·
+            {{ total_salidas }} salidas
+        </p>
+
+    </article>
+
+
+    <article class="datos-kpi">
+
+        <div class="datos-kpi-header">
+            <span>Correcciones</span>
+            <span class="datos-kpi-code">AUD</span>
+        </div>
+
+        <strong>
+            {{ total_correcciones }}
+        </strong>
+
+        <p>
+            Operaciones auditadas
+        </p>
+
+    </article>
+
+
+    <article class="datos-kpi datos-kpi-status">
+
+        <div class="datos-kpi-header">
+            <span>Integridad</span>
+            <span class="datos-kpi-code">DB</span>
+        </div>
+
+        <strong class="datos-status-text">
+            {% if estado_integridad %}
+                Correcta
+            {% else %}
+                Revisar
+            {% endif %}
+        </strong>
+
+        <p>
+            SQLite · {{ tamano_db }}
+        </p>
+
+    </article>
+
+</section>
+
+
+<!-- =========================================================
+     DISTRIBUCIÓN
+     ========================================================= -->
+
+<section class="datos-insights">
+
+    <article class="datos-panel">
+
+        <div class="datos-panel-heading">
+
+            <div>
+                <span class="datos-section-label">
+                    Movimientos
+                </span>
+
+                <h3>
+                    Distribución de fichajes
+                </h3>
+            </div>
+
+            <span class="datos-panel-total">
+                {{ total_fichajes }} total
+            </span>
+
+        </div>
+
+        <div class="datos-distribution">
+
+            <div class="datos-distribution-item">
+
+                <div class="datos-distribution-top">
+                    <span>Entradas</span>
+                    <strong>{{ total_entradas }}</strong>
+                </div>
+
+                <div class="datos-progress">
+                    <span
+                        style="
+                            width:
+                            {% if total_fichajes %}
+                                {{ (total_entradas * 100 / total_fichajes)|round }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        "
+                    ></span>
+                </div>
+
+            </div>
+
+
+            <div class="datos-distribution-item">
+
+                <div class="datos-distribution-top">
+                    <span>Salidas</span>
+                    <strong>{{ total_salidas }}</strong>
+                </div>
+
+                <div class="datos-progress">
+                    <span
+                        style="
+                            width:
+                            {% if total_fichajes %}
+                                {{ (total_salidas * 100 / total_fichajes)|round }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        "
+                    ></span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </article>
+
+
+    <article class="datos-panel">
+
+        <div class="datos-panel-heading">
+
+            <div>
+                <span class="datos-section-label">
+                    Modalidad
+                </span>
+
+                <h3>
+                    Distribución de trabajo
+                </h3>
+            </div>
+
+        </div>
+
+        <div class="datos-modalidades">
+
+            <div>
+                <span class="datos-modalidad-dot presencial"></span>
+
+                <div>
+                    <strong>
+                        {{ total_presencial }}
+                    </strong>
+                    <span>Presencial</span>
+                </div>
+            </div>
+
+            <div>
+                <span class="datos-modalidad-dot remoto"></span>
+
+                <div>
+                    <strong>
+                        {{ total_teletrabajo }}
+                    </strong>
+                    <span>Teletrabajo</span>
+                </div>
+            </div>
+                        <div>
+                <span class="datos-modalidad-dot sin-especificar"></span>
+
+                <div>
+                    <strong>
+                        {{ total_sin_modalidad }}
+                    </strong>
+                    <span>Sin especificar</span>
+                </div>
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- =========================================================
+     NAVEGACIÓN INTERNA
+     ========================================================= -->
+
+<nav
+    class="datos-tabs"
+    aria-label="Secciones del explorador"
+>
+
+    <button
+        type="button"
+        class="datos-tab activo"
+        data-tab="fichajes"
+    >
+        Fichajes
+        <span>{{ total_fichajes }}</span>
+    </button>
+
+    <button
+        type="button"
+        class="datos-tab"
+        data-tab="empleados"
+    >
+        Empleados
+        <span>{{ total_empleados }}</span>
+    </button>
+
+    <button
+        type="button"
+        class="datos-tab"
+        data-tab="auditoria"
+    >
+        Auditoría
+        <span>{{ total_correcciones }}</span>
+    </button>
+
+</nav>
+
+
+<!-- =========================================================
+     FICHAJES
+     ========================================================= -->
+
+<section
+    class="datos-tab-panel activo"
+    data-panel="fichajes"
+>
+
+    <article class="datos-card">
+
+        <div class="datos-card-header">
+
+            <div>
+                <span class="datos-section-label">
+                    Consulta
+                </span>
+
+                <h3>
+                    Registros de fichaje
+                </h3>
+
+                <p>
+                    Busca y filtra los movimientos almacenados.
+                </p>
+            </div>
+
+            <span class="datos-result-count">
+                {{ fichajes_filtrados }}
+                resultado{% if fichajes_filtrados != 1 %}s{% endif %}
+            </span>
+
+        </div>
+
+
+        <form
+            method="GET"
+            action="{{ url_for('datos.explorador_datos') }}"
+            class="datos-filtros"
+        >
+
+            <div class="datos-field datos-search">
+
+                <label for="q">
+                    Buscar
+                </label>
+
+                <input
+                    id="q"
+                    name="q"
+                    type="search"
+                    value="{{ busqueda }}"
+                    placeholder="Empleado o ID..."
+                >
+
+            </div>
+
+
+            <div class="datos-field">
+
+                <label for="tipo">
+                    Movimiento
+                </label>
+
+                <select
+                    id="tipo"
+                    name="tipo"
+                >
+                    <option value="">
+                        Todos
+                    </option>
+
+                    <option
+                        value="entrada"
+                        {% if tipo == "entrada" %}
+                            selected
+                        {% endif %}
+                    >
+                        Entradas
+                    </option>
+
+                    <option
+                        value="salida"
+                        {% if tipo == "salida" %}
+                            selected
+                        {% endif %}
+                    >
+                        Salidas
+                    </option>
+                </select>
+
+            </div>
+
+
+            <div class="datos-field">
+
+                <label for="modalidad">
+                    Modalidad
+                </label>
+
+                <select
+                    id="modalidad"
+                    name="modalidad"
+                >
+                    <option value="">
+                        Todas
+                    </option>
+
+                    <option
+                        value="presencial"
+                        {% if modalidad == "presencial" %}
+                            selected
+                        {% endif %}
+                    >
+                        Presencial
+                    </option>
+
+                    <option
+                        value="teletrabajo"
+                        {% if modalidad == "teletrabajo" %}
+                            selected
+                        {% endif %}
+                    >
+                        Teletrabajo
+                    </option>
+                </select>
+
+            </div>
+
+
+            <div class="datos-field">
+
+                <label for="desde">
+                    Desde
+                </label>
+
+                <input
+                    id="desde"
+                    name="desde"
+                    type="date"
+                    value="{{ fecha_desde }}"
+                >
+
+            </div>
+
+
+            <div class="datos-field">
+
+                <label for="hasta">
+                    Hasta
+                </label>
+
+                <input
+                    id="hasta"
+                    name="hasta"
+                    type="date"
+                    value="{{ fecha_hasta }}"
+                >
+
+            </div>
+
+
+            <div class="datos-filter-actions">
+
+                <button
+                    type="submit"
+                    class="datos-button-primary"
+                >
+                    Aplicar filtros
+                </button>
+
+                <a
+                    href="{{ url_for('datos.explorador_datos') }}"
+                    class="datos-button-secondary"
+                >
+                    Limpiar
+                </a>
+
+            </div>
+
+        </form>
+
+
+        {% if fichajes %}
+
+            <div class="datos-table-wrapper">
+
+                <table class="datos-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Empleado</th>
+                            <th>Movimiento</th>
+                            <th>Modalidad</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Firma</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for fichaje in fichajes %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="datos-id">
+                                        #{{ fichaje[0] }}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="datos-person">
+
+                                        <span class="datos-avatar">
+                                            {{ fichaje[1][0]|upper }}
+                                        </span>
+
+                                        <strong>
+                                            {{ fichaje[1] }}
+                                        </strong>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="
+                                        datos-badge
+                                        {% if fichaje[2] == 'entrada' %}
+                                            entrada
+                                        {% else %}
+                                            salida
+                                        {% endif %}
+                                    ">
+                                        {{ fichaje[2]|capitalize }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {% if fichaje[5] %}
+
+                                        <span class="datos-badge modalidad">
+                                            {{ fichaje[5]|capitalize }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="datos-muted">
+                                            —
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ fichaje[3] }}
+                                </td>
+
+                                <td class="datos-mono">
+                                    {{ fichaje[4] }}
+                                </td>
+
+                                <td>
+
+                                    {% if fichaje[7] %}
+
+                                        <span class="datos-firma si">
+                                            Registrada
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="datos-firma no">
+                                            Sin firma
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% if total_paginas > 1 %}
+
+                <div class="datos-pagination">
+
+                    <div>
+                        Página
+                        <strong>{{ pagina }}</strong>
+                        de
+                        <strong>{{ total_paginas }}</strong>
+                    </div>
+
+                    <div class="datos-pagination-actions">
+
+                        {% if pagina > 1 %}
+
+                            <a
+                                href="{{ url_for(
+                                    'datos.explorador_datos',
+                                    q=busqueda,
+                                    tipo=tipo,
+                                    modalidad=modalidad,
+                                    desde=fecha_desde,
+                                    hasta=fecha_hasta,
+                                    pagina=pagina - 1
+                                ) }}"
+                            >
+                                ← Anterior
+                            </a>
+
+                        {% endif %}
+
+
+                        {% if pagina < total_paginas %}
+
+                            <a
+                                href="{{ url_for(
+                                    'datos.explorador_datos',
+                                    q=busqueda,
+                                    tipo=tipo,
+                                    modalidad=modalidad,
+                                    desde=fecha_desde,
+                                    hasta=fecha_hasta,
+                                    pagina=pagina + 1
+                                ) }}"
+                            >
+                                Siguiente →
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+        {% else %}
+
+            <div class="datos-empty">
+
+                <div class="datos-empty-icon">
+                    0
+                </div>
+
+                <h4>
+                    No se encontraron registros
+                </h4>
+
+                <p>
+                    Modifica los filtros para ampliar
+                    la búsqueda.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+</section>
+
+
+<!-- =========================================================
+     EMPLEADOS
+     ========================================================= -->
+
+<section
+    class="datos-tab-panel"
+    data-panel="empleados"
+>
+
+    <article class="datos-card">
+
+        <div class="datos-card-header">
+
+            <div>
+                <span class="datos-section-label">
+                    Directorio
+                </span>
+
+                <h3>
+                    Empleados almacenados
+                </h3>
+
+                <p>
+                    Resumen de actividad de cada empleado.
+                </p>
+            </div>
+
+        </div>
+
+
+        {% if empleados %}
+
+            <div class="datos-table-wrapper">
+
+                <table class="datos-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Empleado</th>
+                            <th>Estado</th>
+                            <th>Fichajes</th>
+                            <th>Última actividad</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for empleado in empleados %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="datos-id">
+                                        #{{ empleado[0] }}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="datos-person">
+
+                                        <span class="datos-avatar">
+                                            {{ empleado[1][0]|upper }}
+                                        </span>
+
+                                        <strong>
+                                            {{ empleado[1] }}
+                                        </strong>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {% if empleado[2] %}
+
+                                        <span class="datos-status activo">
+                                            Activo
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="datos-status inactivo">
+                                            Inactivo
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ empleado[3] }}
+                                    </strong>
+                                </td>
+
+                                <td class="datos-mono">
+
+                                    {% if empleado[4] %}
+                                        {{ empleado[4] }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="datos-empty">
+
+                <h4>
+                    No hay empleados
+                </h4>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+</section>
+
+
+<!-- =========================================================
+     AUDITORÍA
+     ========================================================= -->
+
+<section
+    class="datos-tab-panel"
+    data-panel="auditoria"
+>
+
+    <article class="datos-card">
+
+        <div class="datos-card-header">
+
+            <div>
+                <span class="datos-section-label">
+                    Trazabilidad
+                </span>
+
+                <h3>
+                    Auditoría de correcciones
+                </h3>
+
+                <p>
+                    Últimas modificaciones registradas
+                    por el sistema.
+                </p>
+            </div>
+
+            <span class="datos-readonly">
+                Solo lectura
+            </span>
+
+        </div>
+
+
+        {% if correcciones %}
+
+            <div class="datos-table-wrapper">
+
+                <table class="datos-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fichaje</th>
+                            <th>Acción</th>
+                            <th>Motivo</th>
+                            <th>Administrador</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for correccion in correcciones %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="datos-id">
+                                        #{{ correccion[0] }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    #{{ correccion[1] }}
+                                </td>
+
+                                <td>
+                                    <span class="datos-badge auditoria">
+                                        {{ correccion[2]|capitalize }}
+                                    </span>
+                                </td>
+
+                                <td class="datos-motivo">
+                                    {{ correccion[3] }}
+                                </td>
+
+                                <td>
+                                    {{ correccion[5] or "Sistema" }}
+                                </td>
+
+                                <td class="datos-mono">
+                                    {{ correccion[4] }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="datos-empty">
+
+                <div class="datos-empty-icon">
+                    ✓
+                </div>
+
+                <h4>
+                    Sin correcciones registradas
+                </h4>
+
+                <p>
+                    Cuando se realice una corrección,
+                    su trazabilidad aparecerá aquí.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </article>
+
+</section>
+
+
+<div class="datos-security-note">
+
+    <span class="datos-security-icon">
+        ✓
+    </span>
+
+    <div>
+        <strong>
+            Acceso protegido
+        </strong>
+
+        <p>
+            Este explorador es exclusivamente de consulta.
+            No expone credenciales ni permite ejecutar
+            instrucciones SQL desde el navegador.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block admin_scripts %}
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const tabs =
+            document.querySelectorAll(
+                ".datos-tab"
+            );
+
+        const panels =
+            document.querySelectorAll(
+                ".datos-tab-panel"
+            );
+
+        tabs.forEach(function (tab) {
+
+            tab.addEventListener(
+                "click",
+                function () {
+
+                    const objetivo =
+                        tab.dataset.tab;
+
+                    tabs.forEach(
+                        function (elemento) {
+                            elemento.classList.remove(
+                                "activo"
+                            );
+                        }
+                    );
+
+                    panels.forEach(
+                        function (panel) {
+                            panel.classList.remove(
+                                "activo"
+                            );
+                        }
+                    );
+
+                    tab.classList.add(
+                        "activo"
+                    );
+
+                    const panelActivo =
+                        document.querySelector(
+                            '[data-panel="'
+                            + objetivo
+                            + '"]'
+                        );
+
+                    if (panelActivo) {
+                        panelActivo.classList.add(
+                            "activo"
+                        );
+                    }
+
+                }
+            );
+
+        });
+
+    }
+);
+
+</script>
+
+{% endblock %}

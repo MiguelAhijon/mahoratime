@@ -16,6 +16,7 @@ from backend.logging_config import configurar_logging
 from backend.routes.admin import admin_bp
 from backend.routes.auth import auth_bp
 from backend.routes.backups import backups_bp
+from backend.routes.datos import datos_bp
 from backend.routes.empleados import empleados_bp
 from backend.routes.fichajes import fichajes_bp
 from backend.routes.incidencias import incidencias_bp
@@ -140,6 +141,10 @@ def create_app(testing=False):
 
     app.register_blueprint(
         backups_bp
+    )
+
+    app.register_blueprint(
+        datos_bp
     )
 
     # ------------------------------------------
