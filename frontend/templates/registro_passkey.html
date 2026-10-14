@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Registrar passkey | MAIS
+{% endblock %}
+
+{% block body %}
+
+<main class="contenedor">
+
+    {% if autorizacion_valida %}
+
+        <section>
+
+            <h1>
+                Registrar passkey
+            </h1>
+
+            <p>
+                Vas a registrar una credencial para:
+            </p>
+
+            <h2>
+                {{ empleado_nombre }}
+            </h2>
+
+            <p>
+                Tu dispositivo solicitará verificar
+                tu identidad mediante Windows Hello,
+                huella, reconocimiento facial, PIN
+                u otro método compatible.
+            </p>
+
+            <button
+                type="button"
+                id="registrar-passkey"
+            >
+                Crear passkey
+            </button>
+
+            <p id="estado-passkey"></p>
+
+        </section>
+
+        <script>
+            const tokenRegistro =
+                {{ token | tojson }};
+
+            const csrfToken =
+                {{ csrf_token() | tojson }};
+
+
+            function base64urlABytes(valor) {
+
+                const padding =
+                    "=".repeat(
+                        (4 - valor.length % 4) % 4
+                    );
+
+                const base64 =
+                    valor
+                        .replace(/-/g, "+")
+                        .replace(/_/g, "/")
+                    + padding;
+
+                const binario =
+                    atob(base64);
+
+                return Uint8Array.from(
+                    binario,
+                    caracter =>
+                        caracter.charCodeAt(0)
+                );
+            }
+
+
+            function bytesABase64url(buffer) {
+
+                const bytes =
+                    new Uint8Array(buffer);
+
+                let binario = "";
+
+                for (
+                    const byte of bytes
+                ) {
+                    binario +=
+                        String.fromCharCode(
+                            byte
+                        );
+                }
+
+                return btoa(binario)
+                    .replace(/\+/g, "-")
+                    .replace(/\//g, "_")
+                    .replace(/=+$/g, "");
+            }
+
+
+            function prepararOpciones(
+                publicKey
+            ) {
+
+                publicKey.challenge =
+                    base64urlABytes(
+                        publicKey.challenge
+                    );
+
+                publicKey.user.id =
+                    base64urlABytes(
+                        publicKey.user.id
+                    );
+
+                if (
+                    publicKey.excludeCredentials
+                ) {
+                    publicKey.excludeCredentials =
+                        publicKey
+                            .excludeCredentials
+                            .map(
+                                credencial => ({
+                                    ...credencial,
+                                    id:
+                                        base64urlABytes(
+                                            credencial.id
+                                        ),
+                                })
+                            );
+                }
+
+                return publicKey;
+            }
+
+
+            function serializarCredencial(
+                credencial
+            ) {
+
+                return {
+                    id: credencial.id,
+
+                    rawId:
+                        bytesABase64url(
+                            credencial.rawId
+                        ),
+
+                    type:
+                        credencial.type,
+
+                    authenticatorAttachment:
+                        credencial
+                            .authenticatorAttachment,
+
+                    clientExtensionResults:
+                        credencial
+                            .getClientExtensionResults(),
+
+                    response: {
+                        clientDataJSON:
+                            bytesABase64url(
+                                credencial
+                                    .response
+                                    .clientDataJSON
+                            ),
+
+                        attestationObject:
+                            bytesABase64url(
+                                credencial
+                                    .response
+                                    .attestationObject
+                            ),
+
+                        transports:
+                            (
+                                credencial
+                                    .response
+                                    .getTransports
+                            )
+                                ? credencial
+                                    .response
+                                    .getTransports()
+                                : [],
+                    },
+                };
+            }
+
+
+            const boton =
+                document.getElementById(
+                    "registrar-passkey"
+                );
+
+            const estado =
+                document.getElementById(
+                    "estado-passkey"
+                );
+
+
+            boton.addEventListener(
+                "click",
+                async () => {
+
+                    boton.disabled = true;
+
+                    estado.textContent =
+                        "Preparando registro seguro...";
+
+                    try {
+
+                        if (
+                            !window.PublicKeyCredential
+                            || !navigator.credentials
+                        ) {
+                            throw new Error(
+                                "Este navegador no es "
+                                + "compatible con passkeys."
+                            );
+                        }
+
+                        const respuestaOpciones =
+                            await fetch(
+                                "/webauthn/registro/opciones",
+                                {
+                                    method: "POST",
+
+                                    headers: {
+                                        "Content-Type":
+                                            "application/json",
+
+                                        "X-CSRFToken":
+                                            csrfToken,
+                                    },
+
+                                    body:
+                                        JSON.stringify({
+                                            token:
+                                                tokenRegistro,
+                                        }),
+                                }
+                            );
+
+                        const datosOpciones =
+                            await respuestaOpciones
+                                .json();
+
+                        if (
+                            !respuestaOpciones.ok
+                            || !datosOpciones.ok
+                        ) {
+                            throw new Error(
+                                datosOpciones.error
+                                || "No se pudo iniciar "
+                                + "el registro."
+                            );
+                        }
+
+                        estado.textContent =
+                            "Esperando verificación "
+                            + "del dispositivo...";
+
+                        const publicKey =
+                            prepararOpciones(
+                                datosOpciones.publicKey
+                            );
+
+                        const credencial =
+                            await navigator
+                                .credentials
+                                .create({
+                                    publicKey:
+                                        publicKey,
+                                });
+
+                        if (!credencial) {
+                            throw new Error(
+                                "No se creó la passkey."
+                            );
+                        }
+
+                        estado.textContent =
+                            "Verificando passkey "
+                            + "con el servidor...";
+
+                        const credencialSerializada =
+                            serializarCredencial(
+                                credencial
+                            );
+
+                        const respuestaVerificacion =
+                            await fetch(
+                                "/webauthn/registro/verificar",
+                                {
+                                    method: "POST",
+
+                                    headers: {
+                                        "Content-Type":
+                                            "application/json",
+
+                                        "X-CSRFToken":
+                                            csrfToken,
+                                    },
+
+                                    body:
+                                        JSON.stringify({
+                                            token:
+                                                tokenRegistro,
+
+                                            credential:
+                                                credencialSerializada,
+                                        }),
+                                }
+                            );
+
+                        const datosVerificacion =
+                            await respuestaVerificacion
+                                .json();
+
+                        if (
+                            !respuestaVerificacion.ok
+                            || !datosVerificacion.ok
+                        ) {
+                            throw new Error(
+                                datosVerificacion.error
+                                || "El servidor no pudo "
+                                + "verificar la passkey."
+                            );
+                        }
+
+                        estado.textContent =
+                            "Passkey registrada "
+                            + "correctamente.";
+
+                        boton.textContent =
+                            "Passkey registrada";
+
+                    } catch (error) {
+
+                        console.error(
+                            error
+                        );
+
+                        if (
+                            error.name
+                            === "NotAllowedError"
+                        ) {
+                            estado.textContent =
+                                "El registro fue "
+                                + "cancelado o agotó "
+                                + "el tiempo.";
+                        } else {
+                            estado.textContent =
+                                error.message
+                                || "No se pudo registrar "
+                                + "la passkey.";
+                        }
+
+                        boton.disabled = false;
+                    }
+                }
+            );
+        </script>
+
+    {% else %}
+
+        <section>
+
+            <h1>
+                Autorización no válida
+            </h1>
+
+            <p>
+                {{ mensaje }}
+            </p>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+{% endblock %}

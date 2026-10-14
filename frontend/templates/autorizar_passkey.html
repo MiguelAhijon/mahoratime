@@ -1,0 +1,72 @@
+{% extends "base_admin.html" %}
+
+{% block admin_title %}
+    Registrar passkey | Administración
+{% endblock %}
+
+{% block page_title %}
+    Registrar passkey
+{% endblock %}
+
+{% block admin_content %}
+
+<section class="admin-card">
+
+    <div class="admin-card-header">
+        <div>
+            <h3>
+                Autorización generada
+            </h3>
+
+            <p>
+                Empleado: {{ empleado[1] }}
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-card-body">
+
+        <p>
+            Este enlace permite registrar una nueva
+            passkey para este empleado.
+        </p>
+
+        <p>
+            La autorización caduca en
+            <strong>{{ minutos_validez }} minutos</strong>.
+        </p>
+
+        <div class="campo admin-field">
+
+            <label for="enlace-passkey">
+                Enlace de registro
+            </label>
+
+            <input
+                id="enlace-passkey"
+                type="text"
+                value="{{ enlace_registro }}"
+                readonly
+            >
+
+        </div>
+
+        <p>
+            No compartas este enlace con otra persona.
+            Quien lo utilice podrá iniciar el registro
+            de una credencial asociada a
+            <strong>{{ empleado[1] }}</strong>.
+        </p>
+
+        <a
+            href="{{ enlace_registro }}"
+            class="admin-button admin-button-primary"
+        >
+            Abrir registro de passkey
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

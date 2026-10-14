@@ -59,6 +59,29 @@ def crear_tablas_identidad(
                 REFERENCES empleados(id)
         )
     """)
+    conexion.execute("""
+    CREATE TABLE IF NOT EXISTS
+    autorizaciones_webauthn (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        empleado_id INTEGER NOT NULL,
+
+        token TEXT NOT NULL UNIQUE,
+
+        fecha_creacion TEXT NOT NULL,
+
+        fecha_expiracion TEXT NOT NULL,
+
+        usado INTEGER NOT NULL DEFAULT 0,
+
+        fecha_uso TEXT,
+
+        challenge TEXT,
+
+        FOREIGN KEY (empleado_id)
+            REFERENCES empleados(id)
+    )
+""")
 
     conexion.execute("""
         CREATE TABLE IF NOT EXISTS
@@ -87,6 +110,7 @@ def crear_tablas_identidad(
                 REFERENCES empleados(id)
         )
     """)
+    
 
 
 def migrar_fichajes_identidad(
@@ -131,6 +155,23 @@ def migrar_fichajes_identidad(
             ADD COLUMN credencial_verificada
             INTEGER NOT NULL DEFAULT 0
         """)
+def migrar_autorizaciones_webauthn(
+    conexion,
+):
+    """
+    Añade los campos necesarios para WebAuthn
+    a instalaciones existentes.
+    """
+
+    if not columna_existe(
+        conexion,
+        "autorizaciones_webauthn",
+        "challenge",
+    ):
+        conexion.execute("""
+            ALTER TABLE autorizaciones_webauthn
+            ADD COLUMN challenge TEXT
+        """)        
 
 
 def inicializar_sistema_identidad():
@@ -152,7 +193,9 @@ def inicializar_sistema_identidad():
         migrar_fichajes_identidad(
             conexion
         )
-
+        migrar_autorizaciones_webauthn(
+            conexion
+        )
         conexion.commit()
 
     except sqlite3.Error:

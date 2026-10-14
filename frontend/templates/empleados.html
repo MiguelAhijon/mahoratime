@@ -408,62 +408,111 @@
 
                                 <div class="admin-table-actions">
 
-                                    <a
-                                        href="{{ url_for(
-                                            'empleados.editar_empleado',
-                                            empleado_id=empleado[0]
-                                        ) }}"
-                                        class="admin-action-button"
-                                        title="Editar empleado"
-                                    >
-                                        Editar
-                                    </a>
+    <!-- EDITAR -->
+
+    <a
+        href="{{ url_for(
+            'empleados.editar_empleado',
+            empleado_id=empleado[0]
+        ) }}"
+        class="admin-action-button"
+        title="Editar empleado"
+    >
+        Editar
+    </a>
 
 
-                                    <form
-                                        action="{{ url_for(
-                                            'empleados.cambiar_estado_empleado',
-                                            empleado_id=empleado[0]
-                                        ) }}"
-                                        method="POST"
-                                    >
+    <!-- REGISTRAR PASSKEY -->
 
-                                        <input
-                                            type="hidden"
-                                            name="csrf_token"
-                                            value="{{ csrf_token() }}"
-                                        >
+    {% if empleado[2] == 1 %}
+
+        <form
+            action="{{ url_for(
+                'empleados.autorizar_passkey',
+                empleado_id=empleado[0]
+            ) }}"
+            method="POST"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button
+                type="submit"
+                class="
+                    admin-action-button
+                    admin-action-success
+                "
+                title="Registrar una passkey para este empleado"
+            >
+                Registrar passkey
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <button
+            type="button"
+            class="admin-action-button"
+            disabled
+            title="Activa primero al empleado"
+        >
+            Registrar passkey
+        </button>
+
+    {% endif %}
 
 
-                                        {% if empleado[2] == 1 %}
+    <!-- ACTIVAR / DESACTIVAR -->
 
-                                            <button
-                                                type="submit"
-                                                class="
-                                                    admin-action-button
-                                                    admin-action-danger
-                                                "
-                                            >
-                                                Desactivar
-                                            </button>
+    <form
+        action="{{ url_for(
+            'empleados.cambiar_estado_empleado',
+            empleado_id=empleado[0]
+        ) }}"
+        method="POST"
+    >
 
-                                        {% else %}
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
 
-                                            <button
-                                                type="submit"
-                                                class="
-                                                    admin-action-button
-                                                    admin-action-success
-                                                "
-                                            >
-                                                Activar
-                                            </button>
 
-                                        {% endif %}
+        {% if empleado[2] == 1 %}
 
-                                    </form>
+            <button
+                type="submit"
+                class="
+                    admin-action-button
+                    admin-action-danger
+                "
+            >
+                Desactivar
+            </button>
 
-                                </div>
+        {% else %}
+
+            <button
+                type="submit"
+                class="
+                    admin-action-button
+                    admin-action-success
+                "
+            >
+                Activar
+            </button>
+
+        {% endif %}
+
+    </form>
+
+</div>
 
                             </td>
 

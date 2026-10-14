@@ -1,16 +1,32 @@
-from flask import Blueprint, flash, redirect, render_template, request, session
+from datetime import datetime, timedelta
+import secrets
+
+from flask import (
+    Blueprint,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 from backend.database import conectar_db
 
 
-empleados_bp = Blueprint("empleados", __name__)
+empleados_bp = Blueprint(
+    "empleados",
+    __name__,
+)
 
 
 def requiere_admin():
     return "admin_id" in session
 
 
-@empleados_bp.route("/admin/empleados")
+@empleados_bp.route(
+    "/admin/empleados"
+)
 def gestionar_empleados():
     if not requiere_admin():
         return redirect("/admin/login")
@@ -18,49 +34,81 @@ def gestionar_empleados():
     conexion = conectar_db()
 
     empleados = conexion.execute("""
-        SELECT id, nombre, activo
-        FROM empleados
-        ORDER BY nombre
+        SELECT
+            e.id,
+            e.nombre,
+            e.activo,
+            (
+                SELECT COUNT(*)
+                FROM credenciales_webauthn c
+                WHERE c.empleado_id = e.id
+                AND c.activo = 1
+            ) AS total_credenciales
+        FROM empleados e
+        ORDER BY e.nombre
     """).fetchall()
 
     conexion.close()
 
     return render_template(
         "empleados.html",
-        empleados=empleados
+        empleados=empleados,
     )
 
 
-@empleados_bp.route("/admin/empleados/nuevo", methods=["POST"])
+@empleados_bp.route(
+    "/admin/empleados/nuevo",
+    methods=["POST"],
+)
 def nuevo_empleado():
     if not requiere_admin():
         return redirect("/admin/login")
 
-    nombre = request.form.get("nombre", "").strip()
+    nombre = request.form.get(
+        "nombre",
+        "",
+    ).strip()
 
     if not nombre:
-        flash("El nombre del empleado no puede estar vacío.", "error")
-        return redirect("/admin/empleados")
+        flash(
+            "El nombre del empleado no puede estar vacío.",
+            "error",
+        )
+        return redirect(
+            "/admin/empleados"
+        )
 
     conexion = conectar_db()
 
     conexion.execute("""
-        INSERT INTO empleados (nombre)
+        INSERT INTO empleados (
+            nombre
+        )
         VALUES (?)
-    """, (nombre,))
+    """, (
+        nombre,
+    ))
 
     conexion.commit()
     conexion.close()
 
-    flash("Empleado añadido correctamente.", "exito")
-    return redirect("/admin/empleados")
+    flash(
+        "Empleado añadido correctamente.",
+        "exito",
+    )
+
+    return redirect(
+        "/admin/empleados"
+    )
 
 
 @empleados_bp.route(
     "/admin/empleados/<int:empleado_id>/estado",
-    methods=["POST"]
+    methods=["POST"],
 )
-def cambiar_estado_empleado(empleado_id):
+def cambiar_estado_empleado(
+    empleado_id,
+):
     if not requiere_admin():
         return redirect("/admin/login")
 
@@ -70,44 +118,76 @@ def cambiar_estado_empleado(empleado_id):
         SELECT activo
         FROM empleados
         WHERE id = ?
-    """, (empleado_id,)).fetchone()
+    """, (
+        empleado_id,
+    )).fetchone()
 
     if not empleado:
         conexion.close()
-        flash("El empleado no existe.", "error")
-        return redirect("/admin/empleados")
 
-    nuevo_estado = 0 if empleado[0] == 1 else 1
+        flash(
+            "El empleado no existe.",
+            "error",
+        )
+
+        return redirect(
+            "/admin/empleados"
+        )
+
+    nuevo_estado = (
+        0
+        if empleado[0] == 1
+        else 1
+    )
 
     conexion.execute("""
         UPDATE empleados
         SET activo = ?
         WHERE id = ?
-    """, (nuevo_estado, empleado_id))
+    """, (
+        nuevo_estado,
+        empleado_id,
+    ))
 
     conexion.commit()
     conexion.close()
 
-    flash("Estado del empleado actualizado.", "exito")
-    return redirect("/admin/empleados")
+    flash(
+        "Estado del empleado actualizado.",
+        "exito",
+    )
+
+    return redirect(
+        "/admin/empleados"
+    )
 
 
 @empleados_bp.route(
     "/admin/empleados/<int:empleado_id>/editar",
-    methods=["GET", "POST"]
+    methods=["GET", "POST"],
 )
-def editar_empleado(empleado_id):
+def editar_empleado(
+    empleado_id,
+):
     if not requiere_admin():
         return redirect("/admin/login")
 
     conexion = conectar_db()
 
     if request.method == "POST":
-        nombre = request.form.get("nombre", "").strip()
+        nombre = request.form.get(
+            "nombre",
+            "",
+        ).strip()
 
         if not nombre:
             conexion.close()
-            flash("El nombre no puede estar vacío.", "error")
+
+            flash(
+                "El nombre no puede estar vacío.",
+                "error",
+            )
+
             return redirect(
                 f"/admin/empleados/{empleado_id}/editar"
             )
@@ -116,26 +196,246 @@ def editar_empleado(empleado_id):
             UPDATE empleados
             SET nombre = ?
             WHERE id = ?
-        """, (nombre, empleado_id))
+        """, (
+            nombre,
+            empleado_id,
+        ))
 
         conexion.commit()
         conexion.close()
 
-        flash("Empleado actualizado correctamente.", "exito")
-        return redirect("/admin/empleados")
+        flash(
+            "Empleado actualizado correctamente.",
+            "exito",
+        )
+
+        return redirect(
+            "/admin/empleados"
+        )
 
     empleado = conexion.execute("""
-        SELECT id, nombre
+        SELECT
+            id,
+            nombre
         FROM empleados
         WHERE id = ?
-    """, (empleado_id,)).fetchone()
+    """, (
+        empleado_id,
+    )).fetchone()
 
     conexion.close()
 
     if not empleado:
-        return redirect("/admin/empleados")
+        return redirect(
+            "/admin/empleados"
+        )
 
     return render_template(
         "editar_empleado.html",
-        empleado=empleado
+        empleado=empleado,
+    )
+
+
+@empleados_bp.route(
+    "/admin/empleados/<int:empleado_id>/passkey/autorizar",
+    methods=["POST"],
+)
+def autorizar_passkey(
+    empleado_id,
+):
+    """
+    Genera una autorización temporal para que
+    un empleado pueda registrar una passkey.
+
+    Solo un administrador autenticado puede
+    generar esta autorización.
+    """
+
+    if not requiere_admin():
+        return redirect(
+            "/admin/login"
+        )
+
+    conexion = conectar_db()
+
+    try:
+        empleado = conexion.execute("""
+            SELECT
+                id,
+                nombre,
+                activo
+            FROM empleados
+            WHERE id = ?
+        """, (
+            empleado_id,
+        )).fetchone()
+
+        if not empleado:
+            flash(
+                "El empleado no existe.",
+                "error",
+            )
+
+            return redirect(
+                "/admin/empleados"
+            )
+
+        if empleado[2] != 1:
+            flash(
+                "No se puede registrar una passkey "
+                "para un empleado inactivo.",
+                "error",
+            )
+
+            return redirect(
+                "/admin/empleados"
+            )
+
+        ahora = datetime.now()
+
+        fecha_expiracion = (
+            ahora
+            + timedelta(
+                minutes=10
+            )
+        )
+
+        token = secrets.token_urlsafe(
+            32
+        )
+
+        # Invalidamos autorizaciones anteriores
+        # que todavía estuvieran pendientes.
+        conexion.execute("""
+            UPDATE autorizaciones_webauthn
+            SET
+                usado = 1,
+                fecha_uso = ?
+            WHERE empleado_id = ?
+            AND usado = 0
+        """, (
+            ahora.strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            empleado_id,
+        ))
+
+        conexion.execute("""
+            INSERT INTO autorizaciones_webauthn (
+                empleado_id,
+                token,
+                fecha_creacion,
+                fecha_expiracion,
+                usado
+            )
+            VALUES (?, ?, ?, ?, 0)
+        """, (
+            empleado_id,
+            token,
+            ahora.strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            fecha_expiracion.strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    enlace_registro = url_for(
+        "empleados.registrar_passkey",
+        token=token,
+        _external=True,
+    )
+
+    return render_template(
+        "autorizar_passkey.html",
+        empleado=empleado,
+        enlace_registro=enlace_registro,
+        minutos_validez=10,
+    )
+
+
+@empleados_bp.route(
+    "/registro-passkey/<token>"
+)
+def registrar_passkey(
+    token,
+):
+    """
+    Valida la autorización antes de mostrar
+    el futuro proceso WebAuthn.
+    """
+
+    conexion = conectar_db()
+
+    autorizacion = conexion.execute("""
+        SELECT
+            a.id,
+            a.empleado_id,
+            a.fecha_expiracion,
+            a.usado,
+            e.nombre,
+            e.activo
+        FROM autorizaciones_webauthn a
+        JOIN empleados e
+            ON e.id = a.empleado_id
+        WHERE a.token = ?
+    """, (
+        token,
+    )).fetchone()
+
+    conexion.close()
+
+    if not autorizacion:
+        return render_template(
+            "registro_passkey.html",
+            autorizacion_valida=False,
+            mensaje=(
+                "La autorización no existe "
+                "o ya no es válida."
+            ),
+        ), 404
+
+    if autorizacion[3] == 1:
+        return render_template(
+            "registro_passkey.html",
+            autorizacion_valida=False,
+            mensaje=(
+                "Esta autorización ya ha sido utilizada."
+            ),
+        ), 410
+
+    fecha_expiracion = datetime.strptime(
+        autorizacion[2],
+        "%Y-%m-%d %H:%M:%S",
+    )
+
+    if datetime.now() > fecha_expiracion:
+        return render_template(
+            "registro_passkey.html",
+            autorizacion_valida=False,
+            mensaje=(
+                "La autorización ha caducado. "
+                "Solicita una nueva al administrador."
+            ),
+        ), 410
+
+    if autorizacion[5] != 1:
+        return render_template(
+            "registro_passkey.html",
+            autorizacion_valida=False,
+            mensaje=(
+                "El empleado está inactivo."
+            ),
+        ), 403
+
+    return render_template(
+        "registro_passkey.html",
+        autorizacion_valida=True,
+        empleado_nombre=autorizacion[4],
+        token=token,
     )

@@ -30,7 +30,11 @@ load_dotenv(
 
 
 from backend import create_app
-
+from backend.services.identidad_service import (
+    crear_tablas_identidad,
+    migrar_autorizaciones_webauthn,
+    migrar_fichajes_identidad,
+)
 
 # --------------------------------------------------
 # DATOS FICTICIOS DE TEST
@@ -202,6 +206,18 @@ def crear_base_datos_test(ruta_db):
         ADMIN_TEST_USUARIO,
         password_hash,
     ))
+
+    crear_tablas_identidad(
+        conexion
+    )
+
+    migrar_fichajes_identidad(
+        conexion
+    )
+
+    migrar_autorizaciones_webauthn(
+        conexion
+    )
 
     conexion.commit()
     conexion.close()
