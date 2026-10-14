@@ -33,8 +33,10 @@ from backend import create_app
 from backend.services.identidad_service import (
     crear_tablas_identidad,
     migrar_autorizaciones_webauthn,
+    migrar_desafios_fichaje,
     migrar_fichajes_identidad,
 )
+
 
 # --------------------------------------------------
 # DATOS FICTICIOS DE TEST
@@ -207,6 +209,10 @@ def crear_base_datos_test(ruta_db):
         password_hash,
     ))
 
+    # ----------------------------------------------
+    # SISTEMA DE IDENTIDAD
+    # ----------------------------------------------
+
     crear_tablas_identidad(
         conexion
     )
@@ -216,6 +222,10 @@ def crear_base_datos_test(ruta_db):
     )
 
     migrar_autorizaciones_webauthn(
+        conexion
+    )
+
+    migrar_desafios_fichaje(
         conexion
     )
 

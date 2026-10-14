@@ -3,6 +3,7 @@ import sqlite3
 from backend.services.identidad_service import (
     crear_tablas_identidad,
     migrar_autorizaciones_webauthn,
+    migrar_desafios_fichaje,
     migrar_fichajes_identidad,
 )
 
@@ -967,6 +968,15 @@ def test_opciones_registro_webauthn_valido(
     assert datos["ok"] is True
 
     public_key = datos["publicKey"]
+    assert (
+    public_key["user"]["name"]
+    == "Empleado Test"
+    )   
+
+    assert (
+    public_key["user"]["displayName"]
+    == "Empleado Test"
+    )
 
     assert (
         public_key["rp"]["id"]
@@ -1453,3 +1463,1546 @@ def test_verificar_registro_fallido_no_consume_token(
     assert autorizacion[0] == 0
     assert autorizacion[1] is None
     assert total_credenciales == 0
+    
+def test_desafios_fichaje_tiene_campos_webauthn(
+    db_path,
+):
+    """
+    Los desafíos de fichaje deben disponer
+    de los campos necesarios para almacenar
+    una autenticación WebAuthn.
+    """
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        crear_tablas_identidad(
+            conexion
+        )
+
+        migrar_desafios_fichaje(
+            conexion
+        )
+
+        conexion.commit()
+
+        columnas = obtener_columnas(
+            conexion,
+            "desafios_fichaje",
+        )
+
+        assert "challenge" in columnas
+        assert "verificado" in columnas
+        assert "fecha_verificacion" in columnas
+        assert "credential_id" in columnas
+
+    finally:
+        conexion.close()
+
+
+def test_migracion_desafios_fichaje_es_idempotente(
+    db_path,
+):
+    """
+    Ejecutar repetidamente la migración de
+    desafíos no debe duplicar columnas ni
+    producir errores.
+    """
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        crear_tablas_identidad(
+            conexion
+        )
+
+        migrar_desafios_fichaje(
+            conexion
+        )
+
+        migrar_desafios_fichaje(
+            conexion
+        )
+
+        conexion.commit()
+
+        columnas = conexion.execute("""
+            PRAGMA table_info(
+                desafios_fichaje
+            )
+        """).fetchall()
+
+        nombres = [
+            columna[1]
+            for columna in columnas
+        ]
+
+        assert nombres.count(
+            "challenge"
+        ) == 1
+
+        assert nombres.count(
+            "verificado"
+        ) == 1
+
+        assert nombres.count(
+            "fecha_verificacion"
+        ) == 1
+
+        assert nombres.count(
+            "credential_id"
+        ) == 1
+
+    finally:
+        conexion.close()
+        
+# ============================================================
+# AUTENTICACIÓN WEBAUTHN PARA FICHAJES
+# ============================================================
+
+
+def crear_credencial_webauthn_test(
+    db_path,
+    empleado_id=1,
+    credential_id="Y3JlZGVuY2lhbC10ZXN0",
+    public_key="Y2xhdmUtcHVibGljYS10ZXN0",
+    sign_count=0,
+):
+    """
+    Crea una credencial WebAuthn activa para utilizarla
+    en las pruebas de autenticación de fichajes.
+    """
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            INSERT INTO credenciales_webauthn (
+                empleado_id,
+                credential_id,
+                public_key,
+                sign_count,
+                nombre_dispositivo,
+                fecha_registro,
+                ultimo_uso,
+                activo
+            )
+            VALUES (?, ?, ?, ?, ?, ?, NULL, 1)
+        """, (
+            empleado_id,
+            credential_id,
+            public_key,
+            sign_count,
+            "Passkey de prueba",
+            "2026-10-14 10:00:00",
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+
+def test_opciones_autenticacion_sin_empleado(
+    client,
+):
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "tipo": "entrada",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code == 400
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_opciones_autenticacion_empleado_inexistente(
+    client,
+):
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "empleado_id": 99999,
+            "tipo": "entrada",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code == 404
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_opciones_autenticacion_rechaza_empleado_inactivo(
+    client,
+    db_path,
+):
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            UPDATE empleados
+            SET activo = 0
+            WHERE id = 1
+        """)
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "empleado_id": 1,
+            "tipo": "entrada",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code == 403
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_opciones_autenticacion_sin_passkey(
+    client,
+):
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "empleado_id": 1,
+            "tipo": "entrada",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code == 409
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_opciones_autenticacion_tipo_invalido(
+    client,
+    db_path,
+):
+    crear_credencial_webauthn_test(
+        db_path
+    )
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "empleado_id": 1,
+            "tipo": "pausa",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code == 400
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_opciones_autenticacion_entrada_sin_modalidad(
+    client,
+    db_path,
+):
+    crear_credencial_webauthn_test(
+        db_path
+    )
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "empleado_id": 1,
+            "tipo": "entrada",
+            "modalidad": "",
+        },
+    )
+
+    assert respuesta.status_code == 400
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_opciones_autenticacion_correctas(
+    client,
+    db_path,
+):
+    credential_id = (
+        "Y3JlZGVuY2lhbC10ZXN0"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        credential_id=credential_id,
+    )
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "empleado_id": 1,
+            "tipo": "entrada",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code == 200
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is True
+    assert datos["token"]
+    assert datos["publicKey"]
+
+    public_key = datos["publicKey"]
+
+    assert (
+        public_key["rpId"]
+        == "localhost"
+    )
+
+    assert (
+        public_key["userVerification"]
+        == "required"
+    )
+
+    assert public_key["challenge"]
+
+    assert len(
+        public_key["allowCredentials"]
+    ) == 1
+
+    assert (
+        public_key["allowCredentials"][0]["id"]
+        == credential_id
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        desafio = conexion.execute("""
+            SELECT
+                empleado_id,
+                tipo,
+                modalidad,
+                usado,
+                origen,
+                challenge,
+                verificado,
+                fecha_verificacion,
+                credential_id
+            FROM desafios_fichaje
+            WHERE token = ?
+        """, (
+            datos["token"],
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    assert desafio is not None
+
+    assert desafio[0] == 1
+    assert desafio[1] == "entrada"
+    assert desafio[2] == "presencial"
+    assert desafio[3] == 0
+    assert (
+        desafio[4]
+        == "dispositivo_personal"
+    )
+
+    assert desafio[5]
+    assert (
+        desafio[5]
+        == public_key["challenge"]
+    )
+
+    assert desafio[6] == 0
+    assert desafio[7] is None
+    assert desafio[8] is None
+
+
+def test_opciones_autenticacion_salida_no_confia_modalidad_cliente(
+    client,
+    db_path,
+):
+    crear_credencial_webauthn_test(
+        db_path
+    )
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "empleado_id": 1,
+            "tipo": "salida",
+            "modalidad": "teletrabajo",
+        },
+    )
+
+    assert respuesta.status_code == 200
+
+    datos = respuesta.get_json()
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        desafio = conexion.execute("""
+            SELECT modalidad
+            FROM desafios_fichaje
+            WHERE token = ?
+        """, (
+            datos["token"],
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    assert desafio is not None
+    assert desafio[0] is None
+
+
+def test_verificar_autenticacion_sin_token(
+    client,
+):
+    respuesta = client.post(
+        "/webauthn/autenticacion/verificar",
+        json={
+            "credential": {
+                "id": "credencial-test",
+            },
+        },
+    )
+
+    assert respuesta.status_code == 400
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_verificar_autenticacion_sin_credencial(
+    client,
+):
+    respuesta = client.post(
+        "/webauthn/autenticacion/verificar",
+        json={
+            "token": "token-test",
+        },
+    )
+
+    assert respuesta.status_code == 400
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_verificar_autenticacion_credencial_otro_empleado(
+    client,
+    db_path,
+):
+    from datetime import (
+        datetime,
+        timedelta,
+    )
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC1vdHJvLWVtcGxlYWRv"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=2,
+        credential_id=credential_id,
+    )
+
+    ahora = datetime.now()
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            INSERT INTO desafios_fichaje (
+                token,
+                empleado_id,
+                tipo,
+                modalidad,
+                fecha_creacion,
+                fecha_expiracion,
+                usado,
+                origen,
+                challenge,
+                verificado
+            )
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 0)
+        """, (
+            "token-empleado-incorrecto",
+            1,
+            "entrada",
+            "presencial",
+            ahora.strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            (
+                ahora
+                + timedelta(minutes=3)
+            ).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "dispositivo_personal",
+            "Y2hhbGxlbmdlLXRlc3Q",
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/verificar",
+        json={
+            "token":
+                "token-empleado-incorrecto",
+
+            "credential": {
+                "id": credential_id,
+            },
+        },
+    )
+
+    assert respuesta.status_code == 403
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        desafio = conexion.execute("""
+            SELECT
+                usado,
+                verificado,
+                fecha_verificacion
+            FROM desafios_fichaje
+            WHERE token = ?
+        """, (
+            "token-empleado-incorrecto",
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    assert desafio[0] == 0
+    assert desafio[1] == 0
+    assert desafio[2] is None
+
+
+def test_verificar_autenticacion_correcta(
+    client,
+    db_path,
+    monkeypatch,
+):
+    from datetime import (
+        datetime,
+        timedelta,
+    )
+
+    from types import SimpleNamespace
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC10ZXN0"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=1,
+        credential_id=credential_id,
+        sign_count=2,
+    )
+
+    ahora = datetime.now()
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            INSERT INTO desafios_fichaje (
+                token,
+                empleado_id,
+                tipo,
+                modalidad,
+                fecha_creacion,
+                fecha_expiracion,
+                usado,
+                origen,
+                challenge,
+                verificado
+            )
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 0)
+        """, (
+            "token-auth-correcta",
+            1,
+            "entrada",
+            "presencial",
+            ahora.strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            (
+                ahora
+                + timedelta(minutes=3)
+            ).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "dispositivo_personal",
+            "Y2hhbGxlbmdlLXRlc3Q",
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    verificacion_falsa = SimpleNamespace(
+        credential_id=(
+            b"credencial-test"
+        ),
+        new_sign_count=7,
+        user_verified=True,
+    )
+
+    monkeypatch.setattr(
+        "backend.routes.webauthn."
+        "verify_authentication_response",
+        lambda **kwargs:
+            verificacion_falsa,
+    )
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/verificar",
+        json={
+            "token": "token-auth-correcta",
+
+            "credential": {
+                "id": credential_id,
+                "rawId": credential_id,
+                "type": "public-key",
+                "response": {},
+            },
+        },
+    )
+
+    assert respuesta.status_code == 200
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is True
+
+    assert (
+        datos["token"]
+        == "token-auth-correcta"
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        desafio = conexion.execute("""
+            SELECT
+                usado,
+                verificado,
+                fecha_verificacion,
+                credential_id,
+                challenge
+            FROM desafios_fichaje
+            WHERE token = ?
+        """, (
+            "token-auth-correcta",
+        )).fetchone()
+
+        credencial = conexion.execute("""
+            SELECT
+                sign_count,
+                ultimo_uso
+            FROM credenciales_webauthn
+            WHERE credential_id = ?
+        """, (
+            credential_id,
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    # Verificar identidad NO consume todavía
+    # la autorización del fichaje.
+    assert desafio[0] == 0
+
+    assert desafio[1] == 1
+    assert desafio[2] is not None
+
+    assert (
+        desafio[3]
+        == credential_id
+    )
+
+    assert desafio[4] is None
+
+    assert credencial[0] == 7
+    assert credencial[1] is not None
+
+
+def test_verificar_autenticacion_fallida_no_autoriza(
+    client,
+    db_path,
+    monkeypatch,
+):
+    from datetime import (
+        datetime,
+        timedelta,
+    )
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC10ZXN0"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=1,
+        credential_id=credential_id,
+        sign_count=2,
+    )
+
+    ahora = datetime.now()
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            INSERT INTO desafios_fichaje (
+                token,
+                empleado_id,
+                tipo,
+                modalidad,
+                fecha_creacion,
+                fecha_expiracion,
+                usado,
+                origen,
+                challenge,
+                verificado
+            )
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 0)
+        """, (
+            "token-auth-fallida",
+            1,
+            "entrada",
+            "presencial",
+            ahora.strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            (
+                ahora
+                + timedelta(minutes=3)
+            ).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "dispositivo_personal",
+            "Y2hhbGxlbmdlLXRlc3Q",
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    def fallar_verificacion(
+        **kwargs,
+    ):
+        raise ValueError(
+            "Firma WebAuthn incorrecta"
+        )
+
+    monkeypatch.setattr(
+        "backend.routes.webauthn."
+        "verify_authentication_response",
+        fallar_verificacion,
+    )
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/verificar",
+        json={
+            "token": "token-auth-fallida",
+
+            "credential": {
+                "id": credential_id,
+            },
+        },
+    )
+
+    assert respuesta.status_code == 400
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        desafio = conexion.execute("""
+            SELECT
+                usado,
+                verificado,
+                fecha_verificacion,
+                credential_id,
+                challenge
+            FROM desafios_fichaje
+            WHERE token = ?
+        """, (
+            "token-auth-fallida",
+        )).fetchone()
+
+        credencial = conexion.execute("""
+            SELECT
+                sign_count,
+                ultimo_uso
+            FROM credenciales_webauthn
+            WHERE credential_id = ?
+        """, (
+            credential_id,
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    assert desafio[0] == 0
+    assert desafio[1] == 0
+    assert desafio[2] is None
+    assert desafio[3] is None
+
+    # El challenge se conserva porque
+    # la autenticación no llegó a completarse.
+    assert desafio[4] is not None
+
+    # Tampoco se modifica la passkey.
+    assert credencial[0] == 2
+    assert credencial[1] is None
+
+
+def test_verificar_autenticacion_rechaza_desafio_caducado(
+    client,
+    db_path,
+):
+    from datetime import (
+        datetime,
+        timedelta,
+    )
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC10ZXN0"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        credential_id=credential_id,
+    )
+
+    ahora = datetime.now()
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            INSERT INTO desafios_fichaje (
+                token,
+                empleado_id,
+                tipo,
+                modalidad,
+                fecha_creacion,
+                fecha_expiracion,
+                usado,
+                origen,
+                challenge,
+                verificado
+            )
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 0)
+        """, (
+            "token-auth-caducado",
+            1,
+            "entrada",
+            "presencial",
+            (
+                ahora
+                - timedelta(minutes=10)
+            ).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            (
+                ahora
+                - timedelta(minutes=5)
+            ).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "dispositivo_personal",
+            "Y2hhbGxlbmdlLXRlc3Q",
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/verificar",
+        json={
+            "token": "token-auth-caducado",
+
+            "credential": {
+                "id": credential_id,
+            },
+        },
+    )
+
+    assert respuesta.status_code == 410
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+
+
+def test_verificar_autenticacion_no_se_puede_repetir(
+    client,
+    db_path,
+):
+    from datetime import (
+        datetime,
+        timedelta,
+    )
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC10ZXN0"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        credential_id=credential_id,
+    )
+
+    ahora = datetime.now()
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            INSERT INTO desafios_fichaje (
+                token,
+                empleado_id,
+                tipo,
+                modalidad,
+                fecha_creacion,
+                fecha_expiracion,
+                usado,
+                origen,
+                challenge,
+                verificado,
+                fecha_verificacion,
+                credential_id
+            )
+            VALUES (
+                ?, ?, ?, ?, ?, ?,
+                0, ?, NULL, 1, ?, ?
+            )
+        """, (
+            "token-auth-repetido",
+            1,
+            "entrada",
+            "presencial",
+            ahora.strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            (
+                ahora
+                + timedelta(minutes=3)
+            ).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "dispositivo_personal",
+            ahora.strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            credential_id,
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/verificar",
+        json={
+            "token": "token-auth-repetido",
+
+            "credential": {
+                "id": credential_id,
+            },
+        },
+    )
+
+    assert respuesta.status_code == 409
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False
+    
+# ============================================================
+# GESTIÓN ADMINISTRATIVA DE PASSKEYS
+# ============================================================
+
+
+def test_admin_puede_ver_passkeys_empleado(
+    client,
+    db_path,
+):
+    """
+    Un administrador autenticado puede consultar
+    las passkeys registradas de un empleado.
+    """
+
+    iniciar_sesion_admin(
+        client
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=1,
+    )
+
+    respuesta = client.get(
+        "/admin/empleados/1/passkeys"
+    )
+
+    assert respuesta.status_code == 200
+
+    contenido = respuesta.get_data(
+        as_text=True
+    )
+
+    assert "Passkeys de" in contenido
+    assert "Passkey de prueba" in contenido
+    assert "Activa" in contenido
+
+
+def test_no_admin_no_puede_ver_passkeys_empleado(
+    client,
+):
+    """
+    La gestión de passkeys es exclusivamente
+    administrativa.
+    """
+
+    respuesta = client.get(
+        "/admin/empleados/1/passkeys"
+    )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "/admin/login"
+        in respuesta.headers["Location"]
+    )
+
+
+def test_passkeys_empleado_inexistente(
+    client,
+):
+    """
+    Consultar las passkeys de un empleado
+    inexistente debe volver al listado.
+    """
+
+    iniciar_sesion_admin(
+        client
+    )
+
+    respuesta = client.get(
+        "/admin/empleados/99999/passkeys"
+    )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "/admin/empleados"
+        in respuesta.headers["Location"]
+    )
+
+
+def test_admin_puede_revocar_passkey(
+    client,
+    db_path,
+):
+    """
+    Revocar una passkey debe marcarla como
+    inactiva sin eliminarla físicamente.
+    """
+
+    iniciar_sesion_admin(
+        client
+    )
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC1yZXZvY2Fy"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=1,
+        credential_id=credential_id,
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        credencial = conexion.execute("""
+            SELECT id
+            FROM credenciales_webauthn
+            WHERE credential_id = ?
+        """, (
+            credential_id,
+        )).fetchone()
+
+        credencial_id = credencial[0]
+
+    finally:
+        conexion.close()
+
+    respuesta = client.post(
+        (
+            f"/admin/empleados/1/"
+            f"passkeys/{credencial_id}/revocar"
+        )
+    )
+
+    assert respuesta.status_code == 302
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        credencial = conexion.execute("""
+            SELECT
+                activo,
+                empleado_id
+            FROM credenciales_webauthn
+            WHERE id = ?
+        """, (
+            credencial_id,
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    assert credencial is not None
+    assert credencial[0] == 0
+    assert credencial[1] == 1
+
+
+def test_revocar_passkey_no_la_elimina(
+    client,
+    db_path,
+):
+    """
+    La revocación debe conservar la credencial
+    para mantener la trazabilidad histórica.
+    """
+
+    iniciar_sesion_admin(
+        client
+    )
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC1oaXN0b3JpYWw"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=1,
+        credential_id=credential_id,
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        credencial_id = conexion.execute("""
+            SELECT id
+            FROM credenciales_webauthn
+            WHERE credential_id = ?
+        """, (
+            credential_id,
+        )).fetchone()[0]
+
+    finally:
+        conexion.close()
+
+    client.post(
+        (
+            f"/admin/empleados/1/"
+            f"passkeys/{credencial_id}/revocar"
+        )
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        credencial = conexion.execute("""
+            SELECT
+                credential_id,
+                activo
+            FROM credenciales_webauthn
+            WHERE id = ?
+        """, (
+            credencial_id,
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    assert credencial is not None
+    assert credencial[0] == credential_id
+    assert credencial[1] == 0
+
+
+def test_no_admin_no_puede_revocar_passkey(
+    client,
+    db_path,
+):
+    """
+    Un usuario sin sesión administrativa no
+    puede revocar credenciales.
+    """
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC1uby1hZG1pbg"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=1,
+        credential_id=credential_id,
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        credencial_id = conexion.execute("""
+            SELECT id
+            FROM credenciales_webauthn
+            WHERE credential_id = ?
+        """, (
+            credential_id,
+        )).fetchone()[0]
+
+    finally:
+        conexion.close()
+
+    respuesta = client.post(
+        (
+            f"/admin/empleados/1/"
+            f"passkeys/{credencial_id}/revocar"
+        )
+    )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "/admin/login"
+        in respuesta.headers["Location"]
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        activo = conexion.execute("""
+            SELECT activo
+            FROM credenciales_webauthn
+            WHERE id = ?
+        """, (
+            credencial_id,
+        )).fetchone()[0]
+
+    finally:
+        conexion.close()
+
+    assert activo == 1
+
+
+def test_no_se_puede_revocar_passkey_otro_empleado(
+    client,
+    db_path,
+):
+    """
+    Una credencial perteneciente a otro empleado
+    no puede revocarse modificando la URL.
+    """
+
+    iniciar_sesion_admin(
+        client
+    )
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC1vdHJvLXVzdWFyaW8"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=2,
+        credential_id=credential_id,
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        credencial_id = conexion.execute("""
+            SELECT id
+            FROM credenciales_webauthn
+            WHERE credential_id = ?
+        """, (
+            credential_id,
+        )).fetchone()[0]
+
+    finally:
+        conexion.close()
+
+    respuesta = client.post(
+        (
+            f"/admin/empleados/1/"
+            f"passkeys/{credencial_id}/revocar"
+        )
+    )
+
+    assert respuesta.status_code == 302
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        activo = conexion.execute("""
+            SELECT activo
+            FROM credenciales_webauthn
+            WHERE id = ?
+        """, (
+            credencial_id,
+        )).fetchone()[0]
+
+    finally:
+        conexion.close()
+
+    assert activo == 1
+
+
+def test_revocar_passkey_inexistente_no_falla(
+    client,
+):
+    """
+    Intentar revocar una credencial inexistente
+    debe gestionarse de forma controlada.
+    """
+
+    iniciar_sesion_admin(
+        client
+    )
+
+    respuesta = client.post(
+        "/admin/empleados/1/passkeys/99999/revocar"
+    )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "/admin/empleados/1/passkeys"
+        in respuesta.headers["Location"]
+    )
+
+
+def test_revocar_passkey_ya_revocada_no_falla(
+    client,
+    db_path,
+):
+    """
+    Una segunda revocación no debe modificar
+    incorrectamente el estado de la credencial.
+    """
+
+    iniciar_sesion_admin(
+        client
+    )
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC1kb2JsZS1yZXZvY2FjaW9u"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=1,
+        credential_id=credential_id,
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        credencial_id = conexion.execute("""
+            SELECT id
+            FROM credenciales_webauthn
+            WHERE credential_id = ?
+        """, (
+            credential_id,
+        )).fetchone()[0]
+
+    finally:
+        conexion.close()
+
+    primera = client.post(
+        (
+            f"/admin/empleados/1/"
+            f"passkeys/{credencial_id}/revocar"
+        )
+    )
+
+    segunda = client.post(
+        (
+            f"/admin/empleados/1/"
+            f"passkeys/{credencial_id}/revocar"
+        )
+    )
+
+    assert primera.status_code == 302
+    assert segunda.status_code == 302
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        activo = conexion.execute("""
+            SELECT activo
+            FROM credenciales_webauthn
+            WHERE id = ?
+        """, (
+            credencial_id,
+        )).fetchone()[0]
+
+    finally:
+        conexion.close()
+
+    assert activo == 0
+
+
+def test_passkey_revocada_no_se_ofrece_para_autenticacion(
+    client,
+    db_path,
+):
+    """
+    Una passkey revocada no debe poder iniciar
+    una autenticación de fichaje.
+    """
+
+    credential_id = (
+        "Y3JlZGVuY2lhbC1yZXZvY2FkYQ"
+    )
+
+    crear_credencial_webauthn_test(
+        db_path,
+        empleado_id=1,
+        credential_id=credential_id,
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            UPDATE credenciales_webauthn
+            SET activo = 0
+            WHERE credential_id = ?
+        """, (
+            credential_id,
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    respuesta = client.post(
+        "/webauthn/autenticacion/opciones",
+        json={
+            "empleado_id": 1,
+            "tipo": "entrada",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code == 409
+
+    datos = respuesta.get_json()
+
+    assert datos["ok"] is False

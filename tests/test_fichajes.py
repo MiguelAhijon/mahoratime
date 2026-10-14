@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime, timedelta
 
 
 FIRMA_TEST = "data:image/png;base64,FIRMA_TEST"
@@ -25,6 +26,135 @@ def obtener_fichajes(db_path):
     conexion.close()
 
     return fichajes
+
+
+def crear_autorizacion_fichaje(
+    db_path,
+    empleado_id=1,
+    tipo="entrada",
+    modalidad="presencial",
+    token=None,
+    verificado=1,
+    usado=0,
+    minutos_expiracion=5,
+    credential_id="credencial-test",
+    origen="dispositivo_personal",
+):
+    """
+    Crea directamente un desafío de fichaje para
+    probar /fichar sin tener que ejecutar WebAuthn
+    real durante los tests.
+    """
+
+    if token is None:
+        token = (
+            f"token-test-{empleado_id}-"
+            f"{tipo}-{datetime.now().timestamp()}"
+        )
+
+    ahora = datetime.now()
+
+    fecha_creacion = ahora.strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
+
+    fecha_expiracion = (
+        ahora
+        + timedelta(
+            minutes=minutos_expiracion
+        )
+    ).strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
+
+    fecha_verificacion = (
+        fecha_creacion
+        if verificado
+        else None
+    )
+
+    fecha_uso = (
+        fecha_creacion
+        if usado
+        else None
+    )
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        conexion.execute("""
+            INSERT INTO desafios_fichaje (
+                token,
+                empleado_id,
+                tipo,
+                modalidad,
+                fecha_creacion,
+                fecha_expiracion,
+                usado,
+                fecha_uso,
+                origen,
+                challenge,
+                verificado,
+                fecha_verificacion,
+                credential_id
+            )
+            VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                NULL, ?, ?, ?
+            )
+        """, (
+            token,
+            empleado_id,
+            tipo,
+            modalidad,
+            fecha_creacion,
+            fecha_expiracion,
+            usado,
+            fecha_uso,
+            origen,
+            verificado,
+            fecha_verificacion,
+            (
+                credential_id
+                if verificado
+                else None
+            ),
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    return token
+
+
+def datos_fichaje(
+    empleado="1",
+    tipo="entrada",
+    modalidad="presencial",
+    firma=FIRMA_TEST,
+    autorizacion=None,
+):
+    """
+    Construye los datos enviados a /fichar.
+    """
+
+    datos = {
+        "empleado": empleado,
+        "tipo": tipo,
+        "firma": firma,
+        "modalidad": modalidad,
+    }
+
+    if autorizacion is not None:
+        datos[
+            "autorizacion_fichaje"
+        ] = autorizacion
+
+    return datos
 
 
 def test_pagina_inicio_carga_correctamente(
@@ -76,16 +206,11 @@ def test_no_permite_fichar_sin_empleado(
 
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "",
-            "tipo": "entrada",
-            "firma": FIRMA_TEST,
-            "modalidad": "presencial",
-        },
+        data=datos_fichaje(
+            empleado="",
+        ),
         follow_redirects=True,
     )
-
-    assert respuesta.status_code == 200
 
     contenido = respuesta.get_data(
         as_text=True
@@ -112,12 +237,9 @@ def test_no_permite_tipo_invalido(
 
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "otro",
-            "firma": FIRMA_TEST,
-            "modalidad": "presencial",
-        },
+        data=datos_fichaje(
+            tipo="otro",
+        ),
         follow_redirects=True,
     )
 
@@ -140,17 +262,14 @@ def test_no_permite_fichar_sin_firma(
     db_path,
 ):
     """
-    La firma es obligatoria.
+    La firma continúa siendo obligatoria.
     """
 
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "entrada",
-            "firma": "",
-            "modalidad": "presencial",
-        },
+        data=datos_fichaje(
+            firma="",
+        ),
         follow_redirects=True,
     )
 
@@ -168,6 +287,36 @@ def test_no_permite_fichar_sin_firma(
     ) == []
 
 
+def test_no_permite_fichar_sin_autorizacion_webauthn(
+    client,
+    db_path,
+):
+    """
+    Una firma por sí sola ya no permite fichar.
+    Es obligatoria una identidad WebAuthn verificada.
+    """
+
+    respuesta = client.post(
+        "/fichar",
+        data=datos_fichaje(),
+        follow_redirects=True,
+    )
+
+    contenido = respuesta.get_data(
+        as_text=True
+    )
+
+    assert (
+        "Debes verificar tu identidad con tu passkey "
+        "antes de realizar el fichaje."
+        in contenido
+    )
+
+    assert obtener_fichajes(
+        db_path
+    ) == []
+
+
 def test_no_permite_empleado_inactivo(
     client,
     db_path,
@@ -176,14 +325,19 @@ def test_no_permite_empleado_inactivo(
     Un empleado inactivo no puede fichar.
     """
 
+    token = crear_autorizacion_fichaje(
+        db_path,
+        empleado_id=2,
+        tipo="entrada",
+        modalidad="presencial",
+    )
+
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "2",
-            "tipo": "entrada",
-            "firma": FIRMA_TEST,
-            "modalidad": "presencial",
-        },
+        data=datos_fichaje(
+            empleado="2",
+            autorizacion=token,
+        ),
         follow_redirects=True,
     )
 
@@ -211,14 +365,19 @@ def test_no_permite_salida_sin_entrada(
     sin una entrada anterior.
     """
 
+    token = crear_autorizacion_fichaje(
+        db_path,
+        tipo="salida",
+        modalidad=None,
+    )
+
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "salida",
-            "firma": FIRMA_TEST,
-            "modalidad": "",
-        },
+        data=datos_fichaje(
+            tipo="salida",
+            modalidad="",
+            autorizacion=token,
+        ),
         follow_redirects=True,
     )
 
@@ -242,18 +401,21 @@ def test_registra_entrada_correctamente(
     db_path,
 ):
     """
-    Una entrada válida debe almacenarse
-    correctamente.
+    Una entrada válida y autenticada debe
+    almacenarse correctamente.
     """
+
+    token = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="presencial",
+    )
 
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "entrada",
-            "firma": FIRMA_TEST,
-            "modalidad": "presencial",
-        },
+        data=datos_fichaje(
+            autorizacion=token,
+        ),
         follow_redirects=True,
     )
 
@@ -286,21 +448,32 @@ def test_no_permite_doble_entrada(
     consecutivas.
     """
 
-    datos = {
-        "empleado": "1",
-        "tipo": "entrada",
-        "firma": FIRMA_TEST,
-        "modalidad": "presencial",
-    }
+    token_1 = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="presencial",
+        token="token-entrada-1",
+    )
 
     client.post(
         "/fichar",
-        data=datos,
+        data=datos_fichaje(
+            autorizacion=token_1,
+        ),
+    )
+
+    token_2 = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="presencial",
+        token="token-entrada-2",
     )
 
     respuesta = client.post(
         "/fichar",
-        data=datos,
+        data=datos_fichaje(
+            autorizacion=token_2,
+        ),
         follow_redirects=True,
     )
 
@@ -324,28 +497,40 @@ def test_registra_salida_correctamente(
     db_path,
 ):
     """
-    Una salida válida debe cerrar
+    Una salida autenticada debe cerrar
     una entrada existente.
     """
 
+    token_entrada = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="teletrabajo",
+        token="token-entrada-teletrabajo",
+    )
+
     client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "entrada",
-            "firma": FIRMA_TEST,
-            "modalidad": "teletrabajo",
-        },
+        data=datos_fichaje(
+            tipo="entrada",
+            modalidad="teletrabajo",
+            autorizacion=token_entrada,
+        ),
+    )
+
+    token_salida = crear_autorizacion_fichaje(
+        db_path,
+        tipo="salida",
+        modalidad=None,
+        token="token-salida-teletrabajo",
     )
 
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "salida",
-            "firma": FIRMA_TEST,
-            "modalidad": "",
-        },
+        data=datos_fichaje(
+            tipo="salida",
+            modalidad="",
+            autorizacion=token_salida,
+        ),
         follow_redirects=True,
     )
 
@@ -358,11 +543,9 @@ def test_registra_salida_correctamente(
         in contenido
     )
 
-    fichajes = obtener_fichajes(
+    assert obtener_fichajes(
         db_path
-    )
-
-    assert fichajes == [
+    ) == [
         (
             1,
             "entrada",
@@ -385,32 +568,50 @@ def test_no_permite_doble_salida(
     consecutivas.
     """
 
-    client.post(
-        "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "entrada",
-            "firma": FIRMA_TEST,
-            "modalidad": "presencial",
-        },
+    token_entrada = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="presencial",
+        token="token-doble-salida-entrada",
     )
 
     client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "salida",
-            "firma": FIRMA_TEST,
-        },
+        data=datos_fichaje(
+            autorizacion=token_entrada,
+        ),
+    )
+
+    token_salida_1 = crear_autorizacion_fichaje(
+        db_path,
+        tipo="salida",
+        modalidad=None,
+        token="token-doble-salida-1",
+    )
+
+    client.post(
+        "/fichar",
+        data=datos_fichaje(
+            tipo="salida",
+            modalidad="",
+            autorizacion=token_salida_1,
+        ),
+    )
+
+    token_salida_2 = crear_autorizacion_fichaje(
+        db_path,
+        tipo="salida",
+        modalidad=None,
+        token="token-doble-salida-2",
     )
 
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "salida",
-            "firma": FIRMA_TEST,
-        },
+        data=datos_fichaje(
+            tipo="salida",
+            modalidad="",
+            autorizacion=token_salida_2,
+        ),
         follow_redirects=True,
     )
 
@@ -437,14 +638,18 @@ def test_modalidad_obligatoria_en_entrada(
     una modalidad válida.
     """
 
+    token = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="presencial",
+    )
+
     respuesta = client.post(
         "/fichar",
-        data={
-            "empleado": "1",
-            "tipo": "entrada",
-            "firma": FIRMA_TEST,
-            "modalidad": "",
-        },
+        data=datos_fichaje(
+            modalidad="",
+            autorizacion=token,
+        ),
         follow_redirects=True,
     )
 
@@ -455,6 +660,345 @@ def test_modalidad_obligatoria_en_entrada(
     assert (
         "Debes seleccionar si trabajas "
         "presencialmente o mediante teletrabajo."
+        in contenido
+    )
+
+    assert obtener_fichajes(
+        db_path
+    ) == []
+
+
+# ============================================================
+# SEGURIDAD DE LA AUTORIZACIÓN DEL FICHAJE
+# ============================================================
+
+
+def test_no_permite_autorizacion_no_verificada(
+    client,
+    db_path,
+):
+    token = crear_autorizacion_fichaje(
+        db_path,
+        verificado=0,
+    )
+
+    respuesta = client.post(
+        "/fichar",
+        data=datos_fichaje(
+            autorizacion=token,
+        ),
+        follow_redirects=True,
+    )
+
+    contenido = respuesta.get_data(
+        as_text=True
+    )
+
+    assert (
+        "La identidad del empleado no ha sido verificada."
+        in contenido
+    )
+
+    assert obtener_fichajes(
+        db_path
+    ) == []
+
+
+def test_no_permite_autorizacion_de_otro_empleado(
+    client,
+    db_path,
+):
+    token = crear_autorizacion_fichaje(
+        db_path,
+        empleado_id=2,
+        tipo="entrada",
+        modalidad="presencial",
+    )
+
+    respuesta = client.post(
+        "/fichar",
+        data=datos_fichaje(
+            empleado="1",
+            autorizacion=token,
+        ),
+        follow_redirects=True,
+    )
+
+    contenido = respuesta.get_data(
+        as_text=True
+    )
+
+    assert (
+        "La autorización no pertenece al empleado "
+        "seleccionado."
+        in contenido
+    )
+
+    assert obtener_fichajes(
+        db_path
+    ) == []
+
+
+def test_no_permite_autorizacion_de_otro_tipo(
+    client,
+    db_path,
+):
+    token = crear_autorizacion_fichaje(
+        db_path,
+        tipo="salida",
+        modalidad=None,
+    )
+
+    respuesta = client.post(
+        "/fichar",
+        data=datos_fichaje(
+            tipo="entrada",
+            modalidad="presencial",
+            autorizacion=token,
+        ),
+        follow_redirects=True,
+    )
+
+    contenido = respuesta.get_data(
+        as_text=True
+    )
+
+    assert (
+        "La autorización no corresponde al tipo "
+        "de fichaje solicitado."
+        in contenido
+    )
+
+    assert obtener_fichajes(
+        db_path
+    ) == []
+
+
+def test_no_permite_cambiar_modalidad_despues_de_autenticar(
+    client,
+    db_path,
+):
+    """
+    Una autorización creada para presencial
+    no puede reutilizarse como teletrabajo.
+    """
+
+    token = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="presencial",
+    )
+
+    respuesta = client.post(
+        "/fichar",
+        data=datos_fichaje(
+            modalidad="teletrabajo",
+            autorizacion=token,
+        ),
+        follow_redirects=True,
+    )
+
+    contenido = respuesta.get_data(
+        as_text=True
+    )
+
+    assert (
+        "La modalidad seleccionada no coincide "
+        "con la autorización verificada."
+        in contenido
+    )
+
+    assert obtener_fichajes(
+        db_path
+    ) == []
+
+
+def test_no_permite_autorizacion_caducada(
+    client,
+    db_path,
+):
+    token = crear_autorizacion_fichaje(
+        db_path,
+        minutos_expiracion=-5,
+    )
+
+    respuesta = client.post(
+        "/fichar",
+        data=datos_fichaje(
+            autorizacion=token,
+        ),
+        follow_redirects=True,
+    )
+
+    contenido = respuesta.get_data(
+        as_text=True
+    )
+
+    assert (
+        "La autorización de identidad ha caducado."
+        in contenido
+    )
+
+    assert obtener_fichajes(
+        db_path
+    ) == []
+
+
+def test_fichaje_autenticado_guarda_auditoria(
+    client,
+    db_path,
+):
+    """
+    Un fichaje WebAuthn debe quedar identificado
+    como autenticado y con su origen.
+    """
+
+    token = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="presencial",
+        origen="dispositivo_personal",
+    )
+
+    respuesta = client.post(
+        "/fichar",
+        data=datos_fichaje(
+            autorizacion=token,
+        ),
+        follow_redirects=True,
+    )
+
+    assert respuesta.status_code == 200
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        fichaje = conexion.execute("""
+            SELECT
+                empleado_id,
+                tipo,
+                modalidad,
+                metodo_autenticacion,
+                origen_fichaje,
+                credencial_verificada
+            FROM fichajes
+            ORDER BY id DESC
+            LIMIT 1
+        """).fetchone()
+
+        desafio = conexion.execute("""
+            SELECT
+                usado,
+                fecha_uso,
+                verificado
+            FROM desafios_fichaje
+            WHERE token = ?
+        """, (
+            token,
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    assert fichaje is not None
+
+    assert fichaje == (
+        1,
+        "entrada",
+        "presencial",
+        "webauthn",
+        "dispositivo_personal",
+        1,
+    )
+
+    assert desafio is not None
+    assert desafio[0] == 1
+    assert desafio[1] is not None
+    assert desafio[2] == 1
+
+
+def test_autorizacion_no_se_puede_reutilizar(
+    client,
+    db_path,
+):
+    """
+    El mismo token WebAuthn solo puede producir
+    un fichaje.
+    """
+
+    token = crear_autorizacion_fichaje(
+        db_path,
+        tipo="entrada",
+        modalidad="presencial",
+    )
+
+    datos = datos_fichaje(
+        autorizacion=token,
+    )
+
+    primera_respuesta = client.post(
+        "/fichar",
+        data=datos,
+        follow_redirects=True,
+    )
+
+    assert (
+        "Entrada de Empleado Test registrada"
+        in primera_respuesta.get_data(
+            as_text=True
+        )
+    )
+
+    assert len(
+        obtener_fichajes(db_path)
+    ) == 1
+
+    segunda_respuesta = client.post(
+        "/fichar",
+        data=datos,
+        follow_redirects=True,
+    )
+
+    contenido = segunda_respuesta.get_data(
+        as_text=True
+    )
+
+    assert (
+        "La autorización de identidad ya ha sido utilizada."
+        in contenido
+    )
+
+    # Sigue existiendo exactamente un fichaje.
+    assert len(
+        obtener_fichajes(db_path)
+    ) == 1
+
+
+def test_autorizacion_usada_no_crea_fichaje(
+    client,
+    db_path,
+):
+    token = crear_autorizacion_fichaje(
+        db_path,
+        usado=1,
+    )
+
+    respuesta = client.post(
+        "/fichar",
+        data=datos_fichaje(
+            autorizacion=token,
+        ),
+        follow_redirects=True,
+    )
+
+    contenido = respuesta.get_data(
+        as_text=True
+    )
+
+    assert (
+        "La autorización de identidad ya ha sido utilizada."
         in contenido
     )
 

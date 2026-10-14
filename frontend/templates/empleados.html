@@ -420,7 +420,18 @@
     >
         Editar
     </a>
+<!-- GESTIONAR PASSKEYS -->
 
+<a
+    href="{{ url_for(
+        'empleados.gestionar_passkeys',
+        empleado_id=empleado[0]
+    ) }}"
+    class="admin-action-button"
+    title="Gestionar las passkeys del empleado"
+>
+    Passkeys ({{ empleado[3] }})
+</a>
 
     <!-- REGISTRAR PASSKEY -->
 

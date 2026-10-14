@@ -439,3 +439,182 @@ def registrar_passkey(
         empleado_nombre=autorizacion[4],
         token=token,
     )
+
+@empleados_bp.route(
+    "/admin/empleados/<int:empleado_id>/passkeys"
+)
+def gestionar_passkeys(
+    empleado_id,
+):
+    """
+    Muestra las passkeys registradas para
+    un empleado concreto.
+
+    Solo puede acceder un administrador.
+    """
+
+    if not requiere_admin():
+        return redirect(
+            "/admin/login"
+        )
+
+    conexion = conectar_db()
+
+    try:
+        empleado = conexion.execute("""
+            SELECT
+                id,
+                nombre,
+                activo
+            FROM empleados
+            WHERE id = ?
+        """, (
+            empleado_id,
+        )).fetchone()
+
+        if not empleado:
+            flash(
+                "El empleado no existe.",
+                "error",
+            )
+
+            return redirect(
+                "/admin/empleados"
+            )
+
+        credenciales = conexion.execute("""
+            SELECT
+                id,
+                nombre_dispositivo,
+                fecha_registro,
+                ultimo_uso,
+                activo
+            FROM credenciales_webauthn
+            WHERE empleado_id = ?
+            ORDER BY
+                activo DESC,
+                fecha_registro DESC,
+                id DESC
+        """, (
+            empleado_id,
+        )).fetchall()
+
+    finally:
+        conexion.close()
+
+    return render_template(
+        "passkeys_empleado.html",
+        empleado=empleado,
+        credenciales=credenciales,
+    )
+
+
+@empleados_bp.route(
+    "/admin/empleados/<int:empleado_id>/passkeys/<int:credencial_id>/revocar",
+    methods=["POST"],
+)
+def revocar_passkey(
+    empleado_id,
+    credencial_id,
+):
+    """
+    Revoca una passkey sin eliminarla físicamente.
+
+    De esta forma conservamos el historial y
+    la trazabilidad de la credencial.
+    """
+
+    if not requiere_admin():
+        return redirect(
+            "/admin/login"
+        )
+
+    conexion = conectar_db()
+
+    try:
+        empleado = conexion.execute("""
+            SELECT
+                id,
+                nombre
+            FROM empleados
+            WHERE id = ?
+        """, (
+            empleado_id,
+        )).fetchone()
+
+        if not empleado:
+            flash(
+                "El empleado no existe.",
+                "error",
+            )
+
+            return redirect(
+                "/admin/empleados"
+            )
+
+        credencial = conexion.execute("""
+            SELECT
+                id,
+                activo
+            FROM credenciales_webauthn
+            WHERE id = ?
+            AND empleado_id = ?
+        """, (
+            credencial_id,
+            empleado_id,
+        )).fetchone()
+
+        if not credencial:
+            flash(
+                "La passkey indicada no existe "
+                "o no pertenece a este empleado.",
+                "error",
+            )
+
+            return redirect(
+                url_for(
+                    "empleados.gestionar_passkeys",
+                    empleado_id=empleado_id,
+                )
+            )
+
+        if credencial[1] != 1:
+            flash(
+                "La passkey ya estaba revocada.",
+                "error",
+            )
+
+            return redirect(
+                url_for(
+                    "empleados.gestionar_passkeys",
+                    empleado_id=empleado_id,
+                )
+            )
+
+        conexion.execute("""
+            UPDATE credenciales_webauthn
+            SET activo = 0
+            WHERE id = ?
+            AND empleado_id = ?
+            AND activo = 1
+        """, (
+            credencial_id,
+            empleado_id,
+        ))
+
+        conexion.commit()
+
+    finally:
+        conexion.close()
+
+    flash(
+        f"Passkey de {empleado[1]} revocada correctamente.",
+        "exito",
+    )
+
+    return redirect(
+        url_for(
+            "empleados.gestionar_passkeys",
+            empleado_id=empleado_id,
+        )
+    )

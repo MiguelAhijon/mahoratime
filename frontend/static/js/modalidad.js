@@ -1,19 +1,32 @@
-const selectorEmpleado = document.getElementById("empleado");
+const selectorEmpleado =
+    document.getElementById("empleado");
 
-const campoModalidad = document.getElementById("campoModalidad");
-const selectorModalidad = document.getElementById("modalidad");
+const campoModalidad =
+    document.getElementById("campoModalidad");
 
-const botonEntrada = document.getElementById("botonEntrada");
-const botonSalida = document.getElementById("botonSalida");
+const selectorModalidad =
+    document.getElementById("modalidad");
 
-const estadoEmpleado = document.getElementById("estadoEmpleado");
-const textoEstado = document.getElementById("textoEstado");
+const botonEntrada =
+    document.getElementById("botonEntrada");
+
+const botonSalida =
+    document.getElementById("botonSalida");
+
+const estadoEmpleado =
+    document.getElementById("estadoEmpleado");
+
+const textoEstado =
+    document.getElementById("textoEstado");
 
 
 function actualizarEstadoEmpleado() {
 
     const opcionSeleccionada =
-        selectorEmpleado.options[selectorEmpleado.selectedIndex];
+        selectorEmpleado.options[
+            selectorEmpleado.selectedIndex
+        ];
+
 
     // No hay empleado seleccionado
     if (!selectorEmpleado.value) {
@@ -33,18 +46,23 @@ function actualizarEstadoEmpleado() {
     }
 
 
-    const ultimoTipo = opcionSeleccionada.dataset.ultimoTipo;
-    const ultimaModalidad = opcionSeleccionada.dataset.modalidad;
+    const ultimoTipo =
+        opcionSeleccionada.dataset.ultimoTipo;
+
+    const ultimaModalidad =
+        opcionSeleccionada.dataset.modalidad;
 
     estadoEmpleado.hidden = false;
 
 
-    // El empleado tiene una jornada abierta
+    // El empleado tiene una jornada abierta.
     if (ultimoTipo === "entrada") {
 
         textoEstado.textContent =
-            "Jornada en curso · " +
-            obtenerNombreModalidad(ultimaModalidad);
+            "Jornada en curso · "
+            + obtenerNombreModalidad(
+                ultimaModalidad
+            );
 
         campoModalidad.hidden = true;
 
@@ -58,21 +76,23 @@ function actualizarEstadoEmpleado() {
     }
 
 
-    // El empleado no tiene jornada abierta
-    textoEstado.textContent = "Sin jornada activa";
+    // El empleado no tiene jornada abierta.
+    textoEstado.textContent =
+        "Sin jornada activa";
 
     campoModalidad.hidden = false;
 
     selectorModalidad.disabled = false;
     selectorModalidad.required = true;
-    selectorModalidad.value = "";
 
     botonEntrada.disabled = false;
     botonSalida.disabled = true;
 }
 
 
-function obtenerNombreModalidad(modalidad) {
+function obtenerNombreModalidad(
+    modalidad
+) {
 
     if (modalidad === "presencial") {
         return "Presencial";
@@ -93,6 +113,13 @@ selectorEmpleado.addEventListener(
 
 
 // Ejecutamos la función al cargar la página.
-// Esto es importante porque el navegador puede recordar
-// el empleado seleccionado después de una redirección.
+// El navegador puede conservar el empleado
+// seleccionado después de una redirección.
 actualizarEstadoEmpleado();
+
+
+// Firma.js utiliza esta función para restaurar
+// correctamente los botones si Windows Hello
+// se cancela o la autenticación falla.
+window.actualizarEstadoEmpleado =
+    actualizarEstadoEmpleado;

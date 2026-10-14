@@ -16,8 +16,10 @@ load_dotenv(BASE_DIR / ".env")
 from backend.services.identidad_service import (
     crear_tablas_identidad,
     migrar_autorizaciones_webauthn,
+    migrar_desafios_fichaje,
     migrar_fichajes_identidad,
 )
+
 
 def crear_tablas(conexion):
     """
@@ -88,6 +90,11 @@ def crear_tablas(conexion):
     migrar_autorizaciones_webauthn(
         conexion
     )
+
+    migrar_desafios_fichaje(
+        conexion
+    )
+
 
 def crear_administrador_inicial(
     conexion,

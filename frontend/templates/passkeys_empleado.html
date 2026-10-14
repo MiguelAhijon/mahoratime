@@ -1,0 +1,401 @@
+{% extends "base_admin.html" %}
+
+
+{% block admin_title %}
+    Passkeys | Administración
+{% endblock %}
+
+
+{% block page_title %}
+    Passkeys
+{% endblock %}
+
+
+{% block admin_content %}
+
+<section class="admin-page-header">
+
+    <div>
+
+        <span class="admin-page-badge">
+            Identidad
+        </span>
+
+        <h2>
+            Passkeys de {{ empleado[1] }}
+        </h2>
+
+        <p>
+            Gestiona los dispositivos autorizados
+            para verificar la identidad de este empleado.
+        </p>
+
+    </div>
+
+</section>
+
+
+<div class="admin-two-columns">
+
+    <section class="admin-card admin-form-card">
+
+        <div class="admin-card-header">
+
+            <div>
+
+                <h3>
+                    Nueva passkey
+                </h3>
+
+                <p>
+                    Autoriza un nuevo dispositivo
+                    para {{ empleado[1] }}.
+                </p>
+
+            </div>
+
+            <span class="admin-card-header-icon">
+                +
+            </span>
+
+        </div>
+
+
+        <div class="admin-card-body">
+
+            {% if empleado[2] == 1 %}
+
+                <form
+                    action="{{ url_for(
+                        'empleados.autorizar_passkey',
+                        empleado_id=empleado[0]
+                    ) }}"
+                    method="POST"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="
+                            admin-button
+                            admin-button-primary
+                        "
+                    >
+                        Registrar nueva passkey
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p>
+                    Este empleado está inactivo.
+                    Debes activarlo antes de registrar
+                    una nueva passkey.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <aside class="admin-info-card">
+
+        <div class="admin-info-icon">
+            i
+        </div>
+
+        <div>
+
+            <h3>
+                ¿Qué ocurre al revocar?
+            </h3>
+
+            <p>
+                La passkey deja de poder utilizarse
+                para verificar fichajes, pero permanece
+                registrada en el historial del sistema.
+            </p>
+
+            <div class="admin-info-points">
+
+                <span>
+                    <b>✓</b>
+                    No se elimina el historial.
+                </span>
+
+                <span>
+                    <b>✓</b>
+                    La credencial deja de ser válida.
+                </span>
+
+                <span>
+                    <b>✓</b>
+                    Puede registrarse otra posteriormente.
+                </span>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+</div>
+
+
+<section class="admin-card admin-section-spacing">
+
+    <div class="admin-card-header">
+
+        <div>
+
+            <h3>
+                Dispositivos registrados
+            </h3>
+
+            <p>
+                Credenciales WebAuthn asociadas
+                a {{ empleado[1] }}
+            </p>
+
+        </div>
+
+        <span class="admin-card-count">
+
+            {{ credenciales|length }}
+
+            {% if credenciales|length == 1 %}
+                passkey
+            {% else %}
+                passkeys
+            {% endif %}
+
+        </span>
+
+    </div>
+
+
+    {% if credenciales %}
+
+        <div class="admin-table-wrapper">
+
+            <table class="admin-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Dispositivo
+                        </th>
+
+                        <th>
+                            Registro
+                        </th>
+
+                        <th>
+                            Último uso
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th class="admin-table-actions-title">
+                            Acciones
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for credencial in credenciales %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    {{
+                                        credencial[1]
+                                        or "Passkey"
+                                    }}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+                                {{ credencial[2] }}
+                            </td>
+
+
+                            <td>
+
+                                {% if credencial[3] %}
+
+                                    {{ credencial[3] }}
+
+                                {% else %}
+
+                                    Nunca utilizada
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if credencial[4] == 1 %}
+
+                                    <span
+                                        class="
+                                            status-badge
+                                            status-active
+                                        "
+                                    >
+
+                                        <span
+                                            class="status-dot"
+                                        ></span>
+
+                                        Activa
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span
+                                        class="
+                                            status-badge
+                                            status-inactive
+                                        "
+                                    >
+
+                                        <span
+                                            class="status-dot"
+                                        ></span>
+
+                                        Revocada
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="admin-table-actions">
+
+                                    {% if credencial[4] == 1 %}
+
+                                        <form
+                                            action="{{ url_for(
+                                                'empleados.revocar_passkey',
+                                                empleado_id=empleado[0],
+                                                credencial_id=credencial[0]
+                                            ) }}"
+                                            method="POST"
+                                            onsubmit="
+                                                return confirm(
+                                                    '¿Seguro que quieres revocar esta passkey?'
+                                                );
+                                            "
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="
+                                                    admin-action-button
+                                                    admin-action-danger
+                                                "
+                                            >
+                                                Revocar
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <button
+                                            type="button"
+                                            class="admin-action-button"
+                                            disabled
+                                        >
+                                            Revocada
+                                        </button>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="admin-empty">
+
+            <div class="admin-empty-icon">
+                +
+            </div>
+
+            <h4>
+                No hay passkeys registradas
+            </h4>
+
+            <p>
+                Autoriza la primera passkey para
+                que {{ empleado[1] }} pueda identificarse
+                de forma segura.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<section class="admin-section-spacing">
+
+    <a
+        href="{{ url_for(
+            'empleados.gestionar_empleados'
+        ) }}"
+        class="admin-action-button"
+    >
+        ← Volver a empleados
+    </a>
+
+</section>
+
+{% endblock %}

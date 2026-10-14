@@ -59,29 +59,30 @@ def crear_tablas_identidad(
                 REFERENCES empleados(id)
         )
     """)
+
     conexion.execute("""
-    CREATE TABLE IF NOT EXISTS
-    autorizaciones_webauthn (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        CREATE TABLE IF NOT EXISTS
+        autorizaciones_webauthn (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-        empleado_id INTEGER NOT NULL,
+            empleado_id INTEGER NOT NULL,
 
-        token TEXT NOT NULL UNIQUE,
+            token TEXT NOT NULL UNIQUE,
 
-        fecha_creacion TEXT NOT NULL,
+            fecha_creacion TEXT NOT NULL,
 
-        fecha_expiracion TEXT NOT NULL,
+            fecha_expiracion TEXT NOT NULL,
 
-        usado INTEGER NOT NULL DEFAULT 0,
+            usado INTEGER NOT NULL DEFAULT 0,
 
-        fecha_uso TEXT,
+            fecha_uso TEXT,
 
-        challenge TEXT,
+            challenge TEXT,
 
-        FOREIGN KEY (empleado_id)
-            REFERENCES empleados(id)
-    )
-""")
+            FOREIGN KEY (empleado_id)
+                REFERENCES empleados(id)
+        )
+    """)
 
     conexion.execute("""
         CREATE TABLE IF NOT EXISTS
@@ -106,11 +107,18 @@ def crear_tablas_identidad(
 
             origen TEXT NOT NULL,
 
+            challenge TEXT,
+
+            verificado INTEGER NOT NULL DEFAULT 0,
+
+            fecha_verificacion TEXT,
+
+            credential_id TEXT,
+
             FOREIGN KEY (empleado_id)
                 REFERENCES empleados(id)
         )
     """)
-    
 
 
 def migrar_fichajes_identidad(
@@ -155,6 +163,8 @@ def migrar_fichajes_identidad(
             ADD COLUMN credencial_verificada
             INTEGER NOT NULL DEFAULT 0
         """)
+
+
 def migrar_autorizaciones_webauthn(
     conexion,
 ):
@@ -171,7 +181,61 @@ def migrar_autorizaciones_webauthn(
         conexion.execute("""
             ALTER TABLE autorizaciones_webauthn
             ADD COLUMN challenge TEXT
-        """)        
+        """)
+
+
+def migrar_desafios_fichaje(
+    conexion,
+):
+    """
+    Añade a desafios_fichaje los campos
+    necesarios para autenticar un fichaje
+    mediante WebAuthn.
+
+    La migración es idempotente y puede
+    ejecutarse repetidamente.
+    """
+
+    if not columna_existe(
+        conexion,
+        "desafios_fichaje",
+        "challenge",
+    ):
+        conexion.execute("""
+            ALTER TABLE desafios_fichaje
+            ADD COLUMN challenge TEXT
+        """)
+
+    if not columna_existe(
+        conexion,
+        "desafios_fichaje",
+        "verificado",
+    ):
+        conexion.execute("""
+            ALTER TABLE desafios_fichaje
+            ADD COLUMN verificado
+            INTEGER NOT NULL DEFAULT 0
+        """)
+
+    if not columna_existe(
+        conexion,
+        "desafios_fichaje",
+        "fecha_verificacion",
+    ):
+        conexion.execute("""
+            ALTER TABLE desafios_fichaje
+            ADD COLUMN fecha_verificacion TEXT
+        """)
+
+    if not columna_existe(
+        conexion,
+        "desafios_fichaje",
+        "credential_id",
+    ):
+        conexion.execute("""
+            ALTER TABLE desafios_fichaje
+            ADD COLUMN credential_id TEXT
+        """)
 
 
 def inicializar_sistema_identidad():
@@ -193,9 +257,15 @@ def inicializar_sistema_identidad():
         migrar_fichajes_identidad(
             conexion
         )
+
         migrar_autorizaciones_webauthn(
             conexion
         )
+
+        migrar_desafios_fichaje(
+            conexion
+        )
+
         conexion.commit()
 
     except sqlite3.Error:

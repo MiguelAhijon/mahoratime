@@ -50,128 +50,424 @@ def fichar():
     firma = request.form.get("firma", "")
     modalidad = request.form.get("modalidad", "")
 
+    autorizacion_fichaje = request.form.get(
+        "autorizacion_fichaje",
+        "",
+    ).strip()
+
+    # ========================================================
+    # VALIDACIONES BÁSICAS
+    # ========================================================
+
     if not empleado_id:
-        flash("Debes seleccionar un empleado.", "error")
+        flash(
+            "Debes seleccionar un empleado.",
+            "error"
+        )
         return redirect("/")
 
-    if tipo not in ("entrada", "salida"):
-        flash("El tipo de fichaje no es válido.", "error")
+    if tipo not in (
+        "entrada",
+        "salida",
+    ):
+        flash(
+            "El tipo de fichaje no es válido.",
+            "error"
+        )
         return redirect("/")
 
     if not firma:
-        flash("Debes firmar antes de realizar el fichaje.", "error")
+        flash(
+            "Debes firmar antes de realizar el fichaje.",
+            "error"
+        )
+        return redirect("/")
+
+    if not autorizacion_fichaje:
+        flash(
+            "Debes verificar tu identidad con tu passkey "
+            "antes de realizar el fichaje.",
+            "error"
+        )
         return redirect("/")
 
     conexion = conectar_db()
 
-    empleado = conexion.execute("""
-        SELECT id, nombre
-        FROM empleados
-        WHERE id = ?
-        AND activo = 1
-    """, (empleado_id,)).fetchone()
+    try:
+        empleado = conexion.execute("""
+            SELECT
+                id,
+                nombre
+            FROM empleados
+            WHERE id = ?
+            AND activo = 1
+        """, (
+            empleado_id,
+        )).fetchone()
 
-    if not empleado:
-        conexion.close()
-        flash(
-            "El empleado seleccionado no existe o está inactivo.",
-            "error"
-        )
-        return redirect("/")
-
-    ultimo_fichaje = conexion.execute("""
-        SELECT tipo, modalidad
-        FROM fichajes
-        WHERE empleado_id = ?
-        ORDER BY id DESC
-        LIMIT 1
-    """, (empleado_id,)).fetchone()
-
-    if not ultimo_fichaje and tipo == "salida":
-        conexion.close()
-        flash(
-            "No puedes registrar una salida sin una entrada previa.",
-            "error"
-        )
-        return redirect("/")
-
-    if ultimo_fichaje and ultimo_fichaje[0] == tipo:
-        conexion.close()
-
-        if tipo == "entrada":
+        if not empleado:
             flash(
-                "Ya existe una entrada abierta para este empleado.",
-                "error"
-            )
-        else:
-            flash(
-                "No puedes registrar dos salidas consecutivas.",
-                "error"
-            )
-
-        return redirect("/")
-
-    if tipo == "entrada":
-        if modalidad not in ("presencial", "teletrabajo"):
-            conexion.close()
-            flash(
-                "Debes seleccionar si trabajas presencialmente "
-                "o mediante teletrabajo.",
+                "El empleado seleccionado no existe "
+                "o está inactivo.",
                 "error"
             )
             return redirect("/")
-    else:
-        modalidad = ultimo_fichaje[1]
 
-    ahora = datetime.now()
-    fecha = ahora.strftime("%d/%m/%Y")
-    hora = ahora.strftime("%H:%M:%S")
-    fecha_hora = ahora.strftime("%Y-%m-%d %H:%M:%S")
+        # ====================================================
+        # COMPROBACIÓN DE AUTORIZACIÓN WEBAUTHN
+        # ====================================================
 
-    conexion.execute("""
-        INSERT INTO fichajes (
+        desafio = conexion.execute("""
+            SELECT
+                id,
+                empleado_id,
+                tipo,
+                modalidad,
+                fecha_expiracion,
+                usado,
+                origen,
+                verificado,
+                credential_id
+            FROM desafios_fichaje
+            WHERE token = ?
+        """, (
+            autorizacion_fichaje,
+        )).fetchone()
+
+        if not desafio:
+            flash(
+                "La autorización de identidad no existe.",
+                "error"
+            )
+            return redirect("/")
+
+        if desafio[5] == 1:
+            flash(
+                "La autorización de identidad ya ha sido utilizada.",
+                "error"
+            )
+            return redirect("/")
+
+        if desafio[7] != 1:
+            flash(
+                "La identidad del empleado no ha sido verificada.",
+                "error"
+            )
+            return redirect("/")
+
+        if not desafio[8]:
+            flash(
+                "La autorización no contiene una passkey verificada.",
+                "error"
+            )
+            return redirect("/")
+
+        try:
+            fecha_expiracion = datetime.strptime(
+                desafio[4],
+                "%Y-%m-%d %H:%M:%S",
+            )
+        except (
+            TypeError,
+            ValueError,
+        ):
+            flash(
+                "La autorización de identidad no es válida.",
+                "error"
+            )
+            return redirect("/")
+
+        if datetime.now() > fecha_expiracion:
+            flash(
+                "La autorización de identidad ha caducado. "
+                "Vuelve a identificarte.",
+                "error"
+            )
+            return redirect("/")
+
+        try:
+            empleado_id_numero = int(
+                empleado_id
+            )
+        except (
+            TypeError,
+            ValueError,
+        ):
+            flash(
+                "El empleado seleccionado no es válido.",
+                "error"
+            )
+            return redirect("/")
+
+        if desafio[1] != empleado_id_numero:
+            flash(
+                "La autorización no pertenece al empleado "
+                "seleccionado.",
+                "error"
+            )
+            return redirect("/")
+
+        if desafio[2] != tipo:
+            flash(
+                "La autorización no corresponde al tipo "
+                "de fichaje solicitado.",
+                "error"
+            )
+            return redirect("/")
+
+        # Para una entrada, la modalidad también queda
+        # vinculada criptográficamente al flujo autorizado.
+        if tipo == "entrada":
+            if modalidad not in (
+                "presencial",
+                "teletrabajo",
+            ):
+                flash(
+                    "Debes seleccionar si trabajas presencialmente "
+                    "o mediante teletrabajo.",
+                    "error"
+                )
+                return redirect("/")
+
+            if desafio[3] != modalidad:
+                flash(
+                    "La modalidad seleccionada no coincide "
+                    "con la autorización verificada.",
+                    "error"
+                )
+                return redirect("/")
+
+        # ====================================================
+        # REGLAS DE NEGOCIO DEL FICHAJE
+        # ====================================================
+
+        ultimo_fichaje = conexion.execute("""
+            SELECT
+                tipo,
+                modalidad
+            FROM fichajes
+            WHERE empleado_id = ?
+            ORDER BY id DESC
+            LIMIT 1
+        """, (
             empleado_id,
-            tipo,
-            fecha,
-            hora,
-            firma,
-            fecha_hora,
-            modalidad
+        )).fetchone()
+
+        if (
+            not ultimo_fichaje
+            and tipo == "salida"
+        ):
+            flash(
+                "No puedes registrar una salida "
+                "sin una entrada previa.",
+                "error"
+            )
+            return redirect("/")
+
+        if (
+            ultimo_fichaje
+            and ultimo_fichaje[0] == tipo
+        ):
+            if tipo == "entrada":
+                flash(
+                    "Ya existe una entrada abierta "
+                    "para este empleado.",
+                    "error"
+                )
+            else:
+                flash(
+                    "No puedes registrar dos salidas "
+                    "consecutivas.",
+                    "error"
+                )
+
+            return redirect("/")
+
+        if tipo == "salida":
+            modalidad = ultimo_fichaje[1]
+
+        # ====================================================
+        # CREACIÓN ATÓMICA DEL FICHAJE
+        # ====================================================
+
+        ahora = datetime.now()
+
+        fecha = ahora.strftime(
+            "%d/%m/%Y"
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (
-        empleado_id,
-        tipo,
-        fecha,
-        hora,
-        firma,
-        fecha_hora,
-        modalidad,
-    ))
 
-    conexion.commit()
-    conexion.close()
-
-    nombre_empleado = empleado[1]
-
-    if tipo == "entrada":
-        modalidad_texto = (
-            "Teletrabajo"
-            if modalidad == "teletrabajo"
-            else "Presencial"
+        hora = ahora.strftime(
+            "%H:%M:%S"
         )
 
-        flash(
-            f"Entrada de {nombre_empleado} registrada "
-            f"correctamente a las {hora}. "
-            f"Modalidad: {modalidad_texto}.",
-            "exito"
-        )
-    else:
-        flash(
-            f"Salida de {nombre_empleado} registrada "
-            f"correctamente a las {hora}.",
-            "exito"
+        fecha_hora = ahora.strftime(
+            "%Y-%m-%d %H:%M:%S"
         )
 
-    return redirect("/")
+        try:
+            conexion.execute(
+                "BEGIN IMMEDIATE"
+            )
+
+            # Volvemos a comprobar el desafío dentro
+            # de la transacción para impedir reutilizaciones.
+            desafio_actual = conexion.execute("""
+                SELECT
+                    usado,
+                    verificado,
+                    fecha_expiracion
+                FROM desafios_fichaje
+                WHERE id = ?
+            """, (
+                desafio[0],
+            )).fetchone()
+
+            if not desafio_actual:
+                conexion.rollback()
+
+                flash(
+                    "La autorización de identidad "
+                    "ya no existe.",
+                    "error"
+                )
+
+                return redirect("/")
+
+            if desafio_actual[0] == 1:
+                conexion.rollback()
+
+                flash(
+                    "La autorización de identidad "
+                    "ya ha sido utilizada.",
+                    "error"
+                )
+
+                return redirect("/")
+
+            if desafio_actual[1] != 1:
+                conexion.rollback()
+
+                flash(
+                    "La identidad del empleado "
+                    "no está verificada.",
+                    "error"
+                )
+
+                return redirect("/")
+
+            try:
+                expiracion_actual = datetime.strptime(
+                    desafio_actual[2],
+                    "%Y-%m-%d %H:%M:%S",
+                )
+            except (
+                TypeError,
+                ValueError,
+            ):
+                conexion.rollback()
+
+                flash(
+                    "La autorización de identidad "
+                    "no es válida.",
+                    "error"
+                )
+
+                return redirect("/")
+
+            if datetime.now() > expiracion_actual:
+                conexion.rollback()
+
+                flash(
+                    "La autorización de identidad "
+                    "ha caducado.",
+                    "error"
+                )
+
+                return redirect("/")
+
+            # Consumimos primero el desafío dentro
+            # de la misma transacción.
+            cursor = conexion.execute("""
+                UPDATE desafios_fichaje
+                SET
+                    usado = 1,
+                    fecha_uso = ?
+                WHERE id = ?
+                AND usado = 0
+                AND verificado = 1
+            """, (
+                fecha_hora,
+                desafio[0],
+            ))
+
+            if cursor.rowcount != 1:
+                conexion.rollback()
+
+                flash(
+                    "La autorización de identidad "
+                    "ya no puede utilizarse.",
+                    "error"
+                )
+
+                return redirect("/")
+
+            conexion.execute("""
+                INSERT INTO fichajes (
+                    empleado_id,
+                    tipo,
+                    fecha,
+                    hora,
+                    firma,
+                    fecha_hora,
+                    modalidad,
+                    metodo_autenticacion,
+                    origen_fichaje,
+                    credencial_verificada
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                empleado_id,
+                tipo,
+                fecha,
+                hora,
+                firma,
+                fecha_hora,
+                modalidad,
+                "webauthn",
+                desafio[6],
+                1,
+            ))
+
+            conexion.commit()
+
+        except Exception:
+            conexion.rollback()
+            raise
+
+        nombre_empleado = empleado[1]
+
+        if tipo == "entrada":
+            modalidad_texto = (
+                "Teletrabajo"
+                if modalidad == "teletrabajo"
+                else "Presencial"
+            )
+
+            flash(
+                f"Entrada de {nombre_empleado} registrada "
+                f"correctamente a las {hora}. "
+                f"Modalidad: {modalidad_texto}.",
+                "exito"
+            )
+
+        else:
+            flash(
+                f"Salida de {nombre_empleado} registrada "
+                f"correctamente a las {hora}.",
+                "exito"
+            )
+
+        return redirect("/")
+
+    finally:
+        conexion.close()
