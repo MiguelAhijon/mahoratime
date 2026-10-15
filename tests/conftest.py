@@ -68,6 +68,13 @@ def app(tmp_path):
         testing=True
     )
 
+    # Los tests WebAuthn deben ser independientes del dominio
+    # configurado en el .env para desarrollo o producción.
+    app.config["WEBAUTHN_RP_ID"] = "localhost"
+    app.config["WEBAUTHN_RP_NAME"] = "MAIS Control Horario"
+    app.config["WEBAUTHN_ORIGIN"] = "http://localhost:5000"
+    app.config["PUBLIC_BASE_URL"] = "http://localhost:5000"
+
     app.config[
         "DATABASE_PATH"
     ] = ruta_db_test

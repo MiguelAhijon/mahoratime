@@ -1,0 +1,531 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+    Autorizar fichaje | MAIS
+{% endblock %}
+
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/fichaje.css') }}"
+>
+{% endblock %}
+
+
+{% block body_class %}
+fichaje-body
+{% endblock %}
+
+
+{% block body %}
+
+<div class="fichaje-page">
+
+    <!-- =====================================================
+         CABECERA
+         ===================================================== -->
+
+    <header class="fichaje-header">
+
+        <div class="fichaje-brand">
+
+            <img
+                src="{{ url_for('static', filename='img/logo-mais.jpg') }}"
+                alt="MAIS Informática"
+                class="fichaje-logo"
+            >
+
+            <div class="fichaje-producto">
+                <span class="producto-dot"></span>
+                <span>Control Horario</span>
+            </div>
+
+        </div>
+
+
+        <div class="fichaje-header-right">
+
+            <div class="sistema-activo">
+                <span class="sistema-activo-dot"></span>
+                Verificación segura
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         CONTENIDO
+         ===================================================== -->
+
+    <main class="fichaje-main">
+
+
+        <!-- =================================================
+             INFORMACIÓN
+             ================================================= -->
+
+        <section class="fichaje-hero">
+
+            <div class="hero-contenido">
+
+                <span class="hero-eyebrow">
+                    <span></span>
+                    Identidad digital
+                </span>
+
+
+                <h1>
+                    Confirma tu<br>
+                    <span>identidad.</span>
+                </h1>
+
+
+                <p class="hero-descripcion">
+                    Esta solicitud se ha iniciado desde
+                    el terminal compartido de control horario.
+                    Confirma tu identidad mediante tu passkey
+                    para autorizar el fichaje.
+                </p>
+
+
+                <div class="hero-info">
+
+                    <div class="hero-info-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
+                            ></path>
+
+                            <path
+                                d="m9 12 2 2 4-4"
+                            ></path>
+                        </svg>
+
+                    </div>
+
+
+                    <div>
+
+                        <strong>
+                            Verificación mediante passkey
+                        </strong>
+
+                        <span>
+                            Tu PIN, huella o biometría no se
+                            envían al sistema de control horario.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             AUTORIZACIÓN
+             ================================================= -->
+
+        <section class="fichaje-terminal">
+
+            <div class="terminal-card">
+
+                <div class="terminal-header">
+
+                    <div>
+
+                        <span class="terminal-step">
+                            Solicitud de fichaje
+                        </span>
+
+                        <h2>
+                            {{ empleado_nombre }}
+                        </h2>
+
+                        <p>
+                            Revisa la operación antes
+                            de confirmar tu identidad.
+                        </p>
+
+                    </div>
+
+
+                    <div
+                        id="estadoAutorizacion"
+                        class="terminal-status"
+                    >
+                        <span></span>
+
+                        {% if ya_verificado %}
+                            Verificado
+                        {% else %}
+                            Pendiente
+                        {% endif %}
+                    </div>
+
+                </div>
+
+
+                <div class="fichaje-form">
+
+
+                    <!-- =====================================
+                         CSRF
+                         ===================================== -->
+
+                    <input
+                        type="hidden"
+                        id="csrfTokenAutorizacion"
+                        value="{{ csrf_token() }}"
+                    >
+
+
+                    <!-- =====================================
+                         TOKEN
+                         ===================================== -->
+
+                    <input
+                        type="hidden"
+                        id="tokenAutorizacion"
+                        value="{{ token }}"
+                    >
+
+
+                    <!-- =====================================
+                         INFORMACIÓN DEL EMPLEADO
+                         ===================================== -->
+
+                    <div class="estado-empleado">
+
+                        <div class="estado-empleado-icono">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="12"
+                                    cy="8"
+                                    r="4"
+                                ></circle>
+
+                                <path
+                                    d="M4 21a8 8 0 0 1 16 0"
+                                ></path>
+                            </svg>
+
+                        </div>
+
+
+                        <div class="estado-empleado-contenido">
+
+                            <span class="estado-empleado-label">
+                                Empleado
+                            </span>
+
+                            <p>
+                                {{ empleado_nombre }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         OPERACIÓN
+                         ===================================== -->
+
+                    <div class="campo">
+
+                        <div class="campo-label">
+
+                            <span>
+                                Operación solicitada
+                            </span>
+
+                            <span>
+                                01
+                            </span>
+
+                        </div>
+
+
+                        <div class="hero-info">
+
+                            <div class="hero-info-icon">
+
+                                {% if tipo == "entrada" %}
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M5 12h14"></path>
+
+                                        <path
+                                            d="m13 6 6 6-6 6"
+                                        ></path>
+                                    </svg>
+
+                                {% else %}
+
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M19 12H5"></path>
+
+                                        <path
+                                            d="m11 18-6-6 6-6"
+                                        ></path>
+                                    </svg>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+                                    {% if tipo == "entrada" %}
+                                        Fichar entrada
+                                    {% else %}
+                                        Fichar salida
+                                    {% endif %}
+                                </strong>
+
+
+                                <span>
+                                    {% if tipo == "entrada" %}
+
+                                        {% if modalidad == "teletrabajo" %}
+                                            Modalidad: Teletrabajo
+                                        {% else %}
+                                            Modalidad: Presencial
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        Cierre de la jornada actual
+
+                                    {% endif %}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         SEGURIDAD
+                         ===================================== -->
+
+                    <div class="campo">
+
+                        <div class="campo-label">
+
+                            <span>
+                                Verificación
+                            </span>
+
+                            <span>
+                                02
+                            </span>
+
+                        </div>
+
+
+                        <p class="firma-ayuda">
+                            Utiliza la passkey registrada para
+                            {{ empleado_nombre }}. El dispositivo
+                            podrá solicitar huella, reconocimiento
+                            facial o PIN según su configuración.
+                        </p>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         MENSAJE
+                         ===================================== -->
+
+                    <div
+                        id="mensajeAutorizacion"
+                        class="estado-empleado"
+                        hidden
+                    >
+
+                        <div class="estado-empleado-contenido">
+
+                            <span
+                                id="tituloMensajeAutorizacion"
+                                class="estado-empleado-label"
+                            >
+                                Estado
+                            </span>
+
+                            <p id="textoMensajeAutorizacion"></p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         BOTÓN WEBAUTHN
+                         ===================================== -->
+
+                    {% if not ya_verificado %}
+
+                        <button
+                            type="button"
+                            id="botonVerificarPasskey"
+                            class="entrada"
+                        >
+
+                            <span class="boton-fichaje-icono">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M12 2a5 5 0 0 0-5 5v3"
+                                    ></path>
+
+                                    <path
+                                        d="M17 10V7a5 5 0 0 0-10 0"
+                                    ></path>
+
+                                    <rect
+                                        x="5"
+                                        y="10"
+                                        width="14"
+                                        height="11"
+                                        rx="2"
+                                    ></rect>
+
+                                    <path
+                                        d="M12 14v3"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <span class="boton-fichaje-texto">
+
+                                <strong>
+                                    Verificar con passkey
+                                </strong>
+
+                                <small>
+                                    Confirma tu identidad
+                                </small>
+
+                            </span>
+
+                        </button>
+
+                    {% else %}
+
+                        <div class="hero-info">
+
+                            <div class="hero-info-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                    ></circle>
+
+                                    <path
+                                        d="m8 12 3 3 5-6"
+                                    ></path>
+                                </svg>
+
+                            </div>
+
+
+                            <div>
+
+                                <strong>
+                                    Identidad ya verificada
+                                </strong>
+
+                                <span>
+                                    Puedes volver al terminal.
+                                    El proceso continuará
+                                    automáticamente.
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         PIE
+         ===================================================== -->
+
+    <footer class="fichaje-footer">
+
+        <span>
+            © MAIS Informática
+        </span>
+
+        <span class="fichaje-footer-separador"></span>
+
+        <span>
+            Autorización segura
+        </span>
+
+        <span class="fichaje-footer-separador"></span>
+
+        <span class="footer-secure">
+            <span></span>
+            Passkey
+        </span>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script
+    src="{{ url_for('static', filename='js/autorizar_terminal.js') }}"
+></script>
+
+{% endblock %}

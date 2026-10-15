@@ -23,7 +23,7 @@ from backend.routes.incidencias import incidencias_bp
 from backend.routes.informes import informes_bp
 from backend.routes.jornadas import jornadas_bp
 from backend.routes.webauthn import webauthn_bp
-
+from backend.routes.terminal import terminal_bp
 from backend.services.backup_service import (
     ejecutar_backup_automatico,
 )
@@ -151,7 +151,9 @@ def create_app(testing=False):
     app.register_blueprint(
         webauthn_bp
     )
-
+    app.register_blueprint(
+    terminal_bp
+    )
     # ------------------------------------------
     # MANEJADORES GLOBALES DE ERRORES
     # ------------------------------------------

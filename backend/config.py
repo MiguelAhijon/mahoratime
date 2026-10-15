@@ -12,12 +12,46 @@ class Config:
             "No se ha configurado la variable de entorno SECRET_KEY."
         )
 
-    # Seguridad de las cookies de sesión.
+    # ---------------------------------------------------------
+    # WEBAUTHN
+    # ---------------------------------------------------------
+
+    WEBAUTHN_RP_ID = os.environ.get(
+        "WEBAUTHN_RP_ID",
+        "localhost",
+    )
+
+    WEBAUTHN_RP_NAME = os.environ.get(
+        "WEBAUTHN_RP_NAME",
+        "MAIS Control Horario",
+    )
+
+    WEBAUTHN_ORIGIN = os.environ.get(
+        "WEBAUTHN_ORIGIN",
+        "http://localhost:5000",
+    )
+
+    # URL pública desde la que el móvil accede al sistema.
+    #
+    # En desarrollo normal será localhost.
+    # Durante la prueba móvil será el túnel HTTPS.
+    # En producción será el dominio definitivo.
+
+    PUBLIC_BASE_URL = os.environ.get(
+        "PUBLIC_BASE_URL",
+        "http://localhost:5000",
+    ).rstrip("/")
+
+    # ---------------------------------------------------------
+    # SESIÓN
+    # ---------------------------------------------------------
+
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    # Duración máxima de una sesión permanente.
-    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+    PERMANENT_SESSION_LIFETIME = timedelta(
+        hours=8
+    )
 
 
 class DevelopmentConfig(Config):
@@ -25,7 +59,8 @@ class DevelopmentConfig(Config):
 
     DEBUG = True
 
-    # En localhost trabajamos mediante HTTP.
+    # Flask sigue funcionando internamente mediante HTTP.
+    # Cloudflare proporciona HTTPS hacia el exterior.
     SESSION_COOKIE_SECURE = False
 
 
@@ -34,6 +69,4 @@ class ProductionConfig(Config):
 
     DEBUG = False
 
-    # En producción esta opción debe utilizarse cuando
-    # la aplicación esté servida mediante HTTPS.
     SESSION_COOKIE_SECURE = True

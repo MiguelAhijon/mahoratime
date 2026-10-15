@@ -467,6 +467,9 @@ def fichar():
                 "exito"
             )
 
+        if desafio[6] == "terminal":
+            return redirect("/terminal")
+
         return redirect("/")
 
     finally:

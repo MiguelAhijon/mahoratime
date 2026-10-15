@@ -1,0 +1,763 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+    Terminal compartido | MAIS
+{% endblock %}
+
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/fichaje.css') }}"
+>
+{% endblock %}
+
+
+{% block body_class %}
+fichaje-body
+{% endblock %}
+
+
+{% block body %}
+
+<div class="fichaje-page">
+
+    <!-- =====================================================
+         CABECERA
+         ===================================================== -->
+
+    <header class="fichaje-header">
+
+        <a
+            href="{{ url_for('fichajes.inicio') }}"
+            class="fichaje-brand"
+            aria-label="MAIS Informática"
+        >
+
+            <img
+                src="{{ url_for('static', filename='img/logo-mais.jpg') }}"
+                alt="MAIS Informática"
+                class="fichaje-logo"
+            >
+
+            <div class="fichaje-producto">
+                <span class="producto-dot"></span>
+                <span>Control Horario</span>
+            </div>
+
+        </a>
+
+
+        <div class="fichaje-header-right">
+
+            <div class="sistema-activo">
+                <span class="sistema-activo-dot"></span>
+                Terminal compartido
+            </div>
+
+            <a
+                href="{{ url_for('fichajes.inicio') }}"
+                class="acceso-admin-link"
+            >
+                Fichaje personal
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         CONTENIDO
+         ===================================================== -->
+
+    <main class="fichaje-main">
+
+
+        <!-- =================================================
+             INFORMACIÓN
+             ================================================= -->
+
+        <section class="fichaje-hero">
+
+            <div class="hero-contenido">
+
+                <span class="hero-eyebrow">
+                    <span></span>
+                    Terminal seguro
+                </span>
+
+                <h1>
+                    Ficha desde<br>
+                    <span>tu móvil.</span>
+                </h1>
+
+                <p class="hero-descripcion">
+                    Inicia el fichaje en este terminal y
+                    verifica tu identidad desde tu dispositivo
+                    personal mediante una passkey.
+                </p>
+
+
+                <div class="reloj-premium">
+
+                    <div class="reloj-superior">
+
+                        <span class="reloj-live">
+                            <span></span>
+                            En directo
+                        </span>
+
+                        <span class="reloj-zona">
+                            Hora local
+                        </span>
+
+                    </div>
+
+                    <h2
+                        id="hora"
+                        class="reloj-hora"
+                    ></h2>
+
+                    <p
+                        id="fecha"
+                        class="reloj-fecha"
+                    ></p>
+
+                </div>
+
+
+                <div class="hero-info">
+
+                    <div class="hero-info-icon">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
+                            ></path>
+
+                            <path
+                                d="m9 12 2 2 4-4"
+                            ></path>
+                        </svg>
+
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Verificación desde tu dispositivo
+                        </strong>
+
+                        <span>
+                            El QR será temporal y la identidad
+                            deberá confirmarse mediante passkey.
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             TERMINAL
+             ================================================= -->
+
+        <section class="fichaje-terminal">
+
+            <div class="terminal-card">
+
+                <!-- =========================================
+                     CABECERA DEL TERMINAL
+                     ========================================= -->
+
+                <div class="terminal-header">
+
+                    <div>
+
+                        <span class="terminal-step">
+                            Terminal compartido
+                        </span>
+
+                        <h2>
+                            Iniciar fichaje
+                        </h2>
+
+                        <p>
+                            Selecciona tus datos para generar
+                            una autorización temporal.
+                        </p>
+
+                    </div>
+
+                    <div class="terminal-status">
+                        <span></span>
+                        Listo
+                    </div>
+
+                </div>
+
+
+                <!-- =========================================
+                     FORMULARIO
+                     ========================================= -->
+
+                <div class="fichaje-form">
+
+
+                    <!-- =====================================
+                         CSRF
+                         ===================================== -->
+
+                    <input
+                        type="hidden"
+                        id="csrfTokenTerminal"
+                        value="{{ csrf_token() }}"
+                    >
+
+
+                    <!-- =====================================
+                         EMPLEADO
+                         ===================================== -->
+
+                    <div class="campo">
+
+                        <div class="campo-label">
+
+                            <label for="empleadoTerminal">
+                                Empleado
+                            </label>
+
+                            <span>
+                                01
+                            </span>
+
+                        </div>
+
+
+                        <div class="select-wrapper">
+
+                            <span class="input-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="8"
+                                        r="4"
+                                    ></circle>
+
+                                    <path
+                                        d="M4 21a8 8 0 0 1 16 0"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <select
+                                id="empleadoTerminal"
+                                required
+                            >
+
+                                <option value="">
+                                    Selecciona tu nombre
+                                </option>
+
+                                {% for empleado in empleados %}
+
+                                    <option
+                                        value="{{ empleado[0] }}"
+                                        data-ultimo-tipo="{{ empleado[2] or '' }}"
+                                        data-modalidad="{{ empleado[3] or '' }}"
+                                    >
+                                        {{ empleado[1] }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         ESTADO ACTUAL
+                         ===================================== -->
+
+                    <div
+                        id="estadoEmpleadoTerminal"
+                        class="estado-empleado"
+                        hidden
+                    >
+
+                        <div class="estado-empleado-icono">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="9"
+                                ></circle>
+
+                                <path
+                                    d="M12 7v5l3 2"
+                                ></path>
+                            </svg>
+
+                        </div>
+
+
+                        <div class="estado-empleado-contenido">
+
+                            <span class="estado-empleado-label">
+                                Estado actual
+                            </span>
+
+                            <p id="textoEstadoTerminal"></p>
+
+                        </div>
+
+
+                        <span class="estado-live">
+                            <span></span>
+                            Actual
+                        </span>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         MODALIDAD
+                         ===================================== -->
+
+                    <div
+                        class="campo"
+                        id="campoModalidadTerminal"
+                    >
+
+                        <div class="campo-label">
+
+                            <label for="modalidadTerminal">
+                                Modalidad de trabajo
+                            </label>
+
+                            <span>
+                                02
+                            </span>
+
+                        </div>
+
+
+                        <div class="select-wrapper">
+
+                            <span class="input-icon">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M3 21h18"></path>
+
+                                    <path
+                                        d="M6 21V7l6-4 6 4v14"
+                                    ></path>
+
+                                    <path d="M9 10h1"></path>
+                                    <path d="M14 10h1"></path>
+                                </svg>
+
+                            </span>
+
+
+                            <select id="modalidadTerminal">
+
+                                <option value="">
+                                    Selecciona una modalidad
+                                </option>
+
+                                <option value="presencial">
+                                    Presencial
+                                </option>
+
+                                <option value="teletrabajo">
+                                    Teletrabajo
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         FIRMA
+                         ===================================== -->
+
+                    <div class="firma">
+
+                        <div class="firma-header">
+
+                            <div>
+
+                                <div class="campo-label firma-label">
+
+                                    <label class="firma-titulo">
+                                        Firma del empleado
+                                    </label>
+
+                                    <span>
+                                        03
+                                    </span>
+
+                                </div>
+
+                                <p class="firma-ayuda">
+                                    Firma dentro del área antes
+                                    de generar la autorización
+                                    mediante QR.
+                                </p>
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                id="borrarFirmaTerminal"
+                                class="boton-borrar-firma"
+                            >
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M3 6h18"></path>
+                                    <path d="M8 6V4h8v2"></path>
+
+                                    <path
+                                        d="M19 6l-1 14H6L5 6"
+                                    ></path>
+                                </svg>
+
+                                Borrar
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="firma-canvas-wrapper">
+
+                            <canvas
+                                id="canvasFirmaTerminal"
+                                width="430"
+                                height="160"
+                            ></canvas>
+
+
+                            <div
+                                class="firma-placeholder"
+                                id="placeholderFirmaTerminal"
+                            >
+
+                                <span class="firma-linea"></span>
+
+                                <span>
+                                    Firma aquí
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <input
+                            type="hidden"
+                            id="firmaDatosTerminal"
+                        >
+
+                    </div>
+
+
+                    <!-- =====================================
+                         MOVIMIENTO
+                         ===================================== -->
+
+                    <div class="acciones-label">
+
+                        <span>
+                            04
+                        </span>
+
+                        <p>
+                            Selecciona el movimiento
+                        </p>
+
+                    </div>
+
+
+                    <div class="botones-fichaje">
+
+                        <!-- ENTRADA -->
+
+                        <button
+                            class="entrada"
+                            id="botonEntradaTerminal"
+                            type="button"
+                            disabled
+                        >
+
+                            <span class="boton-fichaje-icono">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M5 12h14"></path>
+
+                                    <path
+                                        d="m13 6 6 6-6 6"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <span class="boton-fichaje-texto">
+
+                                <strong>
+                                    Fichar entrada
+                                </strong>
+
+                                <small>
+                                    Generar QR seguro
+                                </small>
+
+                            </span>
+
+                        </button>
+
+
+                        <!-- SALIDA -->
+
+                        <button
+                            class="salida"
+                            id="botonSalidaTerminal"
+                            type="button"
+                            disabled
+                        >
+
+                            <span class="boton-fichaje-icono">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M19 12H5"></path>
+
+                                    <path
+                                        d="m11 18-6-6 6-6"
+                                    ></path>
+                                </svg>
+
+                            </span>
+
+
+                            <span class="boton-fichaje-texto">
+
+                                <strong>
+                                    Fichar salida
+                                </strong>
+
+                                <small>
+                                    Generar QR seguro
+                                </small>
+
+                            </span>
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- =====================================
+                         PANEL DE AUTORIZACIÓN QR
+                         ===================================== -->
+
+                    <div
+                        id="panelQrTerminal"
+                        class="terminal-qr-panel"
+                        hidden
+                    >
+
+                        <!-- CABECERA QR -->
+
+                        <div class="terminal-qr-header">
+
+                            <div>
+
+                                <span class="terminal-step">
+                                    Verificación de identidad
+                                </span>
+
+                                <h3>
+                                    Escanea el código con tu móvil
+                                </h3>
+
+                                <p id="textoQrTerminal">
+                                    Esperando verificación...
+                                </p>
+
+                            </div>
+
+
+                            <div
+                                id="estadoQrTerminal"
+                                class="terminal-status"
+                            >
+                                <span></span>
+                                Esperando
+                            </div>
+
+                        </div>
+
+
+                        <!-- CONTENIDO QR -->
+
+                        <div class="terminal-qr-contenido">
+
+
+                            <!-- CÓDIGO QR -->
+
+                            <div class="terminal-qr-imagen">
+
+                                <img
+                                    id="imagenQrTerminal"
+                                    src=""
+                                    alt="Código QR de autorización"
+                                >
+
+                            </div>
+
+
+                            <!-- INFORMACIÓN -->
+
+                            <div class="terminal-qr-info">
+
+                                <span class="terminal-qr-empleado">
+
+                                    <strong
+                                        id="nombreQrTerminal"
+                                    ></strong>
+
+                                </span>
+
+
+                                <span
+                                    id="movimientoQrTerminal"
+                                ></span>
+
+
+                                <div class="terminal-qr-tiempo">
+
+                                    <span>
+                                        Tiempo restante
+                                    </span>
+
+                                    <strong
+                                        id="contadorQrTerminal"
+                                    >
+                                        03:00
+                                    </strong>
+
+                                </div>
+
+
+                                <p>
+                                    Abre el código QR desde tu
+                                    dispositivo personal para
+                                    verificar tu identidad
+                                    mediante passkey.
+                                </p>
+
+
+                                <button
+                                    type="button"
+                                    id="cancelarQrTerminal"
+                                    class="boton-borrar-firma"
+                                >
+                                    Cancelar
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         PIE
+         ===================================================== -->
+
+    <footer class="fichaje-footer">
+
+        <span>
+            © MAIS Informática
+        </span>
+
+        <span class="fichaje-footer-separador"></span>
+
+        <span>
+            Terminal compartido
+        </span>
+
+        <span class="fichaje-footer-separador"></span>
+
+        <span class="footer-secure">
+            <span></span>
+            Sistema activo
+        </span>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script
+    src="{{ url_for('static', filename='js/reloj.js') }}"
+></script>
+
+<script
+    src="{{ url_for('static', filename='js/terminal.js') }}"
+></script>
+
+{% endblock %}
