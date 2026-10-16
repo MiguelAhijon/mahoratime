@@ -146,7 +146,7 @@ def test_sin_entradas_no_hay_incidencias(app):
     with app.app_context():
 
         incidencias = (
-            obtener_jornadas_abiertas()
+            obtener_jornadas_abiertas(1)
         )
 
     assert incidencias == []
@@ -168,7 +168,7 @@ def test_detecta_jornada_abierta(
     with app.app_context():
 
         incidencias = (
-            obtener_jornadas_abiertas()
+            obtener_jornadas_abiertas(1)
         )
 
     assert len(incidencias) == 1
@@ -240,7 +240,7 @@ def test_salida_cierra_incidencia(
     with app.app_context():
 
         incidencias = (
-            obtener_jornadas_abiertas()
+            obtener_jornadas_abiertas(1)
         )
 
     assert incidencias == []
@@ -269,6 +269,7 @@ def test_rechaza_fecha_u_hora_vacia(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                            empresa_id=1,
                 fecha_salida="",
                 hora_salida="",
                 motivo=(
@@ -319,6 +320,7 @@ def test_rechaza_motivo_vacio(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                empresa_id=1,
                 fecha_salida=salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -366,6 +368,7 @@ def test_rechaza_motivo_demasiado_corto(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                empresa_id=1,
                 fecha_salida=salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -401,6 +404,7 @@ def test_rechaza_fecha_invalida(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                                empresa_id=1,
                 fecha_salida="2026-99-99",
                 hora_salida="15:00",
                 motivo=(
@@ -434,6 +438,7 @@ def test_rechaza_entrada_inexistente(app):
             cerrar_jornada_manualmente(
                 fichaje_id=99999,
                 administrador_id=1,
+                            empresa_id=1,
                 fecha_salida=salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -450,8 +455,9 @@ def test_rechaza_entrada_inexistente(app):
     assert correcto is False
 
     assert mensaje == (
-        "La entrada indicada no existe."
-    )
+    "La entrada indicada no existe "
+    "o no pertenece a tu empresa."
+)
 
 
 def test_rechaza_jornada_que_ya_no_esta_abierta(
@@ -523,6 +529,7 @@ def test_rechaza_jornada_que_ya_no_esta_abierta(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                empresa_id=1,
                 fecha_salida=nueva_salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -573,6 +580,7 @@ def test_rechaza_salida_anterior_a_entrada(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                empresa_id=1,
                 fecha_salida=salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -623,6 +631,7 @@ def test_rechaza_salida_en_el_futuro(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                                empresa_id=1,
                 fecha_salida=salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -673,6 +682,7 @@ def test_rechaza_jornada_superior_24_horas(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                                empresa_id=1,
                 fecha_salida=salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -732,6 +742,7 @@ def test_cierra_jornada_manualmente(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                                empresa_id=1,
                 fecha_salida=salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -815,6 +826,7 @@ def test_cierre_manual_genera_auditoria(
             cerrar_jornada_manualmente(
                 fichaje_id=fichaje_id,
                 administrador_id=1,
+                                empresa_id=1,
                 fecha_salida=salida.strftime(
                     "%Y-%m-%d"
                 ),
@@ -890,6 +902,7 @@ def test_historial_correcciones(
         cerrar_jornada_manualmente(
             fichaje_id=fichaje_id,
             administrador_id=1,
+                            empresa_id=1,
             fecha_salida=salida.strftime(
                 "%Y-%m-%d"
             ),
@@ -900,7 +913,7 @@ def test_historial_correcciones(
         )
 
         historial = (
-            obtener_historial_correcciones()
+            obtener_historial_correcciones(1)
         )
 
     assert len(historial) == 1

@@ -1,22 +1,45 @@
 from datetime import datetime, timedelta
 
-from flask import Blueprint, redirect, render_template, request, session
+from flask import (
+    Blueprint,
+    redirect,
+    render_template,
+    request,
+    session,
+)
 
 from backend.database import conectar_db
 from backend.services.jornadas_service import calcular_jornadas
 
 
-admin_bp = Blueprint("admin", __name__)
+admin_bp = Blueprint(
+    "admin",
+    __name__,
+)
 
 
 def requiere_admin():
-    """Comprueba que exista una sesión de administrador activa."""
-    return "admin_id" in session
+    """
+    Comprueba que exista una sesión
+    de administrador vinculada a una empresa.
+    """
+
+    return (
+        "admin_id" in session
+        and "empresa_id" in session
+    )
 
 
 def formatear_duracion(segundos):
-    """Convierte segundos a un texto legible de horas y minutos."""
-    segundos = max(0, int(segundos))
+    """
+    Convierte segundos a un texto legible
+    de horas y minutos.
+    """
+
+    segundos = max(
+        0,
+        int(segundos),
+    )
 
     horas = segundos // 3600
     minutos = (segundos % 3600) // 60
@@ -26,9 +49,18 @@ def formatear_duracion(segundos):
 
 @admin_bp.route("/admin")
 def panel_admin():
-    """Dashboard principal del área de administración."""
+    """
+    Dashboard principal del área de administración.
+
+    Todos los datos mostrados pertenecen
+    exclusivamente a la empresa del
+    administrador autenticado.
+    """
+
     if not requiere_admin():
         return redirect("/admin/login")
+
+    empresa_id = session["empresa_id"]
 
     conexion = conectar_db()
 
@@ -39,10 +71,20 @@ def panel_admin():
     # PERIODO DE LA GRÁFICA
     # =====================================================
 
-    periodos_permitidos = {7, 14, 30}
+    periodos_permitidos = {
+        7,
+        14,
+        30,
+    }
 
     try:
-        periodo_dias = int(request.args.get("periodo", 7))
+        periodo_dias = int(
+            request.args.get(
+                "periodo",
+                7,
+            )
+        )
+
     except (TypeError, ValueError):
         periodo_dias = 7
 
@@ -51,10 +93,16 @@ def panel_admin():
 
     fecha_inicio = (
         ahora.date()
-        - timedelta(days=periodo_dias - 1)
+        - timedelta(
+            days=periodo_dias - 1
+        )
     )
 
-    fecha_inicio_iso = fecha_inicio.strftime("%Y-%m-%d")
+    fecha_inicio_iso = (
+        fecha_inicio.strftime(
+            "%Y-%m-%d"
+        )
+    )
 
     # =====================================================
     # EMPLEADOS
@@ -63,46 +111,76 @@ def panel_admin():
     total_empleados = conexion.execute("""
         SELECT COUNT(*)
         FROM empleados
-    """).fetchone()[0]
+        WHERE empresa_id = ?
+    """, (
+        empresa_id,
+    )).fetchone()[0]
 
     empleados_activos = conexion.execute("""
         SELECT COUNT(*)
         FROM empleados
-        WHERE activo = 1
-    """).fetchone()[0]
+        WHERE empresa_id = ?
+          AND activo = 1
+    """, (
+        empresa_id,
+    )).fetchone()[0]
 
     # =====================================================
     # FICHAJES DE HOY
-    #
-    # IMPORTANTE:
-    # fecha_hora -> YYYY-MM-DD HH:MM:SS
-    # fecha      -> DD/MM/YYYY
-    #
-    # Para cálculos utilizamos fecha_hora.
     # =====================================================
 
     fichajes_hoy = conexion.execute("""
         SELECT COUNT(*)
-        FROM fichajes
-        WHERE fecha_hora IS NOT NULL
-          AND substr(fecha_hora, 1, 10) = ?
-    """, (hoy_iso,)).fetchone()[0]
+        FROM fichajes f
+        JOIN empleados e
+            ON e.id = f.empleado_id
+        WHERE e.empresa_id = ?
+          AND f.fecha_hora IS NOT NULL
+          AND substr(
+                f.fecha_hora,
+                1,
+                10
+              ) = ?
+    """, (
+        empresa_id,
+        hoy_iso,
+    )).fetchone()[0]
 
     entradas_hoy = conexion.execute("""
         SELECT COUNT(*)
-        FROM fichajes
-        WHERE fecha_hora IS NOT NULL
-          AND substr(fecha_hora, 1, 10) = ?
-          AND tipo = 'entrada'
-    """, (hoy_iso,)).fetchone()[0]
+        FROM fichajes f
+        JOIN empleados e
+            ON e.id = f.empleado_id
+        WHERE e.empresa_id = ?
+          AND f.fecha_hora IS NOT NULL
+          AND substr(
+                f.fecha_hora,
+                1,
+                10
+              ) = ?
+          AND f.tipo = 'entrada'
+    """, (
+        empresa_id,
+        hoy_iso,
+    )).fetchone()[0]
 
     salidas_hoy = conexion.execute("""
         SELECT COUNT(*)
-        FROM fichajes
-        WHERE fecha_hora IS NOT NULL
-          AND substr(fecha_hora, 1, 10) = ?
-          AND tipo = 'salida'
-    """, (hoy_iso,)).fetchone()[0]
+        FROM fichajes f
+        JOIN empleados e
+            ON e.id = f.empleado_id
+        WHERE e.empresa_id = ?
+          AND f.fecha_hora IS NOT NULL
+          AND substr(
+                f.fecha_hora,
+                1,
+                10
+              ) = ?
+          AND f.tipo = 'salida'
+    """, (
+        empresa_id,
+        hoy_iso,
+    )).fetchone()[0]
 
     # =====================================================
     # EMPLEADOS TRABAJANDO AHORA
@@ -115,7 +193,9 @@ def panel_admin():
             f.hora,
             f.modalidad,
             f.fecha_hora
+
         FROM empleados e
+
         JOIN fichajes f
             ON f.id = (
                 SELECT f2.id
@@ -124,10 +204,16 @@ def panel_admin():
                 ORDER BY f2.id DESC
                 LIMIT 1
             )
-        WHERE e.activo = 1
+
+        WHERE e.empresa_id = ?
+          AND e.activo = 1
           AND f.tipo = 'entrada'
-        ORDER BY f.fecha_hora ASC
-    """).fetchall()
+
+        ORDER BY
+            f.fecha_hora ASC
+    """, (
+        empresa_id,
+    )).fetchall()
 
     trabajadores_actuales = len(
         empleados_trabajando
@@ -147,12 +233,20 @@ def panel_admin():
             f.hora,
             f.fecha_hora,
             f.modalidad
+
         FROM fichajes f
+
         JOIN empleados e
             ON f.empleado_id = e.id
+
         WHERE f.fecha_hora IS NOT NULL
-        ORDER BY f.id ASC
-    """).fetchall()
+          AND e.empresa_id = ?
+
+        ORDER BY
+            f.id ASC
+    """, (
+        empresa_id,
+    )).fetchall()
 
     jornadas = calcular_jornadas(
         fichajes_calculo
@@ -174,7 +268,9 @@ def panel_admin():
     )
 
     tiempo_trabajado_hoy = (
-        formatear_duracion(segundos_hoy)
+        formatear_duracion(
+            segundos_hoy
+        )
     )
 
     # =====================================================
@@ -193,12 +289,14 @@ def panel_admin():
         try:
             entrada_dt = datetime.strptime(
                 fecha_hora_entrada,
-                "%Y-%m-%d %H:%M:%S"
+                "%Y-%m-%d %H:%M:%S",
             )
 
             if entrada_dt.date() == ahora.date():
 
-                diferencia = ahora - entrada_dt
+                diferencia = (
+                    ahora - entrada_dt
+                )
 
                 if diferencia.total_seconds() > 0:
                     segundos_abiertos += int(
@@ -213,8 +311,10 @@ def panel_admin():
         + segundos_abiertos
     )
 
-    tiempo_hoy_actual = formatear_duracion(
-        segundos_hoy_con_abiertos
+    tiempo_hoy_actual = (
+        formatear_duracion(
+            segundos_hoy_con_abiertos
+        )
     )
 
     # =====================================================
@@ -239,17 +339,17 @@ def panel_admin():
         6: "Dom",
     }
 
-    # Obtenemos todos los movimientos del periodo
-    # agrupados por fecha.
-
     filas_actividad = conexion.execute("""
         SELECT
-            substr(fecha_hora, 1, 10)
-                AS fecha_iso,
+            substr(
+                f.fecha_hora,
+                1,
+                10
+            ) AS fecha_iso,
 
             SUM(
                 CASE
-                    WHEN tipo = 'entrada'
+                    WHEN f.tipo = 'entrada'
                     THEN 1
                     ELSE 0
                 END
@@ -257,30 +357,40 @@ def panel_admin():
 
             SUM(
                 CASE
-                    WHEN tipo = 'salida'
+                    WHEN f.tipo = 'salida'
                     THEN 1
                     ELSE 0
                 END
             ) AS salidas
 
-        FROM fichajes
+        FROM fichajes f
 
-        WHERE fecha_hora IS NOT NULL
+        JOIN empleados e
+            ON e.id = f.empleado_id
+
+        WHERE e.empresa_id = ?
+
+          AND f.fecha_hora IS NOT NULL
 
           AND substr(
-                fecha_hora,
+                f.fecha_hora,
                 1,
                 10
               ) BETWEEN ? AND ?
 
         GROUP BY
-            substr(fecha_hora, 1, 10)
+            substr(
+                f.fecha_hora,
+                1,
+                10
+            )
 
         ORDER BY
             fecha_iso ASC
     """, (
+        empresa_id,
         fecha_inicio_iso,
-        hoy_iso
+        hoy_iso,
     )).fetchall()
 
     actividad_por_fecha = {
@@ -317,7 +427,7 @@ def panel_admin():
             {
                 "entradas": 0,
                 "salidas": 0,
-            }
+            },
         )
 
         entradas = datos["entradas"]
@@ -326,13 +436,12 @@ def panel_admin():
         max_valor_barra = max(
             max_valor_barra,
             entradas,
-            salidas
+            salidas,
         )
 
         actividad_periodo.append({
             "fecha": fecha_iso,
 
-            # Fecha completa para el nuevo tooltip.
             "fecha_completa":
                 fecha_dia.strftime(
                     "%d/%m/%Y"
@@ -355,13 +464,11 @@ def panel_admin():
                 entradas + salidas,
         })
 
-    # Calculamos independientemente
-    # la altura de entradas y salidas.
-
     for dia in actividad_periodo:
 
         if dia["entradas"] == 0:
             dia["altura_entradas"] = 0
+
         else:
             dia["altura_entradas"] = max(
                 12,
@@ -371,11 +478,12 @@ def panel_admin():
                         / max_valor_barra
                     )
                     * 100
-                )
+                ),
             )
 
         if dia["salidas"] == 0:
             dia["altura_salidas"] = 0
+
         else:
             dia["altura_salidas"] = max(
                 12,
@@ -385,7 +493,7 @@ def panel_admin():
                         / max_valor_barra
                     )
                     * 100
-                )
+                ),
             )
 
     movimientos_periodo = sum(
@@ -410,38 +518,54 @@ def panel_admin():
     presencial_hoy = conexion.execute("""
         SELECT COUNT(*)
 
-        FROM fichajes
+        FROM fichajes f
 
-        WHERE fecha_hora IS NOT NULL
+        JOIN empleados e
+            ON e.id = f.empleado_id
+
+        WHERE e.empresa_id = ?
+
+          AND f.fecha_hora IS NOT NULL
 
           AND substr(
-                fecha_hora,
+                f.fecha_hora,
                 1,
                 10
               ) = ?
 
-          AND tipo = 'entrada'
+          AND f.tipo = 'entrada'
 
-          AND modalidad = 'presencial'
-    """, (hoy_iso,)).fetchone()[0]
+          AND f.modalidad = 'presencial'
+    """, (
+        empresa_id,
+        hoy_iso,
+    )).fetchone()[0]
 
     teletrabajo_hoy = conexion.execute("""
         SELECT COUNT(*)
 
-        FROM fichajes
+        FROM fichajes f
 
-        WHERE fecha_hora IS NOT NULL
+        JOIN empleados e
+            ON e.id = f.empleado_id
+
+        WHERE e.empresa_id = ?
+
+          AND f.fecha_hora IS NOT NULL
 
           AND substr(
-                fecha_hora,
+                f.fecha_hora,
                 1,
                 10
               ) = ?
 
-          AND tipo = 'entrada'
+          AND f.tipo = 'entrada'
 
-          AND modalidad = 'teletrabajo'
-    """, (hoy_iso,)).fetchone()[0]
+          AND f.modalidad = 'teletrabajo'
+    """, (
+        empresa_id,
+        hoy_iso,
+    )).fetchone()[0]
 
     modalidades_hoy = (
         presencial_hoy
@@ -485,16 +609,22 @@ def panel_admin():
         JOIN empleados e
             ON f.empleado_id = e.id
 
+        WHERE e.empresa_id = ?
+
         ORDER BY
             f.id DESC
 
         LIMIT 6
-    """).fetchall()
+    """, (
+        empresa_id,
+    )).fetchall()
 
     conexion.close()
 
     fecha_actual = (
-        ahora.strftime("%d/%m/%Y")
+        ahora.strftime(
+            "%d/%m/%Y"
+        )
     )
 
     return render_template(
@@ -565,31 +695,29 @@ def panel_admin():
             porcentaje_teletrabajo
         ),
     )
-    # =========================================================
+
+
+# =========================================================
 # ACTIVIDAD DE UN DÍA CONCRETO
 # =========================================================
 
 @admin_bp.route("/admin/actividad/<fecha>")
 def actividad_dia(fecha):
     """
-    Muestra todos los movimientos registrados
-    en un día concreto.
-
-    La fecha recibida en la URL debe tener
-    formato YYYY-MM-DD.
+    Muestra los movimientos de un día
+    pertenecientes exclusivamente a la empresa
+    del administrador autenticado.
     """
 
     if not requiere_admin():
         return redirect("/admin/login")
 
-    # =====================================================
-    # VALIDAR FECHA
-    # =====================================================
+    empresa_id = session["empresa_id"]
 
     try:
         fecha_dt = datetime.strptime(
             fecha,
-            "%Y-%m-%d"
+            "%Y-%m-%d",
         )
 
     except ValueError:
@@ -597,15 +725,10 @@ def actividad_dia(fecha):
 
     hoy = datetime.now().date()
 
-    # No permitimos navegar a fechas futuras.
     if fecha_dt.date() > hoy:
         return redirect("/admin")
 
     conexion = conectar_db()
-
-    # =====================================================
-    # MOVIMIENTOS DEL DÍA
-    # =====================================================
 
     movimientos = conexion.execute("""
         SELECT
@@ -622,7 +745,9 @@ def actividad_dia(fecha):
         JOIN empleados e
             ON f.empleado_id = e.id
 
-        WHERE f.fecha_hora IS NOT NULL
+        WHERE e.empresa_id = ?
+
+          AND f.fecha_hora IS NOT NULL
 
           AND substr(
                 f.fecha_hora,
@@ -633,11 +758,10 @@ def actividad_dia(fecha):
         ORDER BY
             f.fecha_hora DESC,
             f.id DESC
-    """, (fecha,)).fetchall()
-
-    # =====================================================
-    # ESTADÍSTICAS
-    # =====================================================
+    """, (
+        empresa_id,
+        fecha,
+    )).fetchall()
 
     total_movimientos = len(
         movimientos
@@ -662,10 +786,6 @@ def actividad_dia(fecha):
 
     conexion.close()
 
-    # =====================================================
-    # NAVEGACIÓN ENTRE DÍAS
-    # =====================================================
-
     fecha_anterior = (
         fecha_dt.date()
         - timedelta(days=1)
@@ -682,8 +802,6 @@ def actividad_dia(fecha):
         )
     )
 
-    # Si el siguiente día está en el futuro,
-    # no generamos enlace.
     if fecha_siguiente <= hoy:
 
         fecha_siguiente_iso = (
@@ -700,10 +818,6 @@ def actividad_dia(fecha):
             "%d/%m/%Y"
         )
     )
-
-    # =====================================================
-    # RENDER
-    # =====================================================
 
     return render_template(
         "actividad_dia.html",
@@ -745,209 +859,46 @@ def actividad_dia(fecha):
 # =========================================================
 # REGISTROS
 # =========================================================
+
 @admin_bp.route("/admin/registros")
 def registros():
-    """Historial completo de entradas y salidas."""
+    """
+    Historial completo de entradas y salidas
+    de la empresa del administrador.
+    """
 
     if not requiere_admin():
         return redirect("/admin/login")
+
+    empresa_id = session["empresa_id"]
 
     conexion = conectar_db()
 
     fichajes = conexion.execute("""
         SELECT
-            empleados.nombre,
-            fichajes.tipo,
-            fichajes.fecha,
-            fichajes.hora,
-            fichajes.firma,
-            fichajes.modalidad
-        FROM fichajes
-        JOIN empleados
-            ON fichajes.empleado_id = empleados.id
-        ORDER BY fichajes.id DESC
-    """).fetchall()
-
-    conexion.close()
-
-    return render_template(
-        "registros.html",
-        fichajes=fichajes
-    )
-
-
-    # =====================================================
-    # EMPLEADOS PARA EL SELECTOR
-    # =====================================================
-
-    empleados = conexion.execute("""
-        SELECT
-            id,
-            nombre
-
-        FROM empleados
-
-        ORDER BY
-            nombre ASC
-    """).fetchall()
-
-    # =====================================================
-    # CONSULTA DINÁMICA
-    # =====================================================
-
-    consulta = """
-        SELECT
-            f.id,
             e.nombre,
             f.tipo,
             f.fecha,
             f.hora,
             f.firma,
-            f.modalidad,
-            f.fecha_hora
+            f.modalidad
 
         FROM fichajes f
 
         JOIN empleados e
             ON f.empleado_id = e.id
 
-        WHERE 1 = 1
-    """
+        WHERE e.empresa_id = ?
 
-    parametros = []
-
-    # -----------------------------------------------------
-    # FILTRO EMPLEADO
-    # -----------------------------------------------------
-
-    if empleado_filtro:
-
-        consulta += """
-            AND f.empleado_id = ?
-        """
-
-        parametros.append(
-            empleado_filtro
-        )
-
-    # -----------------------------------------------------
-    # FILTRO TIPO
-    # -----------------------------------------------------
-
-    if tipo_filtro in {
-        "entrada",
-        "salida"
-    }:
-
-        consulta += """
-            AND f.tipo = ?
-        """
-
-        parametros.append(
-            tipo_filtro
-        )
-
-    # -----------------------------------------------------
-    # FILTRO MODALIDAD
-    # -----------------------------------------------------
-
-    if modalidad_filtro in {
-        "presencial",
-        "teletrabajo"
-    }:
-
-        consulta += """
-            AND f.modalidad = ?
-        """
-
-        parametros.append(
-            modalidad_filtro
-        )
-
-    # -----------------------------------------------------
-    # FECHA DESDE
-    #
-    # Utilizamos fecha_hora porque está guardada
-    # en formato ISO y permite comparar correctamente.
-    # -----------------------------------------------------
-
-    if fecha_desde:
-
-        consulta += """
-            AND f.fecha_hora IS NOT NULL
-            AND substr(
-                f.fecha_hora,
-                1,
-                10
-            ) >= ?
-        """
-
-        parametros.append(
-            fecha_desde
-        )
-
-    # -----------------------------------------------------
-    # FECHA HASTA
-    # -----------------------------------------------------
-
-    if fecha_hasta:
-
-        consulta += """
-            AND f.fecha_hora IS NOT NULL
-            AND substr(
-                f.fecha_hora,
-                1,
-                10
-            ) <= ?
-        """
-
-        parametros.append(
-            fecha_hasta
-        )
-
-    # =====================================================
-    # ORDEN
-    # =====================================================
-
-    consulta += """
         ORDER BY
             f.id DESC
-    """
-
-    fichajes = conexion.execute(
-        consulta,
-        parametros
-    ).fetchall()
+    """, (
+        empresa_id,
+    )).fetchall()
 
     conexion.close()
 
-    # =====================================================
-    # RENDER
-    # =====================================================
-
     return render_template(
         "registros.html",
-
         fichajes=fichajes,
-        empleados=empleados,
-
-        empleado_filtro=(
-            empleado_filtro
-        ),
-
-        tipo_filtro=(
-            tipo_filtro
-        ),
-
-        modalidad_filtro=(
-            modalidad_filtro
-        ),
-
-        fecha_desde=(
-            fecha_desde
-        ),
-
-        fecha_hasta=(
-            fecha_hasta
-        ),
     )

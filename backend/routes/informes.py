@@ -51,7 +51,7 @@ def obtener_datos_informe():
 
     Esta función se reutiliza para HTML, CSV, Excel y PDF.
     """
-
+    empresa_id = session["empresa_id"]
     empleado_filtro = request.args.get(
         "empleado",
         ""
@@ -75,27 +75,33 @@ def obtener_datos_informe():
     conexion = conectar_db()
 
     empleados = conexion.execute("""
-        SELECT id, nombre
-        FROM empleados
-        ORDER BY nombre
-    """).fetchall()
+    SELECT id, nombre
+    FROM empleados
+    WHERE empresa_id = ?
+    ORDER BY nombre
+""", (
+    empresa_id,
+    )).fetchall()
 
     fichajes = conexion.execute("""
-        SELECT
-            fichajes.id,
-            empleados.id,
-            empleados.nombre,
-            fichajes.tipo,
-            fichajes.fecha,
-            fichajes.hora,
-            fichajes.fecha_hora,
-            fichajes.modalidad
-        FROM fichajes
-        JOIN empleados
-            ON fichajes.empleado_id = empleados.id
-        WHERE fichajes.fecha_hora IS NOT NULL
-        ORDER BY fichajes.fecha_hora ASC
-    """).fetchall()
+    SELECT
+        fichajes.id,
+        empleados.id,
+        empleados.nombre,
+        fichajes.tipo,
+        fichajes.fecha,
+        fichajes.hora,
+        fichajes.fecha_hora,
+        fichajes.modalidad
+    FROM fichajes
+    JOIN empleados
+        ON fichajes.empleado_id = empleados.id
+    WHERE fichajes.fecha_hora IS NOT NULL
+    AND empleados.empresa_id = ?
+    ORDER BY fichajes.fecha_hora ASC
+""", (
+    empresa_id,
+)).fetchall()
 
     conexion.close()
 
@@ -124,7 +130,7 @@ def obtener_datos_informe():
 @informes_bp.route("/admin/informes")
 def informes():
 
-    if "admin_id" not in session:
+    if "admin_id" not in session or "empresa_id" not in session:
         return redirect("/admin/login")
 
     datos = obtener_datos_informe()
@@ -157,7 +163,7 @@ def informes():
 @informes_bp.route("/admin/informes/csv")
 def exportar_csv():
 
-    if "admin_id" not in session:
+    if "admin_id" not in session or "empresa_id" not in session:
         return redirect("/admin/login")
 
     datos = obtener_datos_informe()
@@ -219,7 +225,7 @@ def exportar_csv():
 @informes_bp.route("/admin/informes/excel")
 def exportar_excel():
 
-    if "admin_id" not in session:
+    if "admin_id" not in session or "empresa_id" not in session:
         return redirect("/admin/login")
 
     datos = obtener_datos_informe()
@@ -376,7 +382,7 @@ def exportar_excel():
 @informes_bp.route("/admin/informes/pdf")
 def exportar_pdf():
 
-    if "admin_id" not in session:
+    if "admin_id" not in session or "empresa_id" not in session:
         return redirect("/admin/login")
 
     datos = obtener_datos_informe()

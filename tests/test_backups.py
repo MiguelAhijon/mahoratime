@@ -1022,7 +1022,8 @@ def test_panel_backups_requiere_admin(
     client,
 ):
     """
-    El panel de backups debe estar protegido.
+    Sin una sesión administrativa no debe
+    poder accederse a la gestión de backups.
     """
 
     respuesta = client.get(
@@ -1031,6 +1032,7 @@ def test_panel_backups_requiere_admin(
     )
 
     assert respuesta.status_code == 302
+
     assert "/admin/login" in respuesta.headers[
         "Location"
     ]
@@ -1040,7 +1042,8 @@ def test_crear_backup_requiere_admin(
     client,
 ):
     """
-    La creación manual debe estar protegida.
+    Sin una sesión administrativa no debe
+    poder solicitarse un backup manual.
     """
 
     respuesta = client.post(
@@ -1049,6 +1052,7 @@ def test_crear_backup_requiere_admin(
     )
 
     assert respuesta.status_code == 302
+
     assert "/admin/login" in respuesta.headers[
         "Location"
     ]
@@ -1058,8 +1062,8 @@ def test_restaurar_backup_requiere_admin(
     client,
 ):
     """
-    La restauración también debe
-    estar protegida.
+    Sin una sesión administrativa no debe
+    poder solicitarse una restauración.
     """
 
     respuesta = client.post(
@@ -1071,171 +1075,77 @@ def test_restaurar_backup_requiere_admin(
     )
 
     assert respuesta.status_code == 302
+
     assert "/admin/login" in respuesta.headers[
         "Location"
     ]
 
 
-def test_panel_backups_accesible_con_admin(
+def test_admin_empresa_no_accede_panel_backups(
     client,
-    monkeypatch,
-    tmp_path,
 ):
     """
-    Un administrador autenticado puede
-    acceder al panel de backups.
+    Un administrador de empresa no puede
+    acceder al panel global de backups.
     """
-
-    ruta_backups = (
-        tmp_path
-        / "backups"
-    )
-
-    monkeypatch.setattr(
-        backup_service,
-        "BACKUP_DIR",
-        ruta_backups,
-    )
 
     iniciar_sesion(
         client
     )
 
     respuesta = client.get(
-        "/admin/backups"
+        "/admin/backups",
+        follow_redirects=False,
     )
 
-    assert respuesta.status_code == 200
+    assert respuesta.status_code == 302
+
+    assert respuesta.headers[
+        "Location"
+    ].endswith(
+        "/admin"
+    )
 
 
-def test_restaurar_rechaza_nombre_inexistente(
+def test_admin_empresa_no_crea_backup_manual(
     client,
-    monkeypatch,
-    tmp_path,
+    entorno_backups_web,
 ):
     """
-    La ruta web no debe permitir restaurar
-    un nombre que no figure entre los backups.
+    Un administrador de empresa no puede
+    crear una copia global de MAHORA.
     """
-
-    ruta_backups = (
-        tmp_path
-        / "backups"
-    )
-
-    monkeypatch.setattr(
-        backup_service,
-        "BACKUP_DIR",
-        ruta_backups,
-    )
 
     iniciar_sesion(
         client
     )
 
     respuesta = client.post(
-        "/admin/backups/restaurar",
-        data={
-            "backup": "../../control_horario.db",
-        },
-        follow_redirects=True,
+        "/admin/backups/crear",
+        follow_redirects=False,
     )
-
-    contenido = respuesta.get_data(
-        as_text=True
-    )
-
-    assert respuesta.status_code == 200
-
-    assert (
-        "La copia seleccionada no existe."
-        in contenido
-    )
-  
-  # ==================================================
-# LOGGING DE BACKUPS
-# ==================================================
-
-
-def test_backup_manual_genera_log_info(
-    client,
-    entorno_backups_web,
-    caplog,
-):
-    """
-    La creación manual de una copia debe
-    quedar registrada como evento informativo.
-    """
-
-    iniciar_sesion(
-        client
-    )
-
-    caplog.clear()
-
-    with caplog.at_level(
-        logging.INFO,
-        logger="backend",
-    ):
-        respuesta = client.post(
-            "/admin/backups/crear",
-            follow_redirects=False,
-        )
 
     assert respuesta.status_code == 302
 
-    assert (
-        "Backup manual creado correctamente:"
-        in caplog.text
+    assert respuesta.headers[
+        "Location"
+    ].endswith(
+        "/admin"
     )
-
-
-def test_restauracion_inexistente_genera_warning(
-    client,
-    entorno_backups_web,
-    caplog,
-):
-    """
-    Intentar restaurar una copia inexistente
-    debe quedar registrado como advertencia.
-    """
-
-    iniciar_sesion(
-        client
-    )
-
-    caplog.clear()
-
-    with caplog.at_level(
-        logging.WARNING,
-        logger="backend",
-    ):
-        respuesta = client.post(
-            "/admin/backups/restaurar",
-            data={
-                "backup": "../../no_existe.db",
-            },
-            follow_redirects=False,
-        )
-
-    assert respuesta.status_code == 302
 
     assert (
-        "Intento de restauración con "
-        "una copia inexistente o no permitida."
-        in caplog.text
+        backup_service.listar_backups()
+        == []
     )
 
 
-def test_restauracion_correcta_genera_logs(
+def test_admin_empresa_no_restaura_backup(
     client,
     entorno_backups_web,
-    caplog,
 ):
     """
-    Una restauración correcta debe registrar
-    el inicio, la copia de emergencia y
-    la finalización de la operación.
+    Un administrador de empresa no puede
+    restaurar la base de datos global.
     """
 
     backup = (
@@ -1248,16 +1158,159 @@ def test_restauracion_correcta_genera_logs(
         client
     )
 
+    respuesta = client.post(
+        "/admin/backups/restaurar",
+        data={
+            "backup": backup.name,
+        },
+        follow_redirects=False,
+    )
+
+    assert respuesta.status_code == 302
+
+    assert respuesta.headers[
+        "Location"
+    ].endswith(
+        "/admin"
+    )
+
+
+def test_admin_empresa_no_restaura_aunque_conozca_backup(
+    client,
+    entorno_backups_web,
+):
+    """
+    Conocer el nombre exacto de una copia
+    no concede permiso para restaurarla.
+    """
+
+    backup = (
+        backup_service.crear_backup(
+            tipo="manual"
+        )
+    )
+
+    assert backup.exists()
+
+    iniciar_sesion(
+        client
+    )
+
+    respuesta = client.post(
+        "/admin/backups/restaurar",
+        data={
+            "backup": backup.name,
+        },
+        follow_redirects=False,
+    )
+
+    assert respuesta.status_code == 302
+
+    assert respuesta.headers[
+        "Location"
+    ].endswith(
+        "/admin"
+    )
+
+
+# ==================================================
+# LOGGING DE SEGURIDAD
+# ==================================================
+
+def test_acceso_backups_admin_empresa_genera_warning(
+    client,
+    caplog,
+):
+    """
+    Un intento de acceso a backups globales
+    desde una empresa debe quedar registrado.
+    """
+
+    iniciar_sesion(
+        client
+    )
+
     caplog.clear()
 
     with caplog.at_level(
-        logging.INFO,
+        logging.WARNING,
         logger="backend",
     ):
+
+        respuesta = client.get(
+            "/admin/backups",
+            follow_redirects=False,
+        )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "Intento de acceso a backups globales "
+        "desde una cuenta de administrador "
+        "de empresa."
+        in caplog.text
+    )
+
+
+def test_creacion_backup_admin_empresa_genera_warning(
+    client,
+    caplog,
+):
+    """
+    Intentar crear un backup global desde
+    una empresa debe generar una advertencia.
+    """
+
+    iniciar_sesion(
+        client
+    )
+
+    caplog.clear()
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="backend",
+    ):
+
+        respuesta = client.post(
+            "/admin/backups/crear",
+            follow_redirects=False,
+        )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "Intento de acceso a backups globales "
+        "desde una cuenta de administrador "
+        "de empresa."
+        in caplog.text
+    )
+
+
+def test_restauracion_admin_empresa_genera_warning(
+    client,
+    caplog,
+):
+    """
+    Intentar restaurar la base global desde
+    una empresa debe generar una advertencia.
+    """
+
+    iniciar_sesion(
+        client
+    )
+
+    caplog.clear()
+
+    with caplog.at_level(
+        logging.WARNING,
+        logger="backend",
+    ):
+
         respuesta = client.post(
             "/admin/backups/restaurar",
             data={
-                "backup": backup.name,
+                "backup": "cualquier_backup.db",
             },
             follow_redirects=False,
         )
@@ -1265,18 +1318,9 @@ def test_restauracion_correcta_genera_logs(
     assert respuesta.status_code == 302
 
     assert (
-        "Inicio de restauración del backup:"
+        "Intento de acceso a backups globales "
+        "desde una cuenta de administrador "
+        "de empresa."
         in caplog.text
     )
-
-    assert (
-        "Backup de emergencia creado "
-        "antes de la restauración:"
-        in caplog.text
-    )
-
-    assert (
-        "Restauración completada "
-        "correctamente desde:"
-        in caplog.text
-    )
+ 

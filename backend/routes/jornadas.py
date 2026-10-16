@@ -14,8 +14,10 @@ jornadas_bp = Blueprint("jornadas", __name__)
 
 @jornadas_bp.route("/admin/jornadas")
 def jornadas():
-    if "admin_id" not in session:
+    if "admin_id" not in session or "empresa_id" not in session:
         return redirect("/admin/login")
+
+    empresa_id = session["empresa_id"]
 
     empleado_filtro = request.args.get("empleado", "")
     modalidad_filtro = request.args.get("modalidad", "")
@@ -27,8 +29,11 @@ def jornadas():
     empleados = conexion.execute("""
         SELECT id, nombre
         FROM empleados
+        WHERE empresa_id = ?
         ORDER BY nombre
-    """).fetchall()
+    """, (
+        empresa_id,
+    )).fetchall()
 
     fichajes = conexion.execute("""
         SELECT
@@ -44,8 +49,11 @@ def jornadas():
         JOIN empleados
             ON fichajes.empleado_id = empleados.id
         WHERE fichajes.fecha_hora IS NOT NULL
+        AND empleados.empresa_id = ?
         ORDER BY fichajes.fecha_hora ASC
-    """).fetchall()
+    """, (
+        empresa_id,
+    )).fetchall()
 
     conexion.close()
 

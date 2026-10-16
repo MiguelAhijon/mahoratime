@@ -23,13 +23,21 @@ incidencias_bp = Blueprint(
 @incidencias_bp.route("/admin/incidencias")
 def incidencias():
 
-    # Solo pueden acceder administradores autenticados
-    if "admin_id" not in session:
+    if (
+        "admin_id" not in session
+        or "empresa_id" not in session
+    ):
         return redirect("/admin/login")
 
-    jornadas_abiertas = obtener_jornadas_abiertas()
+    empresa_id = session["empresa_id"]
 
-    correcciones = obtener_historial_correcciones()
+    jornadas_abiertas = obtener_jornadas_abiertas(
+        empresa_id
+    )
+
+    correcciones = obtener_historial_correcciones(
+        empresa_id
+    )
 
     return render_template(
         "incidencias.html",
@@ -44,7 +52,10 @@ def incidencias():
 )
 def cerrar_incidencia(fichaje_id):
 
-    if "admin_id" not in session:
+    if (
+        "admin_id" not in session
+        or "empresa_id" not in session
+    ):
         return redirect("/admin/login")
 
     fecha_salida = request.form.get(
@@ -65,6 +76,7 @@ def cerrar_incidencia(fichaje_id):
     correcto, mensaje = cerrar_jornada_manualmente(
         fichaje_id=fichaje_id,
         administrador_id=session["admin_id"],
+        empresa_id=session["empresa_id"],
         fecha_salida=fecha_salida,
         hora_salida=hora_salida,
         motivo=motivo,

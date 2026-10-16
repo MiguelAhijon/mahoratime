@@ -3,9 +3,10 @@ from datetime import datetime
 from backend.database import conectar_db
 
 
-def obtener_jornadas_abiertas():
+def obtener_jornadas_abiertas(empresa_id):
     """
-    Obtiene los empleados cuyo último fichaje es una entrada.
+    Obtiene los empleados de una empresa cuyo último
+    fichaje es una entrada.
 
     Si el último fichaje de un empleado es una entrada,
     significa que actualmente tiene una jornada abierta.
@@ -33,8 +34,11 @@ def obtener_jornadas_abiertas():
             )
         WHERE f.tipo = 'entrada'
           AND f.fecha_hora IS NOT NULL
+          AND e.empresa_id = ?
         ORDER BY f.fecha_hora ASC
-    """).fetchall()
+    """, (
+        empresa_id,
+    )).fetchall()
 
     conexion.close()
 
@@ -72,10 +76,10 @@ def obtener_jornadas_abiertas():
     return incidencias
 
 
-def obtener_historial_correcciones():
+def obtener_historial_correcciones(empresa_id):
     """
-    Devuelve todas las correcciones administrativas
-    registradas en el sistema.
+    Devuelve las correcciones administrativas
+    registradas para una empresa.
     """
 
     conexion = conectar_db()
@@ -94,8 +98,11 @@ def obtener_historial_correcciones():
             ON c.fichaje_id = f.id
         JOIN empleados e
             ON f.empleado_id = e.id
+        WHERE e.empresa_id = ?
         ORDER BY c.id DESC
-    """).fetchall()
+    """, (
+        empresa_id,
+    )).fetchall()
 
     conexion.close()
 
@@ -105,13 +112,15 @@ def obtener_historial_correcciones():
 def cerrar_jornada_manualmente(
     fichaje_id,
     administrador_id,
+    empresa_id,
     fecha_salida,
     hora_salida,
     motivo
 ):
     """
     Registra una salida administrativa para una jornada
-    abierta y guarda la operación en la auditoría.
+    abierta perteneciente a la empresa del administrador
+    y guarda la operación en la auditoría.
 
     Devuelve:
         (True, mensaje) si se realiza correctamente.
@@ -159,26 +168,35 @@ def cerrar_jornada_manualmente(
     # ---------------------------------------------
     # OBTENEMOS LA ENTRADA
     # ---------------------------------------------
+    # Además comprobamos que el empleado pertenece
+    # a la empresa del administrador.
 
     conexion = conectar_db()
 
     entrada = conexion.execute("""
         SELECT
-            id,
-            empleado_id,
-            fecha_hora,
-            modalidad
-        FROM fichajes
-        WHERE id = ?
-          AND tipo = 'entrada'
-    """, (fichaje_id,)).fetchone()
+            f.id,
+            f.empleado_id,
+            f.fecha_hora,
+            f.modalidad
+        FROM fichajes f
+        JOIN empleados e
+            ON f.empleado_id = e.id
+        WHERE f.id = ?
+          AND f.tipo = 'entrada'
+          AND e.empresa_id = ?
+    """, (
+        fichaje_id,
+        empresa_id,
+    )).fetchone()
 
     if not entrada:
         conexion.close()
 
         return (
             False,
-            "La entrada indicada no existe."
+            "La entrada indicada no existe "
+            "o no pertenece a tu empresa."
         )
 
     # ---------------------------------------------
@@ -187,13 +205,19 @@ def cerrar_jornada_manualmente(
 
     ultimo_fichaje = conexion.execute("""
         SELECT
-            id,
-            tipo
-        FROM fichajes
-        WHERE empleado_id = ?
-        ORDER BY id DESC
+            f.id,
+            f.tipo
+        FROM fichajes f
+        JOIN empleados e
+            ON f.empleado_id = e.id
+        WHERE f.empleado_id = ?
+          AND e.empresa_id = ?
+        ORDER BY f.id DESC
         LIMIT 1
-    """, (entrada[1],)).fetchone()
+    """, (
+        entrada[1],
+        empresa_id,
+    )).fetchone()
 
     if (
         not ultimo_fichaje

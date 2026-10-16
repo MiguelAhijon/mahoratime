@@ -22,16 +22,23 @@ datos_bp = Blueprint(
 def requiere_admin():
     """
     Comprueba que exista una sesión
-    de administrador activa.
+    de administrador activa y vinculada
+    a una empresa.
     """
 
-    return "admin_id" in session
+    return (
+        "admin_id" in session
+        and "empresa_id" in session
+    )
 
 
 def obtener_tamano_db():
     """
     Devuelve el tamaño de la base de datos
     en un formato legible.
+
+    Este dato representa el tamaño físico
+    completo de la base de datos.
     """
 
     ruta_db = current_app.config.get(
@@ -71,7 +78,9 @@ def obtener_tamano_db():
 @datos_bp.route("/admin/datos")
 def explorador_datos():
     """
-    Explorador visual de la base de datos.
+    Explorador visual de los datos
+    pertenecientes a la empresa del
+    administrador autenticado.
 
     Esta pantalla es exclusivamente de lectura.
     No permite ejecutar SQL ni modificar
@@ -80,6 +89,8 @@ def explorador_datos():
 
     if not requiere_admin():
         return redirect("/admin/login")
+
+    empresa_id = session["empresa_id"]
 
     conexion = conectar_db()
 
@@ -92,58 +103,103 @@ def explorador_datos():
         total_empleados = conexion.execute("""
             SELECT COUNT(*)
             FROM empleados
-        """).fetchone()[0]
+            WHERE empresa_id = ?
+        """, (
+            empresa_id,
+        )).fetchone()[0]
 
         empleados_activos = conexion.execute("""
             SELECT COUNT(*)
             FROM empleados
-            WHERE activo = 1
-        """).fetchone()[0]
+            WHERE empresa_id = ?
+              AND activo = 1
+        """, (
+            empresa_id,
+        )).fetchone()[0]
 
         total_fichajes = conexion.execute("""
             SELECT COUNT(*)
-            FROM fichajes
-        """).fetchone()[0]
+            FROM fichajes f
+            JOIN empleados e
+                ON e.id = f.empleado_id
+            WHERE e.empresa_id = ?
+        """, (
+            empresa_id,
+        )).fetchone()[0]
 
         total_correcciones = conexion.execute("""
             SELECT COUNT(*)
-            FROM correcciones
-        """).fetchone()[0]
+            FROM correcciones c
+            JOIN fichajes f
+                ON f.id = c.fichaje_id
+            JOIN empleados e
+                ON e.id = f.empleado_id
+            WHERE e.empresa_id = ?
+        """, (
+            empresa_id,
+        )).fetchone()[0]
 
         total_entradas = conexion.execute("""
             SELECT COUNT(*)
-            FROM fichajes
-            WHERE tipo = 'entrada'
-        """).fetchone()[0]
+            FROM fichajes f
+            JOIN empleados e
+                ON e.id = f.empleado_id
+            WHERE e.empresa_id = ?
+              AND f.tipo = 'entrada'
+        """, (
+            empresa_id,
+        )).fetchone()[0]
 
         total_salidas = conexion.execute("""
             SELECT COUNT(*)
-            FROM fichajes
-            WHERE tipo = 'salida'
-        """).fetchone()[0]
+            FROM fichajes f
+            JOIN empleados e
+                ON e.id = f.empleado_id
+            WHERE e.empresa_id = ?
+              AND f.tipo = 'salida'
+        """, (
+            empresa_id,
+        )).fetchone()[0]
 
         total_presencial = conexion.execute("""
             SELECT COUNT(*)
-            FROM fichajes
-            WHERE modalidad = 'presencial'
-        """).fetchone()[0]
+            FROM fichajes f
+            JOIN empleados e
+                ON e.id = f.empleado_id
+            WHERE e.empresa_id = ?
+              AND f.modalidad = 'presencial'
+        """, (
+            empresa_id,
+        )).fetchone()[0]
 
         total_teletrabajo = conexion.execute("""
             SELECT COUNT(*)
-            FROM fichajes
-            WHERE modalidad = 'teletrabajo'
-        """).fetchone()[0]
-        
+            FROM fichajes f
+            JOIN empleados e
+                ON e.id = f.empleado_id
+            WHERE e.empresa_id = ?
+              AND f.modalidad = 'teletrabajo'
+        """, (
+            empresa_id,
+        )).fetchone()[0]
+
         total_sin_modalidad = conexion.execute("""
             SELECT COUNT(*)
-            FROM fichajes
-            WHERE modalidad IS NULL
-               OR modalidad = ''
-               OR modalidad NOT IN (
-                    'presencial',
-                    'teletrabajo'
-               )
-        """).fetchone()[0]
+            FROM fichajes f
+            JOIN empleados e
+                ON e.id = f.empleado_id
+            WHERE e.empresa_id = ?
+              AND (
+                    f.modalidad IS NULL
+                    OR f.modalidad = ''
+                    OR f.modalidad NOT IN (
+                        'presencial',
+                        'teletrabajo'
+                    )
+              )
+        """, (
+            empresa_id,
+        )).fetchone()[0]
 
         # =====================================================
         # FILTROS
@@ -181,6 +237,7 @@ def explorador_datos():
                     1,
                 )
             )
+
         except (TypeError, ValueError):
             pagina = 1
 
@@ -195,8 +252,13 @@ def explorador_datos():
         # CONSULTA DE FICHAJES
         # =====================================================
 
-        condiciones = []
-        parametros = []
+        condiciones = [
+            "e.empresa_id = ?"
+        ]
+
+        parametros = [
+            empresa_id
+        ]
 
         if busqueda:
 
@@ -274,16 +336,12 @@ def explorador_datos():
                 fecha_hasta
             )
 
-        where_sql = ""
-
-        if condiciones:
-
-            where_sql = (
-                "WHERE "
-                + " AND ".join(
-                    condiciones
-                )
+        where_sql = (
+            "WHERE "
+            + " AND ".join(
+                condiciones
             )
+        )
 
         consulta_total = f"""
             SELECT COUNT(*)
@@ -379,6 +437,8 @@ def explorador_datos():
             LEFT JOIN fichajes f
                 ON f.empleado_id = e.id
 
+            WHERE e.empresa_id = ?
+
             GROUP BY
                 e.id,
                 e.nombre,
@@ -387,7 +447,9 @@ def explorador_datos():
             ORDER BY
                 e.activo DESC,
                 e.nombre ASC
-        """).fetchall()
+        """, (
+            empresa_id,
+        )).fetchall()
 
         # =====================================================
         # CORRECCIONES / AUDITORÍA
@@ -404,14 +466,24 @@ def explorador_datos():
 
             FROM correcciones c
 
+            JOIN fichajes f
+                ON f.id = c.fichaje_id
+
+            JOIN empleados e
+                ON e.id = f.empleado_id
+
             LEFT JOIN administradores a
                 ON a.id = c.administrador_id
+
+            WHERE e.empresa_id = ?
 
             ORDER BY
                 c.id DESC
 
             LIMIT 20
-        """).fetchall()
+        """, (
+            empresa_id,
+        )).fetchall()
 
         # =====================================================
         # INTEGRIDAD SQLITE
