@@ -30,6 +30,13 @@ load_dotenv(
 
 
 from backend import create_app
+from backend.services.empresa_service import (
+    migrar_multiempresa,
+)
+from backend.services.terminal_service import (
+    crear_tabla_terminales,
+    obtener_o_crear_terminal_inicial,
+)
 from backend.services.identidad_service import (
     crear_tablas_identidad,
     migrar_autorizaciones_webauthn,
@@ -71,7 +78,7 @@ def app(tmp_path):
     # Los tests WebAuthn deben ser independientes del dominio
     # configurado en el .env para desarrollo o producción.
     app.config["WEBAUTHN_RP_ID"] = "localhost"
-    app.config["WEBAUTHN_RP_NAME"] = "MAIS Control Horario"
+    app.config["WEBAUTHN_RP_NAME"] = "MAHORA"
     app.config["WEBAUTHN_ORIGIN"] = "http://localhost:5000"
     app.config["PUBLIC_BASE_URL"] = "http://localhost:5000"
 
@@ -123,11 +130,22 @@ def crear_base_datos_test(ruta_db):
     """
     Crea una base de datos temporal con
     el esquema necesario para los tests.
+
+    La base de datos de pruebas utiliza también
+    la arquitectura multiempresa de MAHORA.
     """
 
     conexion = sqlite3.connect(
         ruta_db
     )
+
+    conexion.execute(
+        "PRAGMA foreign_keys = ON"
+    )
+
+    # ----------------------------------------------
+    # TABLAS PRINCIPALES
+    # ----------------------------------------------
 
     conexion.execute("""
         CREATE TABLE empleados (
@@ -172,29 +190,49 @@ def crear_base_datos_test(ruta_db):
     """)
 
     # ----------------------------------------------
+    # ARQUITECTURA MULTIEMPRESA
+    # ----------------------------------------------
+
+    empresa_id = migrar_multiempresa(
+        conexion
+    )
+    crear_tabla_terminales(
+        conexion
+    )
+
+    obtener_o_crear_terminal_inicial(
+        conexion,
+        empresa_id,
+    )
+
+    # ----------------------------------------------
     # EMPLEADOS FICTICIOS
     # ----------------------------------------------
 
     conexion.execute("""
         INSERT INTO empleados (
             nombre,
-            activo
+            activo,
+            empresa_id
         )
-        VALUES (?, ?)
+        VALUES (?, ?, ?)
     """, (
         "Empleado Test",
         1,
+        empresa_id,
     ))
 
     conexion.execute("""
         INSERT INTO empleados (
             nombre,
-            activo
+            activo,
+            empresa_id
         )
-        VALUES (?, ?)
+        VALUES (?, ?, ?)
     """, (
         "Empleado Inactivo",
         0,
+        empresa_id,
     ))
 
     # ----------------------------------------------
@@ -208,12 +246,14 @@ def crear_base_datos_test(ruta_db):
     conexion.execute("""
         INSERT INTO administradores (
             usuario,
-            password_hash
+            password_hash,
+            empresa_id
         )
-        VALUES (?, ?)
+        VALUES (?, ?, ?)
     """, (
         ADMIN_TEST_USUARIO,
         password_hash,
+        empresa_id,
     ))
 
     # ----------------------------------------------

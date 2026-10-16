@@ -112,11 +112,16 @@ def crear_tablas_identidad(
             verificado INTEGER NOT NULL DEFAULT 0,
 
             fecha_verificacion TEXT,
+            
+            terminal_id INTEGER,
 
             credential_id TEXT,
 
             FOREIGN KEY (empleado_id)
                 REFERENCES empleados(id)
+                
+            FOREIGN KEY (terminal_id)
+                REFERENCES terminales(id)
         )
     """)
 
@@ -230,11 +235,12 @@ def migrar_desafios_fichaje(
     if not columna_existe(
         conexion,
         "desafios_fichaje",
-        "credential_id",
+        "terminal_id"
     ):
         conexion.execute("""
             ALTER TABLE desafios_fichaje
-            ADD COLUMN credential_id TEXT
+            ADD COLUMN terminal_id INTEGER
+            REFERENCES terminales(id)
         """)
 
 

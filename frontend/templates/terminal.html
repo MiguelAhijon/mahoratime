@@ -205,7 +205,43 @@ fichaje-body
 
                 </div>
 
+                                <!-- =========================================
+                     MENSAJES DEL SISTEMA
+                     ========================================= -->
 
+                {% with mensajes = get_flashed_messages(
+                    with_categories=true
+                ) %}
+                    {% if mensajes %}
+
+                        <div class="terminal-mensajes">
+
+                            {% for categoria, mensaje in mensajes %}
+
+                                <div
+                                    class="terminal-mensaje
+                                    terminal-mensaje-{{ categoria }}"
+                                    role="alert"
+                                >
+                                    <span class="terminal-mensaje-icono">
+                                        {% if categoria == "exito" %}
+                                            ✓
+                                        {% else %}
+                                            !
+                                        {% endif %}
+                                    </span>
+
+                                    <span>
+                                        {{ mensaje }}
+                                    </span>
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+                {% endwith %}
                 <!-- =========================================
                      FORMULARIO
                      ========================================= -->
@@ -222,7 +258,11 @@ fichaje-body
                         id="csrfTokenTerminal"
                         value="{{ csrf_token() }}"
                     >
-
+                    <input
+                        type="hidden"
+                        id="terminalToken"
+                        value="{{ terminal_token }}"
+                    >
 
                     <!-- =====================================
                          EMPLEADO

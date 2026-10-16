@@ -30,6 +30,9 @@ from flask import (
 
 from backend.database import conectar_db
 
+from backend.services.terminal_service import (
+    obtener_terminal_por_token,
+)
 
 
 
@@ -92,99 +95,79 @@ def normalizar_empleado_id(valor):
 
 # ============================================================
 
-
-
 @terminal_bp.route(
-
-    "/terminal",
-
+    "/terminal/<token_terminal>",
     methods=["GET"],
-
 )
+def pagina_terminal(token_terminal):
+    """
+    Muestra la interfaz de un terminal compartido.
 
-def pagina_terminal():
-
+    El token identifica de forma segura el terminal
+    y permite conocer la empresa a la que pertenece.
     """
 
-    Muestra la interfaz del terminal compartido.
+    token_terminal = str(
+        token_terminal
+    ).strip()
 
-
-
-    El empleado inicia aquí la solicitud y posteriormente
-
-    verifica su identidad desde su dispositivo personal.
-
-    """
-
-
+    if not token_terminal:
+        return (
+            "El terminal no es válido.",
+            404,
+        )
 
     conexion = conectar_db()
 
-
-
     try:
-
-        empleados = conexion.execute("""
-
-            SELECT
-
-                e.id,
-
-                e.nombre,
-
-                (
-
-                    SELECT f.tipo
-
-                    FROM fichajes f
-
-                    WHERE f.empleado_id = e.id
-
-                    ORDER BY f.id DESC
-
-                    LIMIT 1
-
-                ) AS ultimo_tipo,
-
-                (
-
-                    SELECT f.modalidad
-
-                    FROM fichajes f
-
-                    WHERE f.empleado_id = e.id
-
-                    ORDER BY f.id DESC
-
-                    LIMIT 1
-
-                ) AS ultima_modalidad
-
-            FROM empleados e
-
-            WHERE e.activo = 1
-
-            ORDER BY e.nombre
-
-        """).fetchall()
-
-
-
-        return render_template(
-
-            "terminal.html",
-
-            empleados=empleados,
-
+        terminal = obtener_terminal_por_token(
+            conexion,
+            token_terminal,
         )
 
+        if terminal is None:
+            return (
+                "El terminal no existe o está desactivado.",
+                404,
+            )
 
+        empresa_id = terminal[1]
+
+        empleados = conexion.execute("""
+            SELECT
+                e.id,
+                e.nombre,
+                (
+                    SELECT f.tipo
+                    FROM fichajes f
+                    WHERE f.empleado_id = e.id
+                    ORDER BY f.id DESC
+                    LIMIT 1
+                ) AS ultimo_tipo,
+                (
+                    SELECT f.modalidad
+                    FROM fichajes f
+                    WHERE f.empleado_id = e.id
+                    ORDER BY f.id DESC
+                    LIMIT 1
+                ) AS ultima_modalidad
+            FROM empleados e
+            WHERE e.activo = 1
+            AND e.empresa_id = ?
+            ORDER BY e.nombre
+        """, (
+            empresa_id,
+        )).fetchall()
+
+        return render_template(
+            "terminal.html",
+            empleados=empleados,
+            terminal_token=token_terminal,
+            terminal_nombre=terminal[2],
+        )
 
     finally:
-
         conexion.close()
-
-
 
 
 
@@ -197,14 +180,10 @@ def pagina_terminal():
 
 
 @terminal_bp.route(
-
-    "/terminal/desafio",
-
+    "/terminal/<token_terminal>/desafio",
     methods=["POST"],
-
 )
-
-def crear_desafio_terminal():
+def crear_desafio_terminal(token_terminal):
 
     """
 
@@ -374,6 +353,46 @@ def crear_desafio_terminal():
 
         # ----------------------------------------------------
 
+        # TERMINAL
+
+        # ----------------------------------------------------
+
+
+
+        terminal = obtener_terminal_por_token(
+
+            conexion,
+
+            token_terminal,
+
+        )
+
+
+
+        if terminal is None:
+
+            return jsonify({
+
+                "ok": False,
+
+                "error": (
+
+                    "El terminal no existe "
+
+                    "o está desactivado."
+
+                ),
+
+            }), 404
+
+
+
+        empresa_id = terminal[1]
+
+
+
+        # ----------------------------------------------------
+
         # EMPLEADO
 
         # ----------------------------------------------------
@@ -394,12 +413,15 @@ def crear_desafio_terminal():
 
             WHERE id = ?
 
+            AND empresa_id = ?
+
         """, (
 
             empleado_id,
 
-        )).fetchone()
+            empresa_id,
 
+        )).fetchone()
 
 
 
@@ -547,71 +569,41 @@ def crear_desafio_terminal():
 
 
         conexion.execute("""
-
             INSERT INTO desafios_fichaje (
-
                 token,
-
                 empleado_id,
-
                 tipo,
-
                 modalidad,
-
                 fecha_creacion,
-
                 fecha_expiracion,
-
                 usado,
-
                 fecha_uso,
-
                 origen,
-
                 challenge,
-
                 verificado,
-
                 fecha_verificacion,
-
-                credential_id
-
+                credential_id,
+                terminal_id
             )
-
             VALUES (
-
                 ?, ?, ?, ?, ?, ?,
-
                 0,
-
                 NULL,
-
                 'terminal',
-
                 NULL,
-
                 0,
-
                 NULL,
-
-                NULL
-
+                NULL,
+                ?
             )
-
         """, (
-
             token,
-
             empleado_id,
-
             tipo,
-
             modalidad or None,
-
             fecha_creacion,
-
             fecha_expiracion,
-
+            terminal[0],
         ))
 
 

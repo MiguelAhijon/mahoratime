@@ -2117,4 +2117,63 @@
     }
 }
 
+/* =========================================================
+   MENSAJES DEL TERMINAL
+   ========================================================= */
 
+.terminal-mensajes {
+    padding: 18px 28px 0;
+}
+
+.terminal-mensaje {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    border: 1px solid #dbe3ee;
+    border-radius: 12px;
+
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.terminal-mensaje-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    flex: 0 0 28px;
+
+    border-radius: 50%;
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.terminal-mensaje-exito {
+    color: #166534;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.terminal-mensaje-exito .terminal-mensaje-icono {
+    color: #ffffff;
+    background: #22c55e;
+}
+
+.terminal-mensaje-error {
+    color: #991b1b;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.terminal-mensaje-error .terminal-mensaje-icono {
+    color: #ffffff;
+    background: #ef4444;
+}

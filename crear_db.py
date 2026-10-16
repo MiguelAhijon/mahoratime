@@ -19,7 +19,13 @@ from backend.services.identidad_service import (
     migrar_desafios_fichaje,
     migrar_fichajes_identidad,
 )
-
+from backend.services.empresa_service import (
+    migrar_multiempresa,
+)
+from backend.services.terminal_service import (
+    crear_tabla_terminales,
+    obtener_o_crear_terminal_inicial,
+)
 
 def crear_tablas(conexion):
     """
@@ -79,6 +85,19 @@ def crear_tablas(conexion):
         )
     """)
 
+    empresa_inicial_id = migrar_multiempresa(
+        conexion
+    )
+
+    crear_tabla_terminales(
+    conexion
+    )
+
+    obtener_o_crear_terminal_inicial(
+        conexion,
+        empresa_inicial_id,
+    )
+    
     crear_tablas_identidad(
         conexion
     )

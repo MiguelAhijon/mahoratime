@@ -114,6 +114,7 @@ def test_tabla_empleados_tiene_esquema_correcto(
         "id",
         "nombre",
         "activo",
+        "empresa_id",
     ]
 
 
@@ -167,6 +168,7 @@ def test_tablas_administradores_y_correcciones(
         "id",
         "usuario",
         "password_hash",
+        "empresa_id",
     ]
 
     assert obtener_columnas(

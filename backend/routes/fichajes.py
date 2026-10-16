@@ -127,7 +127,8 @@ def fichar():
                 usado,
                 origen,
                 verificado,
-                credential_id
+                credential_id,
+                terminal_id
             FROM desafios_fichaje
             WHERE token = ?
         """, (
@@ -161,6 +162,62 @@ def fichar():
                 "error"
             )
             return redirect("/")
+        terminal = None
+
+        if desafio[6] == "terminal":
+            terminal_id = desafio[9]
+
+            if not terminal_id:
+                flash(
+                    "La autorización no está vinculada "
+                    "a un terminal válido.",
+                    "error"
+                )
+                return redirect("/")
+
+            terminal = conexion.execute("""
+                SELECT
+                    t.id,
+                    t.empresa_id,
+                    t.token
+                FROM terminales t
+                JOIN empresas e
+                    ON e.id = t.empresa_id
+                WHERE t.id = ?
+                AND t.activo = 1
+                AND e.activo = 1
+                LIMIT 1
+            """, (
+                terminal_id,
+            )).fetchone()
+
+            if not terminal:
+                flash(
+                    "El terminal asociado a la autorización "
+                    "no existe o está desactivado.",
+                    "error"
+                )
+                return redirect("/")
+
+            empleado_empresa = conexion.execute("""
+                SELECT empresa_id
+                FROM empleados
+                WHERE id = ?
+                AND activo = 1
+            """, (
+                empleado_id,
+            )).fetchone()
+
+            if (
+                not empleado_empresa
+                or empleado_empresa[0] != terminal[1]
+            ):
+                flash(
+                    "El empleado no pertenece a la empresa "
+                    "de este terminal.",
+                    "error"
+                )
+                return redirect("/")
 
         try:
             fecha_expiracion = datetime.strptime(
@@ -468,7 +525,9 @@ def fichar():
             )
 
         if desafio[6] == "terminal":
-            return redirect("/terminal")
+            return redirect(
+                f"/terminal/{terminal[2]}"
+            )
 
         return redirect("/")
 

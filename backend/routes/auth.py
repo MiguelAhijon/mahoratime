@@ -104,7 +104,11 @@ def login_admin():
 
         administrador = conexion.execute(
             """
-            SELECT id, usuario, password_hash
+            SELECT
+                id,
+                usuario,
+                password_hash,
+                empresa_id
             FROM administradores
             WHERE usuario = ?
             """,
@@ -125,16 +129,39 @@ def login_admin():
             )
         ):
 
-            # Guardamos el ID antes de limpiar
-            # cualquier información temporal.
+            # Guardamos la identidad y la empresa
+            # antes de limpiar la sesión.
             admin_id = administrador[0]
+            empresa_id = administrador[3]
+
+            # Todo administrador de empresa debe
+            # pertenecer obligatoriamente a una empresa.
+            if empresa_id is None:
+
+                current_app.logger.error(
+                    "Administrador sin empresa asociada."
+                )
+
+                session.clear()
+
+                mensaje_error = (
+                    "La cuenta de administrador no está "
+                    "asociada a ninguna empresa."
+                )
+
+                return render_template(
+                    "login.html",
+                    mensaje_error=mensaje_error,
+                )
 
             # Eliminamos todos los datos temporales
             # de la sesión anterior.
             session.clear()
 
-            # Guardamos únicamente el ID.
+            # Guardamos la identidad del administrador
+            # y la empresa a la que pertenece.
             session["admin_id"] = admin_id
+            session["empresa_id"] = empresa_id
 
             # Aplicamos la duración configurada.
             session.permanent = True
@@ -251,7 +278,13 @@ def cambiar_password():
         "admin_id"
     )
 
-    if not admin_id:
+    empresa_id = session.get(
+        "empresa_id"
+    )
+
+    if not admin_id or not empresa_id:
+
+        session.clear()
 
         return redirect(
             url_for(
@@ -284,11 +317,19 @@ def cambiar_password():
 
         administrador = conexion.execute(
             """
-            SELECT id, usuario, password_hash
+            SELECT
+                id,
+                usuario,
+                password_hash,
+                empresa_id
             FROM administradores
             WHERE id = ?
+              AND empresa_id = ?
             """,
-            (admin_id,),
+            (
+                admin_id,
+                empresa_id,
+            ),
         ).fetchone()
 
         if not administrador:
@@ -298,7 +339,8 @@ def cambiar_password():
 
             current_app.logger.warning(
                 "Se detectó una sesión asociada "
-                "a un administrador inexistente."
+                "a un administrador inexistente "
+                "o perteneciente a otra empresa."
             )
 
             return redirect(
@@ -485,10 +527,12 @@ def cambiar_password():
             UPDATE administradores
             SET password_hash = ?
             WHERE id = ?
+              AND empresa_id = ?
             """,
             (
                 nuevo_hash,
                 admin_id,
+                empresa_id,
             ),
         )
 

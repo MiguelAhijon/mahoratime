@@ -53,6 +53,9 @@
     const csrfToken = document.getElementById(
         "csrfTokenTerminal"
     );
+    const terminalToken = document.getElementById(
+    "terminalToken"
+    );
 
 
     // ========================================================
@@ -108,6 +111,8 @@
         || !borrarFirma
         || !firmaDatos
         || !csrfToken
+        || !terminalToken
+        || !terminalToken.value
         || !panelQr
         || !imagenQr
         || !nombreQr
@@ -847,8 +852,16 @@
 
 
         try {
+            const urlCrearDesafio = (
+                "/terminal/"
+                + encodeURIComponent(
+                     terminalToken.value
+                )
+                + "/desafio"
+            );
+
             const respuesta = await fetch(
-                "/terminal/desafio",
+                 urlCrearDesafio,
                 {
                     method: "POST",
 

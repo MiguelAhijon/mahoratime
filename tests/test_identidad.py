@@ -657,6 +657,7 @@ def iniciar_sesion_admin(
 ):
     with client.session_transaction() as sesion:
         sesion["admin_id"] = 1
+        sesion["empresa_id"] = 1
 
 
 def test_admin_puede_crear_autorizacion_passkey(
@@ -985,7 +986,7 @@ def test_opciones_registro_webauthn_valido(
 
     assert (
         public_key["rp"]["name"]
-        == "MAIS Control Horario"
+        == "MAHORA"
     )
 
     assert (
@@ -1560,6 +1561,87 @@ def test_migracion_desafios_fichaje_es_idempotente(
     finally:
         conexion.close()
         
+
+def test_migracion_desafios_anade_terminal_id(
+    db_path,
+):
+    """
+    Los desafíos de fichaje deben poder conservar
+    el terminal físico desde el que se originaron.
+    """
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        crear_tablas_identidad(
+            conexion
+        )
+
+        migrar_desafios_fichaje(
+            conexion
+        )
+
+        conexion.commit()
+
+        columnas = obtener_columnas(
+            conexion,
+            "desafios_fichaje",
+        )
+
+        assert "terminal_id" in columnas
+
+    finally:
+        conexion.close()
+
+
+def test_migracion_terminal_id_es_idempotente(
+    db_path,
+):
+    """
+    Ejecutar varias veces la migración no debe
+    duplicar la columna terminal_id.
+    """
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        crear_tablas_identidad(
+            conexion
+        )
+
+        migrar_desafios_fichaje(
+            conexion
+        )
+
+        migrar_desafios_fichaje(
+            conexion
+        )
+
+        conexion.commit()
+
+        columnas = conexion.execute("""
+            PRAGMA table_info(
+                desafios_fichaje
+            )
+        """).fetchall()
+
+        nombres = [
+            columna[1]
+            for columna in columnas
+        ]
+
+        assert nombres.count(
+            "terminal_id"
+        ) == 1
+
+    finally:
+        conexion.close()
+
+
 # ============================================================
 # AUTENTICACIÓN WEBAUTHN PARA FICHAJES
 # ============================================================

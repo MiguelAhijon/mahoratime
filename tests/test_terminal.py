@@ -57,6 +57,45 @@ def crear_passkey_test(
     conexion.close()
 
 
+def obtener_token_terminal(db_path, empresa_id=1):
+    """
+    Devuelve el token del terminal de pruebas
+    asociado a la empresa indicada.
+    """
+    conexion = sqlite3.connect(db_path)
+
+    terminal = conexion.execute("""
+        SELECT token
+        FROM terminales
+        WHERE empresa_id = ?
+        AND activo = 1
+        ORDER BY id
+        LIMIT 1
+    """, (
+        empresa_id,
+    )).fetchone()
+
+    conexion.close()
+
+    assert terminal is not None
+
+    return terminal[0]
+
+
+def url_terminal(db_path):
+    return (
+        f"/terminal/"
+        f"{obtener_token_terminal(db_path)}"
+    )
+
+
+def url_desafio_terminal(db_path):
+    return (
+        f"{url_terminal(db_path)}"
+        "/desafio"
+    )
+
+
 def obtener_desafio(
     db_path,
     token,
@@ -102,7 +141,7 @@ def test_terminal_crea_desafio_entrada(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -150,7 +189,7 @@ def test_terminal_crea_desafio_teletrabajo(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -182,7 +221,7 @@ def test_terminal_crea_desafio_salida_sin_modalidad(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "salida",
@@ -216,7 +255,7 @@ def test_terminal_genera_tokens_distintos(
     )
 
     respuesta_1 = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -225,7 +264,7 @@ def test_terminal_genera_tokens_distintos(
     )
 
     respuesta_2 = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -248,9 +287,10 @@ def test_terminal_genera_tokens_distintos(
 
 def test_terminal_rechaza_empleado_invalido(
     client,
+    db_path,
 ):
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": "abc",
             "tipo": "entrada",
@@ -267,9 +307,10 @@ def test_terminal_rechaza_empleado_invalido(
 
 def test_terminal_rechaza_empleado_inexistente(
     client,
+    db_path,
 ):
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 99999,
             "tipo": "entrada",
@@ -294,7 +335,7 @@ def test_terminal_rechaza_empleado_inactivo(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 2,
             "tipo": "entrada",
@@ -311,9 +352,10 @@ def test_terminal_rechaza_empleado_inactivo(
 
 def test_terminal_rechaza_empleado_sin_passkey(
     client,
+    db_path,
 ):
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -338,7 +380,7 @@ def test_terminal_rechaza_empleado_solo_con_passkey_revocada(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -362,7 +404,7 @@ def test_terminal_rechaza_tipo_invalido(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "pausa",
@@ -386,7 +428,7 @@ def test_terminal_rechaza_entrada_sin_modalidad(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -409,7 +451,7 @@ def test_terminal_rechaza_modalidad_invalida(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -437,7 +479,7 @@ def test_terminal_estado_inicial_pendiente(
     )
 
     creacion = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -475,7 +517,7 @@ def test_terminal_estado_verificado(
     )
 
     creacion = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -525,7 +567,7 @@ def test_terminal_estado_usado(
     )
 
     creacion = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -576,7 +618,7 @@ def test_terminal_estado_caducado(
     )
 
     creacion = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -649,7 +691,7 @@ def test_terminal_fuerza_origen_terminal(
     )
 
     respuesta = client.post(
-        "/terminal/desafio",
+        url_desafio_terminal(db_path),
         json={
             "empleado_id": 1,
             "tipo": "entrada",
@@ -739,9 +781,10 @@ def test_estado_terminal_no_acepta_desafio_personal(
 
 def test_pagina_terminal_carga_correctamente(
     client,
+    db_path,
 ):
     respuesta = client.get(
-        "/terminal"
+        url_terminal(db_path)
     )
 
     assert respuesta.status_code == 200
@@ -756,9 +799,10 @@ def test_pagina_terminal_carga_correctamente(
 
 def test_pagina_terminal_no_muestra_empleados_inactivos(
     client,
+    db_path,
 ):
     respuesta = client.get(
-        "/terminal"
+        url_terminal(db_path)
     )
 
     assert respuesta.status_code == 200
@@ -806,7 +850,7 @@ def test_pagina_terminal_muestra_estado_ultimo_fichaje(
     conexion.close()
 
     respuesta = client.get(
-        "/terminal"
+        url_terminal(db_path)
     )
 
     assert respuesta.status_code == 200
@@ -824,3 +868,227 @@ def test_pagina_terminal_muestra_estado_ultimo_fichaje(
         'data-modalidad="presencial"'
         in contenido
     )
+def test_terminal_no_debe_mostrar_empleados_de_otra_empresa(
+    client,
+    db_path,
+):
+    """
+    Un terminal perteneciente a una empresa
+    nunca debe mostrar empleados de otra empresa.
+    """
+
+    import sqlite3
+
+    conexion = sqlite3.connect(db_path)
+
+    empresa_dos = conexion.execute("""
+        INSERT INTO empresas (
+            nombre,
+            nombre_comercial,
+            pais,
+            zona_horaria,
+            activo,
+            fecha_alta
+        )
+        VALUES (
+            'Empresa Dos S.L.',
+            'Empresa Dos',
+            'ES',
+            'Europe/Madrid',
+            1,
+            '2026-10-15T00:00:00+00:00'
+        )
+    """).lastrowid
+
+    conexion.execute("""
+        INSERT INTO empleados (
+            nombre,
+            activo,
+            empresa_id
+        )
+        VALUES (?, 1, ?)
+    """, (
+        "Empleado Empresa Dos",
+        empresa_dos,
+    ))
+
+    terminal = conexion.execute("""
+        SELECT token
+        FROM terminales
+        WHERE empresa_id = 1
+        LIMIT 1
+    """).fetchone()
+
+    conexion.commit()
+    conexion.close()
+
+    assert terminal is not None
+
+    token_terminal = terminal[0]
+
+    respuesta = client.get(
+        f"/terminal/{token_terminal}"
+    )
+
+    assert respuesta.status_code == 200
+    assert b"Empleado Test" in respuesta.data
+    assert b"Empleado Empresa Dos" not in respuesta.data
+
+
+def test_terminal_no_debe_crear_desafio_para_empleado_otra_empresa(
+    client,
+    db_path,
+):
+    """
+    Aunque alguien manipule manualmente el empleado_id,
+    un terminal no debe poder crear un desafío para
+    un empleado perteneciente a otra empresa.
+    """
+
+    import sqlite3
+
+    conexion = sqlite3.connect(db_path)
+
+    empresa_dos = conexion.execute("""
+        INSERT INTO empresas (
+            nombre,
+            nombre_comercial,
+            pais,
+            zona_horaria,
+            activo,
+            fecha_alta
+        )
+        VALUES (
+            'Empresa Dos S.L.',
+            'Empresa Dos',
+            'ES',
+            'Europe/Madrid',
+            1,
+            '2026-10-15T00:00:00+00:00'
+        )
+    """).lastrowid
+
+    empleado_dos = conexion.execute("""
+        INSERT INTO empleados (
+            nombre,
+            activo,
+            empresa_id
+        )
+        VALUES (?, 1, ?)
+    """, (
+        "Empleado Empresa Dos",
+        empresa_dos,
+    )).lastrowid
+
+    conexion.execute("""
+        INSERT INTO credenciales_webauthn (
+            empleado_id,
+            credential_id,
+            public_key,
+            sign_count,
+            nombre_dispositivo,
+            fecha_registro,
+            activo
+        )
+        VALUES (?, ?, ?, 0, ?, ?, 1)
+    """, (
+        empleado_dos,
+        "credencial-empresa-dos",
+        b"clave-publica-test",
+        "Dispositivo Test",
+        "2026-10-15 10:00:00",
+    ))
+
+    terminal = conexion.execute("""
+        SELECT token
+        FROM terminales
+        WHERE empresa_id = 1
+        LIMIT 1
+    """).fetchone()
+
+    conexion.commit()
+    conexion.close()
+
+    assert terminal is not None
+
+    token_terminal = terminal[0]
+
+    respuesta = client.post(
+        f"/terminal/{token_terminal}/desafio",
+        json={
+            "empleado_id": empleado_dos,
+            "tipo": "entrada",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code in (
+        403,
+        404,
+    )
+
+    datos = respuesta.get_json()
+
+    assert datos is not None
+    assert datos["ok"] is False
+def test_terminal_guarda_terminal_id_en_desafio(
+    client,
+    db_path,
+):
+    """
+    Un desafío creado desde un terminal debe
+    conservar el terminal que lo originó.
+    """
+
+    terminal_token = obtener_token_terminal(
+        db_path
+    )
+
+    crear_passkey_test(
+        db_path,
+        empleado_id=1,
+    )
+
+    respuesta = client.post(
+        f"/terminal/{terminal_token}/desafio",
+        json={
+            "empleado_id": 1,
+            "tipo": "entrada",
+            "modalidad": "presencial",
+        },
+    )
+
+    assert respuesta.status_code == 200
+
+    token_desafio = respuesta.get_json()["token"]
+
+    conexion = sqlite3.connect(
+        db_path
+    )
+
+    try:
+        desafio = conexion.execute("""
+            SELECT
+                origen,
+                terminal_id
+            FROM desafios_fichaje
+            WHERE token = ?
+        """, (
+            token_desafio,
+        )).fetchone()
+
+        terminal = conexion.execute("""
+            SELECT id
+            FROM terminales
+            WHERE token = ?
+        """, (
+            terminal_token,
+        )).fetchone()
+
+    finally:
+        conexion.close()
+
+    assert desafio is not None
+    assert terminal is not None
+    assert desafio[0] == "terminal"
+    assert desafio[1] == terminal[0]
