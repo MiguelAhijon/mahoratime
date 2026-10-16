@@ -1,8 +1,11 @@
 from datetime import datetime, timezone
+import re
+import unicodedata
 
 
 EMPRESA_INICIAL_NOMBRE = "Informática MAIS S.L."
 EMPRESA_INICIAL_NOMBRE_COMERCIAL = "Informática MAIS"
+EMPRESA_INICIAL_SLUG = "mais"
 EMPRESA_INICIAL_PAIS = "ES"
 EMPRESA_INICIAL_ZONA_HORARIA = "Europe/Madrid"
 
@@ -23,12 +26,49 @@ def _obtener_columnas(conexion, tabla):
     }
 
 
+def generar_slug(texto):
+    """
+    Convierte un nombre en un identificador apto
+    para utilizarlo dentro de una URL.
+
+    Ejemplo:
+    "Empresa Álvarez S.L." -> "empresa-alvarez-s-l"
+    """
+
+    if not texto:
+        return ""
+
+    texto = unicodedata.normalize(
+        "NFKD",
+        texto,
+    )
+
+    texto = "".join(
+        caracter
+        for caracter in texto
+        if not unicodedata.combining(caracter)
+    )
+
+    texto = texto.lower().strip()
+
+    texto = re.sub(
+        r"[^a-z0-9]+",
+        "-",
+        texto,
+    )
+
+    return texto.strip("-")
+
+
 def crear_tabla_empresas(conexion):
     """
     Crea la tabla de empresas de MAHORA.
 
     Cada cliente de la plataforma tendrá
     su propio registro en esta tabla.
+
+    El slug identifica públicamente a la empresa
+    en las URLs de MAHORA.
     """
 
     conexion.execute("""
@@ -36,6 +76,7 @@ def crear_tabla_empresas(conexion):
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             nombre TEXT NOT NULL,
             nombre_comercial TEXT,
+            slug TEXT,
             cif TEXT,
             pais TEXT NOT NULL DEFAULT 'ES',
             zona_horaria TEXT NOT NULL DEFAULT 'Europe/Madrid',
@@ -44,10 +85,148 @@ def crear_tabla_empresas(conexion):
         )
     """)
 
+    columnas = _obtener_columnas(
+        conexion,
+        "empresas",
+    )
+
+    if "slug" not in columnas:
+        conexion.execute("""
+            ALTER TABLE empresas
+            ADD COLUMN slug TEXT
+        """)
+
     conexion.execute("""
         CREATE INDEX IF NOT EXISTS
         idx_empresas_activo
         ON empresas (activo)
+    """)
+
+
+def _generar_slug_unico(
+    conexion,
+    texto,
+    empresa_id=None,
+):
+    """
+    Genera un slug que no esté siendo utilizado
+    por otra empresa.
+
+    Si ya existe, añade un sufijo numérico:
+
+    empresa
+    empresa-2
+    empresa-3
+    """
+
+    slug_base = generar_slug(texto)
+
+    if not slug_base:
+        slug_base = "empresa"
+
+    slug = slug_base
+    numero = 2
+
+    while True:
+        if empresa_id is None:
+            existente = conexion.execute("""
+                SELECT id
+                FROM empresas
+                WHERE slug = ?
+                LIMIT 1
+            """, (
+                slug,
+            )).fetchone()
+        else:
+            existente = conexion.execute("""
+                SELECT id
+                FROM empresas
+                WHERE slug = ?
+                AND id != ?
+                LIMIT 1
+            """, (
+                slug,
+                empresa_id,
+            )).fetchone()
+
+        if existente is None:
+            return slug
+
+        slug = f"{slug_base}-{numero}"
+        numero += 1
+
+
+def migrar_slugs_empresas(conexion):
+    """
+    Añade un slug a cualquier empresa existente
+    que todavía no lo tenga.
+
+    La empresa inicial utiliza el slug estable
+    'mais'.
+
+    Para el resto se utiliza primero el nombre
+    comercial y, si no existe, el nombre legal.
+    """
+
+    empresas = conexion.execute("""
+        SELECT
+            id,
+            nombre,
+            nombre_comercial,
+            slug
+        FROM empresas
+        ORDER BY id
+    """).fetchall()
+
+    for empresa in empresas:
+        empresa_id = empresa[0]
+        nombre = empresa[1]
+        nombre_comercial = empresa[2]
+        slug_actual = empresa[3]
+
+        if (
+            slug_actual is not None
+            and slug_actual.strip()
+        ):
+            continue
+
+        if nombre == EMPRESA_INICIAL_NOMBRE:
+            slug_deseado = EMPRESA_INICIAL_SLUG
+        else:
+            slug_deseado = (
+                nombre_comercial
+                or nombre
+            )
+
+        slug = _generar_slug_unico(
+            conexion,
+            slug_deseado,
+            empresa_id=empresa_id,
+        )
+
+        conexion.execute("""
+            UPDATE empresas
+            SET slug = ?
+            WHERE id = ?
+        """, (
+            slug,
+            empresa_id,
+        ))
+
+
+def crear_indice_slug_empresas(conexion):
+    """
+    Crea la restricción de unicidad del slug.
+
+    Se ejecuta después de migrar los registros
+    antiguos para evitar conflictos con valores
+    NULL procedentes de instalaciones anteriores.
+    """
+
+    conexion.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS
+        idx_empresas_slug
+        ON empresas (slug)
     """)
 
 
@@ -81,15 +260,17 @@ def obtener_o_crear_empresa_inicial(conexion):
         INSERT INTO empresas (
             nombre,
             nombre_comercial,
+            slug,
             pais,
             zona_horaria,
             activo,
             fecha_alta
         )
-        VALUES (?, ?, ?, ?, 1, ?)
+        VALUES (?, ?, ?, ?, ?, 1, ?)
     """, (
         EMPRESA_INICIAL_NOMBRE,
         EMPRESA_INICIAL_NOMBRE_COMERCIAL,
+        EMPRESA_INICIAL_SLUG,
         EMPRESA_INICIAL_PAIS,
         EMPRESA_INICIAL_ZONA_HORARIA,
         fecha_alta,
@@ -188,7 +369,7 @@ def migrar_multiempresa(conexion):
 
     La migración es idempotente:
     puede ejecutarse varias veces sin duplicar
-    la empresa inicial ni volver a crear columnas.
+    empresas, columnas ni slugs.
 
     Devuelve el ID de la empresa inicial.
     """
@@ -201,6 +382,14 @@ def migrar_multiempresa(conexion):
         obtener_o_crear_empresa_inicial(
             conexion
         )
+    )
+
+    migrar_slugs_empresas(
+        conexion
+    )
+
+    crear_indice_slug_empresas(
+        conexion
     )
 
     migrar_empleados_empresa(
