@@ -360,7 +360,41 @@ def migrar_administradores_empresa(
         idx_administradores_empresa
         ON administradores (empresa_id)
     """)
+def obtener_empresa_activa_por_slug(
+    conexion,
+    slug,
+):
+    """
+    Obtiene una empresa activa a partir de su slug público.
 
+    El slug se utiliza en URLs como:
+
+    /e/mais
+
+    Devuelve la fila de la empresa si existe y está activa.
+    En caso contrario, devuelve None.
+    """
+
+    if not slug:
+        return None
+
+    slug = slug.strip().lower()
+
+    return conexion.execute("""
+        SELECT
+            id,
+            nombre,
+            nombre_comercial,
+            slug,
+            pais,
+            zona_horaria
+        FROM empresas
+        WHERE slug = ?
+        AND activo = 1
+        LIMIT 1
+    """, (
+        slug,
+    )).fetchone()
 
 def migrar_multiempresa(conexion):
     """

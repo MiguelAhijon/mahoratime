@@ -155,3 +155,38 @@ def obtener_o_crear_terminal_inicial(
         empresa_id,
         TERMINAL_INICIAL_NOMBRE,
     )
+
+def obtener_terminal_principal_empresa(
+    conexion,
+    empresa_id,
+):
+    """
+    Devuelve el terminal principal activo de una empresa.
+
+    No crea terminales nuevos.
+    También exige que la empresa esté activa.
+    """
+
+    if not empresa_id:
+        return None
+
+    return conexion.execute("""
+        SELECT
+            t.id,
+            t.empresa_id,
+            t.nombre,
+            t.token,
+            t.activo
+        FROM terminales t
+        JOIN empresas e
+            ON e.id = t.empresa_id
+        WHERE t.empresa_id = ?
+        AND t.nombre = ?
+        AND t.activo = 1
+        AND e.activo = 1
+        ORDER BY t.id
+        LIMIT 1
+    """, (
+        empresa_id,
+        TERMINAL_INICIAL_NOMBRE,
+    )).fetchone()

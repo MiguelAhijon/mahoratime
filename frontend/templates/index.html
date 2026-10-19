@@ -263,10 +263,10 @@ fichaje-body
                 <!-- FORMULARIO -->
 
                 <form
-                    action="/fichar"
-                    method="POST"
-                    id="formFichaje"
-                    class="fichaje-form"
+                action="{% if empresa %}{{ url_for('fichajes.fichar_empresa', slug=empresa[3]) }}{% else %}{{ url_for('fichajes.fichar') }}{% endif %}"
+                method="POST"
+                id="formFichaje"
+                class="fichaje-form"
                 >
 
                     <input

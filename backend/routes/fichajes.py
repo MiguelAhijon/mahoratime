@@ -1,10 +1,17 @@
 from datetime import datetime
 
-from flask import Blueprint, flash, redirect, render_template, request
-
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from backend.database import conectar_db
 
 
+from backend.services.empresa_service import (
+    obtener_empresa_activa_por_slug,
+)
+
+
+from backend.services.terminal_service import (
+    obtener_terminal_principal_empresa,
+)
 fichajes_bp = Blueprint("fichajes", __name__)
 
 
@@ -42,6 +49,117 @@ def inicio():
         empleados=empleados
     )
 
+
+@fichajes_bp.route("/e/<slug>")
+def inicio_empresa(slug):
+    conexion = conectar_db()
+
+    try:
+        empresa = obtener_empresa_activa_por_slug(
+            conexion,
+            slug,
+        )
+
+        if empresa is None:
+            return (
+                render_template(
+                    "errors/404.html",
+                ),
+                404,
+            )
+
+        empresa_id = empresa[0]
+
+        terminal = obtener_terminal_principal_empresa(
+            conexion,
+            empresa_id,
+        )
+
+        if terminal is None:
+            return (
+                "La empresa no tiene un terminal de fichaje activo.",
+                503,
+            )
+
+        empleados = conexion.execute("""
+            SELECT
+                e.id,
+                e.nombre,
+                (
+                    SELECT f.tipo
+                    FROM fichajes f
+                    WHERE f.empleado_id = e.id
+                    ORDER BY f.id DESC
+                    LIMIT 1
+                ) AS ultimo_tipo,
+                (
+                    SELECT f.modalidad
+                    FROM fichajes f
+                    WHERE f.empleado_id = e.id
+                    ORDER BY f.id DESC
+                    LIMIT 1
+                ) AS ultima_modalidad
+            FROM empleados e
+            WHERE e.empresa_id = ?
+            AND e.activo = 1
+            ORDER BY e.nombre
+        """, (
+            empresa_id,
+        )).fetchall()
+
+        return render_template(
+            "terminal.html",
+            empleados=empleados,
+            terminal_token=terminal[3],
+            terminal_nombre=terminal[2],
+        )
+
+    finally:
+        conexion.close()
+
+@fichajes_bp.route("/e/<slug>/fichar", methods=["POST"])
+def fichar_empresa(slug):
+    conexion = conectar_db()
+
+    try:
+        empresa = obtener_empresa_activa_por_slug(
+            conexion,
+            slug,
+        )
+
+        if empresa is None:
+            return render_template("errors/404.html"), 404
+
+        empleado_id = request.form.get("empleado")
+
+        empleado = conexion.execute("""
+            SELECT id
+            FROM empleados
+            WHERE id = ?
+            AND empresa_id = ?
+            AND activo = 1
+            LIMIT 1
+        """, (
+            empleado_id,
+            empresa[0],
+        )).fetchone()
+
+        if empleado is None:
+            flash(
+                "El empleado seleccionado no pertenece a esta empresa.",
+                "error",
+            )
+            return redirect(
+                url_for(
+                    "fichajes.inicio_empresa",
+                    slug=empresa[3],
+                )
+            )
+
+        return fichar()
+
+    finally:
+        conexion.close()
 
 @fichajes_bp.route("/fichar", methods=["POST"])
 def fichar():
@@ -525,9 +643,25 @@ def fichar():
             )
 
         if desafio[6] == "terminal":
-            return redirect(
-                f"/terminal/{terminal[2]}"
-            )
+            empresa_terminal = conexion.execute("""
+                SELECT slug
+                FROM empresas
+                WHERE id = ?
+                AND activo = 1
+                LIMIT 1
+            """, (
+                terminal[1],
+            )).fetchone()
+
+            if empresa_terminal:
+                return redirect(
+                    url_for(
+                        "fichajes.inicio_empresa",
+                        slug=empresa_terminal[0],
+                    )
+                )
+
+            return redirect("/")
 
         return redirect("/")
 

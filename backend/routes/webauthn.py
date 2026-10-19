@@ -46,7 +46,7 @@ from webauthn.helpers.structs import (
 
 from backend.database import conectar_db
 
-
+from backend.services.empresa_service import obtener_empresa_activa_por_slug
 
 
 
@@ -1089,6 +1089,36 @@ def normalizar_empleado_id(
     return empleado_id
 
 
+@webauthn_bp.route(
+    "/e/<slug>/webauthn/autenticacion/opciones",
+    methods=["POST"],
+)
+def opciones_autenticacion_empresa(slug):
+
+    conexion = conectar_db()
+
+    try:
+        empresa = obtener_empresa_activa_por_slug(
+            conexion,
+            slug,
+        )
+
+        if not empresa:
+            return jsonify({
+                "ok": False,
+                "error": "La empresa no existe o está inactiva.",
+            }), 404
+
+        empresa_id = empresa[0]
+
+    finally:
+        conexion.close()
+
+    return opciones_autenticacion(
+        empresa_id=empresa_id
+    )
+
+
 
 
 
@@ -1100,7 +1130,7 @@ def normalizar_empleado_id(
 
 )
 
-def opciones_autenticacion():
+def opciones_autenticacion(empresa_id=None):
 
     datos = request.get_json(
 
@@ -1236,19 +1266,27 @@ def opciones_autenticacion():
 
     try:
 
-        empleado = conexion.execute("""
+        if empresa_id is None:
 
-            SELECT id, nombre, activo
+           empleado = conexion.execute("""
+                SELECT id, nombre, activo
+                FROM empleados
+                WHERE id = ?
+            """, (
+                empleado_id,
+            )).fetchone()
 
-            FROM empleados
+        else:
 
-            WHERE id = ?
-
-        """, (
-
-            empleado_id,
-
-        )).fetchone()
+            empleado = conexion.execute("""
+        SELECT id, nombre, activo
+        FROM empleados
+        WHERE id = ?
+        AND empresa_id = ?
+    """, (
+        empleado_id,
+        empresa_id,
+    )).fetchone()
 
 
 

@@ -228,55 +228,76 @@
     // PETICIONES WEBAUTHN
     // ============================================================
 
+    
     async function solicitarOpciones(
-        empleadoId,
-        tipo,
-        modalidad
+    empleadoId,
+    tipo,
+    modalidad
+) {
+    const partesRuta = window.location.pathname
+        .split("/")
+        .filter(Boolean);
+
+    let urlOpciones =
+        "/webauthn/autenticacion/opciones";
+
+    if (
+        partesRuta[0] === "e"
+        && partesRuta[1]
     ) {
-        const respuesta = await fetch(
-            "/webauthn/autenticacion/opciones",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type":
-                        "application/json",
-
-                    "X-CSRFToken":
-                        csrfToken,
-                },
-
-                body: JSON.stringify({
-                    empleado_id:
-                        empleadoId,
-
-                    tipo:
-                        tipo,
-
-                    modalidad:
-                        modalidad,
-
-                    origen:
-                        "dispositivo_personal",
-                }),
-            }
+        const slug = encodeURIComponent(
+            partesRuta[1]
         );
 
-        const datos = await respuesta.json();
-
-        if (
-            !respuesta.ok
-            || !datos.ok
-        ) {
-            throw new Error(
-                datos.error
-                || datos.mensaje
-                || "No se pudo iniciar la verificación."
-            );
-        }
-
-        return datos;
+        urlOpciones =
+            `/e/${slug}/webauthn/autenticacion/opciones`;
     }
+
+    const respuesta = await fetch(
+        urlOpciones,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type":
+                    "application/json",
+
+                "X-CSRFToken":
+                    csrfToken,
+            },
+
+            body: JSON.stringify({
+                empleado_id:
+                    empleadoId,
+
+                tipo:
+                    tipo,
+
+                modalidad:
+                    modalidad,
+
+                origen:
+                    "dispositivo_personal",
+            }),
+        }
+    );
+
+    const datos = await respuesta.json();
+
+    if (
+        !respuesta.ok
+        || !datos.ok
+    ) {
+        throw new Error(
+            datos.error
+            || datos.mensaje
+            || "No se pudo iniciar la verificación."
+        );
+    }
+
+    return datos;
+}
+
 
 
     async function verificarPasskey(
