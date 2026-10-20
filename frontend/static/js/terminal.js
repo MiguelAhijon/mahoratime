@@ -53,9 +53,6 @@
     const csrfToken = document.getElementById(
         "csrfTokenTerminal"
     );
-    const terminalToken = document.getElementById(
-    "terminalToken"
-    );
 
 
     // ========================================================
@@ -111,8 +108,6 @@
         || !borrarFirma
         || !firmaDatos
         || !csrfToken
-        || !terminalToken
-        || !terminalToken.value
         || !panelQr
         || !imagenQr
         || !nombreQr
@@ -852,12 +847,13 @@
 
 
         try {
+            const rutaEmpresa = window.location.pathname.replace(
+                /\/$/,
+                ""
+            );
+
             const urlCrearDesafio = (
-                "/terminal/"
-                + encodeURIComponent(
-                     terminalToken.value
-                )
-                + "/desafio"
+                rutaEmpresa + "/terminal/desafio"
             );
 
             const respuesta = await fetch(

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from backend.database import conectar_db
 
 
@@ -10,7 +10,7 @@ from backend.services.empresa_service import (
 
 
 from backend.services.terminal_service import (
-    obtener_terminal_principal_empresa,
+    obtener_terminal_por_id,
 )
 fichajes_bp = Blueprint("fichajes", __name__)
 
@@ -55,31 +55,25 @@ def inicio_empresa(slug):
     conexion = conectar_db()
 
     try:
-        empresa = obtener_empresa_activa_por_slug(
-            conexion,
-            slug,
-        )
-
+        empresa = obtener_empresa_activa_por_slug(conexion, slug)
         if empresa is None:
-            return (
-                render_template(
-                    "errors/404.html",
-                ),
-                404,
-            )
+            return render_template("errors/404.html"), 404
 
         empresa_id = empresa[0]
+        terminal_id = session.get("terminal_id")
+        terminal_empresa_id = session.get("terminal_empresa_id")
 
-        terminal = obtener_terminal_principal_empresa(
-            conexion,
-            empresa_id,
-        )
-
-        if terminal is None:
+        if not terminal_id or terminal_empresa_id != empresa_id:
             return (
-                "La empresa no tiene un terminal de fichaje activo.",
-                503,
+                "Este navegador no está autorizado como terminal de esta empresa.",
+                403,
             )
+
+        terminal = obtener_terminal_por_id(conexion, terminal_id)
+        if terminal is None or terminal[1] != empresa_id:
+            session.pop("terminal_id", None)
+            session.pop("terminal_empresa_id", None)
+            return "La autorización de este terminal ya no es válida.", 403
 
         empleados = conexion.execute("""
             SELECT
@@ -103,17 +97,13 @@ def inicio_empresa(slug):
             WHERE e.empresa_id = ?
             AND e.activo = 1
             ORDER BY e.nombre
-        """, (
-            empresa_id,
-        )).fetchall()
+        """, (empresa_id,)).fetchall()
 
         return render_template(
             "terminal.html",
             empleados=empleados,
-            terminal_token=terminal[3],
             terminal_nombre=terminal[2],
         )
-
     finally:
         conexion.close()
 
