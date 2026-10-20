@@ -1,0 +1,322 @@
+{% extends "base_superadmin.html" %}
+
+{% block title %}
+Empresas | MAHORA
+{% endblock %}
+
+{% block superadmin_title %}
+Empresas
+{% endblock %}
+
+{% block superadmin_content %}
+
+<div class="mahora-page-heading">
+
+    <div>
+
+        <span class="mahora-kicker">
+            TENANT OPERATIONS
+        </span>
+
+        <h2>
+            Tu plataforma, de un vistazo.
+        </h2>
+
+        <p>
+            Control global de las organizaciones
+            que operan sobre MAHORA, manteniendo
+            completamente separados sus datos.
+        </p>
+
+    </div>
+
+    <div class="mahora-live-pill">
+
+        <span></span>
+
+        Plataforma operativa
+
+    </div>
+
+</div>
+
+
+<div class="mahora-metrics">
+
+    <article
+        class="mahora-metric
+               mahora-metric-featured"
+    >
+
+        <span class="mahora-metric-label">
+            Empresas
+        </span>
+
+        <strong>
+            {{ resumen.total_empresas }}
+        </strong>
+
+        <small>
+            tenants registrados
+        </small>
+
+    </article>
+
+
+    <article class="mahora-metric">
+
+        <span class="mahora-metric-label">
+            Activas
+        </span>
+
+        <strong>
+            {{ resumen.empresas_activas }}
+        </strong>
+
+        <small>
+            operando ahora
+        </small>
+
+    </article>
+
+
+    <article class="mahora-metric">
+
+        <span class="mahora-metric-label">
+            Empleados
+        </span>
+
+        <strong>
+            {{ resumen.total_empleados }}
+        </strong>
+
+        <small>
+            identidades de plantilla
+        </small>
+
+    </article>
+
+
+    <article class="mahora-metric">
+
+        <span class="mahora-metric-label">
+            Fichajes
+        </span>
+
+        <strong>
+            {{ resumen.total_fichajes }}
+        </strong>
+
+        <small>
+            registros acumulados
+        </small>
+
+    </article>
+
+</div>
+
+
+<section class="mahora-panel">
+
+    <div class="mahora-panel-head">
+
+        <div>
+
+            <span class="mahora-kicker">
+                ORGANIZACIONES
+            </span>
+
+            <h3>
+                Empresas conectadas
+            </h3>
+
+        </div>
+
+        <span class="mahora-count">
+
+            {{ empresas|length }}
+
+            {% if empresas|length == 1 %}
+                empresa
+            {% else %}
+                empresas
+            {% endif %}
+
+        </span>
+
+    </div>
+
+
+    {% if empresas %}
+
+        <div class="mahora-company-list">
+
+            {% for empresa in empresas %}
+
+                <article class="mahora-company">
+
+                    <div class="mahora-company-identity">
+
+                        <div class="mahora-company-avatar">
+
+                            {{
+                                (
+                                    empresa[2]
+                                    or empresa[1]
+                                    or "M"
+                                )[0]|upper
+                            }}
+
+                        </div>
+
+                        <div>
+
+                            <div class="mahora-company-title">
+
+                                <h4>
+                                    {{
+                                        empresa[2]
+                                        or empresa[1]
+                                    }}
+                                </h4>
+
+                                {% if empresa[6] == 1 %}
+
+                                    <span
+                                        class="mahora-status
+                                               is-active"
+                                    >
+                                        Activa
+                                    </span>
+
+                                {% else %}
+
+                                    <span
+                                        class="mahora-status
+                                               is-inactive"
+                                    >
+                                        Inactiva
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                            <p>
+                                {{ empresa[1] }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mahora-company-data">
+
+                        <div>
+                            <span>
+                                Slug
+                            </span>
+
+                            <strong>
+                                /e/{{ empresa[3] }}
+                            </strong>
+                        </div>
+
+
+                        <div>
+                            <span>
+                                Empleados
+                            </span>
+
+                            <strong>
+                                {{ empresa[8] }}
+                            </strong>
+                        </div>
+
+
+                        <div>
+                            <span>
+                                Admins
+                            </span>
+
+                            <strong>
+                                {{ empresa[9] }}
+                            </strong>
+                        </div>
+
+
+                        <div>
+                            <span>
+                                Región
+                            </span>
+
+                            <strong>
+                                {{ empresa[4] }}
+                                ·
+                                {{ empresa[5] }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="mahora-company-id">
+
+                        #{{ "%04d"|format(empresa[0]) }}
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="mahora-empty">
+
+            <div class="mahora-empty-icon">
+                M
+            </div>
+
+            <h4>
+                Todavía no hay empresas.
+            </h4>
+
+            <p>
+                Cuando se cree el primer tenant,
+                aparecerá aquí automáticamente.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<div class="mahora-roadmap">
+
+    <div>
+
+        <span class="mahora-kicker">
+            NEXT LAYER
+        </span>
+
+        <h3>
+            La base del SaaS ya está preparada.
+        </h3>
+
+    </div>
+
+    <p>
+        El siguiente módulo añadirá alta segura
+        de empresas, administradores iniciales,
+        planes y ciclo de suscripción.
+    </p>
+
+</div>
+
+{% endblock %}

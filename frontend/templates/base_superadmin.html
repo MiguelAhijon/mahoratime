@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}
+MAHORA | Command Center
+{% endblock %}
+
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/superadmin.css') }}"
+>
+{% endblock %}
+
+
+{% block body_class %}
+mahora-app-body
+{% endblock %}
+
+
+{% block body %}
+
+<div class="mahora-shell">
+
+    <aside class="mahora-sidebar">
+
+        <a
+            class="mahora-brand"
+            href="{{ url_for('superadmin.empresas') }}"
+            aria-label="MAHORA Command Center"
+        >
+
+            <span
+                class="mahora-brand-mark"
+                aria-hidden="true"
+            >
+                M
+            </span>
+
+            <span class="mahora-brand-copy">
+
+                <strong>
+                    MAHORA
+                </strong>
+
+                <small>
+                    Platform OS
+                </small>
+
+            </span>
+
+        </a>
+
+
+        <div class="mahora-sidebar-label">
+            Plataforma
+        </div>
+
+
+        <nav
+            class="mahora-nav"
+            aria-label="Navegación global de MAHORA"
+        >
+
+            <a
+                class="mahora-nav-item is-active"
+                href="{{ url_for('superadmin.empresas') }}"
+            >
+
+                <span
+                    class="mahora-nav-icon"
+                    aria-hidden="true"
+                >
+                    ◫
+                </span>
+
+                <span>
+                    Empresas
+                </span>
+
+            </a>
+
+
+            <div
+                class="mahora-nav-item is-disabled"
+                aria-disabled="true"
+            >
+
+                <span
+                    class="mahora-nav-icon"
+                    aria-hidden="true"
+                >
+                    ◈
+                </span>
+
+                <span>
+                    Planes
+                </span>
+
+                <span class="mahora-nav-badge">
+                    Próximamente
+                </span>
+
+            </div>
+
+
+            <div
+                class="mahora-nav-item is-disabled"
+                aria-disabled="true"
+            >
+
+                <span
+                    class="mahora-nav-icon"
+                    aria-hidden="true"
+                >
+                    ↗
+                </span>
+
+                <span>
+                    Suscripciones
+                </span>
+
+            </div>
+
+
+            <div
+                class="mahora-nav-item is-disabled"
+                aria-disabled="true"
+            >
+
+                <span
+                    class="mahora-nav-icon"
+                    aria-hidden="true"
+                >
+                    ◎
+                </span>
+
+                <span>
+                    Estado
+                </span>
+
+            </div>
+
+        </nav>
+
+
+        <div class="mahora-sidebar-spacer">
+        </div>
+
+
+        <div class="mahora-security-card">
+
+            <span
+                class="mahora-security-dot"
+                aria-hidden="true"
+            >
+            </span>
+
+            <div>
+
+                <strong>
+                    Área restringida
+                </strong>
+
+                <small>
+                    Administración global
+                    de MAHORA
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <form
+            method="post"
+            action="{{ url_for('superadmin.logout') }}"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button
+                class="mahora-logout"
+                type="submit"
+            >
+                Cerrar sesión
+            </button>
+
+        </form>
+
+    </aside>
+
+
+    <main class="mahora-main">
+
+        <header class="mahora-topbar">
+
+            <div>
+
+                <div class="mahora-eyebrow">
+                    MAHORA / COMMAND CENTER
+                </div>
+
+                <h1>
+
+                    {% block superadmin_title %}
+                        Plataforma
+                    {% endblock %}
+
+                </h1>
+
+            </div>
+
+
+            <div class="mahora-account">
+
+                <span
+                    class="mahora-account-avatar"
+                    aria-hidden="true"
+                >
+                    M
+                </span>
+
+                <span>
+
+                    <strong>
+                        {{
+                            superadmin[1]
+                            if superadmin
+                            else "MAHORA"
+                        }}
+                    </strong>
+
+                    <small>
+                        Superadministrador
+                    </small>
+
+                </span>
+
+            </div>
+
+        </header>
+
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+            {% if mensajes %}
+
+                <div class="mahora-flashes">
+
+                    {% for categoria, mensaje in mensajes %}
+
+                        <div
+                            class="mahora-flash mahora-flash-{{ categoria }}"
+                            role="status"
+                        >
+                            {{ mensaje }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <section class="mahora-content">
+
+            {% block superadmin_content %}
+            {% endblock %}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

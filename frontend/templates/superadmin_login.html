@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Acceso global | MAHORA
+{% endblock %}
+
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/superadmin.css') }}"
+>
+{% endblock %}
+
+
+{% block body_class %}
+mahora-login-body
+{% endblock %}
+
+
+{% block body %}
+
+<main class="mahora-login-page">
+
+    <section class="mahora-login-visual">
+
+        <a
+            class="mahora-brand mahora-brand-login"
+            href="{{ url_for('superadmin.login') }}"
+            aria-label="MAHORA"
+        >
+
+            <span
+                class="mahora-brand-mark"
+                aria-hidden="true"
+            >
+                M
+            </span>
+
+            <span class="mahora-brand-copy">
+
+                <strong>
+                    MAHORA
+                </strong>
+
+                <small>
+                    Work. Clearer.
+                </small>
+
+            </span>
+
+        </a>
+
+
+        <div class="mahora-login-message">
+
+            <span class="mahora-kicker">
+                PLATFORM COMMAND CENTER
+            </span>
+
+            <h1>
+                El trabajo,
+                <span>sin ruido.</span>
+            </h1>
+
+            <p>
+                Un único lugar para gobernar
+                empresas, identidad, seguridad
+                y operación.
+            </p>
+
+
+            <div class="mahora-login-proof">
+
+                <div>
+
+                    <strong>
+                        01
+                    </strong>
+
+                    <span>
+                        Multiempresa desde
+                        el núcleo
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        02
+                    </strong>
+
+                    <span>
+                        Identidad y acceso
+                        separados
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        03
+                    </strong>
+
+                    <span>
+                        Diseñado para crecer
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div
+            class="mahora-orbit mahora-orbit-one"
+            aria-hidden="true"
+        >
+        </div>
+
+        <div
+            class="mahora-orbit mahora-orbit-two"
+            aria-hidden="true"
+        >
+        </div>
+
+    </section>
+
+
+    <section class="mahora-login-panel">
+
+        <div class="mahora-login-card">
+
+            <div
+                class="mahora-login-icon"
+                aria-hidden="true"
+            >
+                M
+            </div>
+
+
+            <span class="mahora-kicker">
+                ACCESO RESTRINGIDO
+            </span>
+
+
+            <h2>
+                Bienvenido a MAHORA
+            </h2>
+
+
+            <p class="mahora-login-subtitle">
+                Accede al centro de control
+                global de la plataforma.
+            </p>
+
+
+            {% if mensaje_error %}
+
+                <div
+                    class="mahora-login-error"
+                    role="alert"
+                >
+                    {{ mensaje_error }}
+                </div>
+
+            {% endif %}
+
+
+            <form
+                method="post"
+                class="mahora-login-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+
+                <label for="usuario">
+                    Usuario
+                </label>
+
+
+                <input
+                    id="usuario"
+                    name="usuario"
+                    type="text"
+                    autocomplete="username"
+                    placeholder="Tu usuario de MAHORA"
+                    value="{{ request.form.get('usuario', '') }}"
+                    required
+                    autofocus
+                >
+
+
+                <div class="mahora-password-row">
+
+                    <label for="password">
+                        Contraseña
+                    </label>
+
+                    <span>
+                        Cuenta global
+                    </span>
+
+                </div>
+
+
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="••••••••••••"
+                    required
+                >
+
+
+                <button
+                    class="mahora-primary-button"
+                    type="submit"
+                >
+
+                    <span>
+                        Entrar al Command Center
+                    </span>
+
+                    <span aria-hidden="true">
+                        →
+                    </span>
+
+                </button>
+
+            </form>
+
+
+            <div class="mahora-login-foot">
+
+                <span
+                    class="mahora-security-dot"
+                    aria-hidden="true"
+                >
+                </span>
+
+                <span>
+                    Acceso protegido · MAHORA Platform
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

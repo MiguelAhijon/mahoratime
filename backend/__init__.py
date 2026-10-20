@@ -23,8 +23,14 @@ from backend.routes.fichajes import fichajes_bp
 from backend.routes.incidencias import incidencias_bp
 from backend.routes.informes import informes_bp
 from backend.routes.jornadas import jornadas_bp
-from backend.routes.webauthn import webauthn_bp
 from backend.routes.terminal import terminal_bp
+from backend.routes.webauthn import webauthn_bp
+
+from backend.routes.superadmin import (
+    crear_superadmin_command,
+    superadmin_bp,
+)
+
 from backend.services.backup_service import (
     ejecutar_backup_automatico,
 )
@@ -63,7 +69,7 @@ def create_app(testing=False):
 
     entorno = os.environ.get(
         "APP_ENV",
-        "development"
+        "development",
     ).lower()
 
     if entorno == "production":
@@ -109,8 +115,13 @@ def create_app(testing=False):
     # INICIALIZAR EXTENSIONES
     # ------------------------------------------
 
-    csrf.init_app(app)
-    limiter.init_app(app)
+    csrf.init_app(
+        app
+    )
+
+    limiter.init_app(
+        app
+    )
 
     # ------------------------------------------
     # CONTEXTO GLOBAL DE EMPRESA
@@ -119,16 +130,20 @@ def create_app(testing=False):
     @app.context_processor
     def inyectar_empresa_actual():
         """
-        Expone empresa_actual a todas las plantillas.
+        Expone en las plantillas la empresa
+        correspondiente al administrador
+        autenticado.
 
-        La empresa se obtiene exclusivamente a partir
-        del empresa_id guardado en la sesión autenticada.
-        Nunca se confía en un ID recibido desde HTML o URL.
+        El superadministrador de MAHORA no
+        pertenece a ninguna empresa cliente.
         """
 
-        empresa_id = session.get("empresa_id")
+        empresa_id = session.get(
+            "empresa_id"
+        )
 
         if empresa_id is None:
+
             return {
                 "empresa_actual": None,
             }
@@ -136,17 +151,36 @@ def create_app(testing=False):
         conexion = conectar_db()
 
         try:
-            empresa_actual = (
+
+            empresa = (
                 obtener_empresa_activa_por_id(
                     conexion,
                     empresa_id,
                 )
             )
+
         finally:
+
             conexion.close()
 
+        if empresa is None:
+
+            return {
+                "empresa_actual": None,
+            }
+
         return {
-            "empresa_actual": empresa_actual,
+            "empresa_actual": {
+                "id": empresa[0],
+                "nombre": empresa[1],
+                "nombre_comercial": (
+                    empresa[2]
+                    or empresa[1]
+                ),
+                "slug": empresa[3],
+                "pais": empresa[4],
+                "zona_horaria": empresa[5],
+            }
         }
 
     # ------------------------------------------
@@ -195,6 +229,18 @@ def create_app(testing=False):
 
     app.register_blueprint(
         terminal_bp
+    )
+
+    # ------------------------------------------
+    # SUPERADMINISTRACIÓN MAHORA
+    # ------------------------------------------
+
+    app.register_blueprint(
+        superadmin_bp
+    )
+
+    app.cli.add_command(
+        crear_superadmin_command
     )
 
     # ------------------------------------------
