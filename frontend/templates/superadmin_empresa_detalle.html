@@ -1,0 +1,493 @@
+{% extends "base_superadmin.html" %}
+
+
+{% block title %}
+{{ empresa.nombre_comercial }} | MAHORA
+{% endblock %}
+
+
+{% block superadmin_title %}
+Empresa
+{% endblock %}
+
+
+{% block superadmin_content %}
+
+<div class="mahora-company-detail">
+
+
+    <a
+        href="{{ url_for('superadmin.empresas') }}"
+        class="mahora-back-link"
+    >
+        <span aria-hidden="true">←</span>
+        Todas las empresas
+    </a>
+
+
+    <section class="mahora-company-hero">
+
+        <div class="mahora-company-hero-main">
+
+            <div class="mahora-company-avatar-large">
+                {{
+                    empresa.nombre_comercial[0]
+                    | upper
+                }}
+            </div>
+
+
+            <div class="mahora-company-heading">
+
+                <div class="mahora-company-heading-top">
+
+                    <span class="mahora-kicker">
+                        TENANT #{{ "%04d"|format(empresa.id) }}
+                    </span>
+
+                    {% if empresa.activo %}
+
+                        <span class="mahora-company-status is-active">
+                            <span></span>
+                            Activa
+                        </span>
+
+                    {% else %}
+
+                        <span class="mahora-company-status is-inactive">
+                            <span></span>
+                            Inactiva
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <h2>
+                    {{ empresa.nombre_comercial }}
+                </h2>
+
+
+                <p>
+                    {{ empresa.nombre }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="mahora-company-hero-side">
+
+            <span class="mahora-company-hero-label">
+                ESPACIO DE EMPRESA
+            </span>
+
+            <strong>
+                /e/{{ empresa.slug }}
+            </strong>
+
+            <span>
+                {{ empresa.pais }}
+                ·
+                {{ empresa.zona_horaria }}
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <section class="mahora-company-metrics">
+
+        <article class="mahora-company-metric">
+
+            <span>
+                Empleados
+            </span>
+
+            <strong>
+                {{ empresa.total_empleados }}
+            </strong>
+
+            <small>
+                identidades de plantilla
+            </small>
+
+        </article>
+
+
+        <article class="mahora-company-metric">
+
+            <span>
+                Administradores
+            </span>
+
+            <strong>
+                {{ empresa.total_administradores }}
+            </strong>
+
+            <small>
+                accesos de gestión
+            </small>
+
+        </article>
+
+
+        <article class="mahora-company-metric">
+
+            <span>
+                Fichajes
+            </span>
+
+            <strong>
+                {{ empresa.total_fichajes }}
+            </strong>
+
+            <small>
+                registros acumulados
+            </small>
+
+        </article>
+
+
+        <article class="mahora-company-metric">
+
+            <span>
+                Terminales
+            </span>
+
+            <strong>
+                {{ empresa.total_terminales }}
+            </strong>
+
+            <small>
+                dispositivos configurados
+            </small>
+
+        </article>
+
+    </section>
+
+
+    <section class="mahora-company-grid">
+
+
+        <article class="mahora-company-panel">
+
+            <div class="mahora-company-panel-heading">
+
+                <div>
+
+                    <span class="mahora-kicker">
+                        IDENTIDAD
+                    </span>
+
+                    <h3>
+                        Información de empresa
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <dl class="mahora-company-data">
+
+                <div>
+
+                    <dt>
+                        Razón social
+                    </dt>
+
+                    <dd>
+                        {{ empresa.nombre }}
+                    </dd>
+
+                </div>
+
+
+                <div>
+
+                    <dt>
+                        Nombre comercial
+                    </dt>
+
+                    <dd>
+                        {{ empresa.nombre_comercial }}
+                    </dd>
+
+                </div>
+
+
+                <div>
+
+                    <dt>
+                        Identificador
+                    </dt>
+
+                    <dd>
+                        #{{ "%04d"|format(empresa.id) }}
+                    </dd>
+
+                </div>
+
+
+                <div>
+
+                    <dt>
+                        Slug
+                    </dt>
+
+                    <dd>
+                        {{ empresa.slug }}
+                    </dd>
+
+                </div>
+
+
+                <div>
+
+                    <dt>
+                        País
+                    </dt>
+
+                    <dd>
+                        {{ empresa.pais }}
+                    </dd>
+
+                </div>
+
+
+                <div>
+
+                    <dt>
+                        Zona horaria
+                    </dt>
+
+                    <dd>
+                        {{ empresa.zona_horaria }}
+                    </dd>
+
+                </div>
+
+
+                <div>
+
+                    <dt>
+                        Estado
+                    </dt>
+
+                    <dd>
+
+                        {% if empresa.activo %}
+                            Operativa
+                        {% else %}
+                            Inactiva
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+
+                <div>
+
+                    <dt>
+                        Fecha de alta
+                    </dt>
+
+                    <dd>
+                        {{ empresa.fecha_alta }}
+                    </dd>
+
+                </div>
+
+            </dl>
+
+        </article>
+
+
+        <article class="mahora-company-panel mahora-company-panel-dark">
+
+            <div>
+
+                <span class="mahora-kicker">
+                    TENANT HEALTH
+                </span>
+
+                <h3>
+                    Empresa conectada
+                    correctamente.
+                </h3>
+
+                <p>
+                    Los datos mostrados en esta
+                    vista pertenecen exclusivamente
+                    al tenant
+                    <strong>
+                        {{ empresa.nombre_comercial }}
+                    </strong>.
+                </p>
+
+            </div>
+
+
+            <div class="mahora-health-list">
+
+                <div>
+
+                    <span class="mahora-health-check">
+                        ✓
+                    </span>
+
+                    <span>
+                        Tenant identificado
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <span class="mahora-health-check">
+                        ✓
+                    </span>
+
+                    <span>
+                        Datos segmentados
+                        por empresa
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <span class="mahora-health-check">
+                        ✓
+                    </span>
+
+                    <span>
+                        Administración global
+                        separada
+                    </span>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <section class="mahora-company-modules">
+
+        <div class="mahora-company-modules-heading">
+
+            <div>
+
+                <span class="mahora-kicker">
+                    TENANT OPERATIONS
+                </span>
+
+                <h3>
+                    Gestión de la organización
+                </h3>
+
+            </div>
+
+
+            <span class="mahora-coming-label">
+                Próxima capa
+            </span>
+
+        </div>
+
+
+        <div class="mahora-module-grid">
+
+            <article class="mahora-module-card">
+
+                <span class="mahora-module-number">
+                    01
+                </span>
+
+                <strong>
+                    Administradores
+                </strong>
+
+                <p>
+                    Gestionar las cuentas con
+                    acceso administrativo a
+                    esta empresa.
+                </p>
+
+            </article>
+
+
+            <article class="mahora-module-card">
+
+                <span class="mahora-module-number">
+                    02
+                </span>
+
+                <strong>
+                    Empleados
+                </strong>
+
+                <p>
+                    Consultar la plantilla
+                    vinculada exclusivamente
+                    a este tenant.
+                </p>
+
+            </article>
+
+
+            <article class="mahora-module-card">
+
+                <span class="mahora-module-number">
+                    03
+                </span>
+
+                <strong>
+                    Terminales
+                </strong>
+
+                <p>
+                    Controlar los terminales
+                    compartidos autorizados
+                    por la organización.
+                </p>
+
+            </article>
+
+
+            <article class="mahora-module-card">
+
+                <span class="mahora-module-number">
+                    04
+                </span>
+
+                <strong>
+                    Configuración
+                </strong>
+
+                <p>
+                    Gestionar identidad,
+                    región y parámetros
+                    generales del tenant.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

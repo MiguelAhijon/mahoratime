@@ -377,3 +377,91 @@ def obtener_empresas_plataforma(
                 e.nombre
             ) COLLATE NOCASE
     """).fetchall()
+
+
+def obtener_detalle_empresa(
+    conexion,
+    empresa_id,
+):
+    """
+    Obtiene la ficha global de una empresa.
+
+    Todas las métricas se calculan exclusivamente
+    para el empresa_id solicitado.
+    """
+
+    empresa = conexion.execute("""
+        SELECT
+            id,
+            nombre,
+            nombre_comercial,
+            slug,
+            pais,
+            zona_horaria,
+            activo,
+            fecha_alta
+        FROM empresas
+        WHERE id = ?
+        LIMIT 1
+    """, (
+        empresa_id,
+    )).fetchone()
+
+    if empresa is None:
+        return None
+
+    total_empleados = conexion.execute("""
+        SELECT COUNT(*)
+        FROM empleados
+        WHERE empresa_id = ?
+    """, (
+        empresa_id,
+    )).fetchone()[0]
+
+    total_administradores = conexion.execute("""
+        SELECT COUNT(*)
+        FROM administradores
+        WHERE empresa_id = ?
+    """, (
+        empresa_id,
+    )).fetchone()[0]
+
+    total_fichajes = conexion.execute("""
+        SELECT COUNT(*)
+        FROM fichajes f
+
+        INNER JOIN empleados e
+            ON e.id = f.empleado_id
+
+        WHERE e.empresa_id = ?
+    """, (
+        empresa_id,
+    )).fetchone()[0]
+
+    total_terminales = conexion.execute("""
+        SELECT COUNT(*)
+        FROM terminales
+        WHERE empresa_id = ?
+    """, (
+        empresa_id,
+    )).fetchone()[0]
+
+    return {
+        "id": empresa[0],
+        "nombre": empresa[1],
+        "nombre_comercial": (
+            empresa[2]
+            or empresa[1]
+        ),
+        "slug": empresa[3],
+        "pais": empresa[4],
+        "zona_horaria": empresa[5],
+        "activo": bool(empresa[6]),
+        "fecha_alta": empresa[7],
+        "total_empleados": total_empleados,
+        "total_administradores": (
+            total_administradores
+        ),
+        "total_fichajes": total_fichajes,
+        "total_terminales": total_terminales,
+    }

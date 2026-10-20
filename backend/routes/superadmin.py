@@ -2,6 +2,7 @@ import click
 
 from flask import (
     Blueprint,
+    abort,
     current_app,
     redirect,
     render_template,
@@ -16,6 +17,7 @@ from backend.extensions import limiter
 from backend.services.superadmin_service import (
     autenticar_superadministrador,
     crear_superadministrador,
+    obtener_detalle_empresa,
     obtener_empresas_plataforma,
     obtener_resumen_plataforma,
     obtener_superadministrador_activo,
@@ -115,8 +117,6 @@ def login():
                     superadmin_id,
                 )
 
-                # Eliminamos cualquier identidad
-                # anterior del navegador.
                 session.clear()
 
                 session[
@@ -248,6 +248,54 @@ def empresas():
         superadmin=superadmin,
         resumen=resumen,
         empresas=empresas_plataforma,
+    )
+
+
+@superadmin_bp.route(
+    "/mahora/empresas/<int:empresa_id>"
+)
+def detalle_empresa(
+    empresa_id,
+):
+
+    superadmin = (
+        obtener_superadmin_sesion()
+    )
+
+    if superadmin is None:
+
+        session.pop(
+            "superadmin_id",
+            None,
+        )
+
+        return redirect(
+            url_for(
+                "superadmin.login"
+            )
+        )
+
+    conexion = conectar_db()
+
+    try:
+
+        empresa = obtener_detalle_empresa(
+            conexion,
+            empresa_id,
+        )
+
+    finally:
+
+        conexion.close()
+
+    if empresa is None:
+
+        abort(404)
+
+    return render_template(
+        "superadmin_empresa_detalle.html",
+        superadmin=superadmin,
+        empresa=empresa,
     )
 
 

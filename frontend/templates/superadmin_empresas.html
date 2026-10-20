@@ -153,121 +153,140 @@ Empresas
 
             {% for empresa in empresas %}
 
-                <article class="mahora-company">
+                <a
+                    href="{{ url_for(
+                        'superadmin.detalle_empresa',
+                        empresa_id=empresa[0]
+                    ) }}"
+                    class="mahora-company-link"
+                >
 
-                    <div class="mahora-company-identity">
+                    <article class="mahora-company">
 
-                        <div class="mahora-company-avatar">
+                        <div class="mahora-company-identity">
 
-                            {{
-                                (
-                                    empresa[2]
-                                    or empresa[1]
-                                    or "M"
-                                )[0]|upper
-                            }}
+                            <div class="mahora-company-avatar">
 
-                        </div>
-
-                        <div>
-
-                            <div class="mahora-company-title">
-
-                                <h4>
-                                    {{
+                                {{
+                                    (
                                         empresa[2]
                                         or empresa[1]
-                                    }}
-                                </h4>
-
-                                {% if empresa[6] == 1 %}
-
-                                    <span
-                                        class="mahora-status
-                                               is-active"
-                                    >
-                                        Activa
-                                    </span>
-
-                                {% else %}
-
-                                    <span
-                                        class="mahora-status
-                                               is-inactive"
-                                    >
-                                        Inactiva
-                                    </span>
-
-                                {% endif %}
+                                        or "M"
+                                    )[0]|upper
+                                }}
 
                             </div>
 
-                            <p>
-                                {{ empresa[1] }}
-                            </p>
+                            <div>
+
+                                <div class="mahora-company-title">
+
+                                    <h4>
+                                        {{
+                                            empresa[2]
+                                            or empresa[1]
+                                        }}
+                                    </h4>
+
+                                    {% if empresa[6] == 1 %}
+
+                                        <span
+                                            class="mahora-status
+                                                   is-active"
+                                        >
+                                            Activa
+                                        </span>
+
+                                    {% else %}
+
+                                        <span
+                                            class="mahora-status
+                                                   is-inactive"
+                                        >
+                                            Inactiva
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                                <p>
+                                    {{ empresa[1] }}
+                                </p>
+
+                            </div>
 
                         </div>
 
-                    </div>
+
+                        <div class="mahora-company-data">
+
+                            <div>
+                                <span>
+                                    Slug
+                                </span>
+
+                                <strong>
+                                    /e/{{ empresa[3] }}
+                                </strong>
+                            </div>
 
 
-                    <div class="mahora-company-data">
+                            <div>
+                                <span>
+                                    Empleados
+                                </span>
+
+                                <strong>
+                                    {{ empresa[8] }}
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Admins
+                                </span>
+
+                                <strong>
+                                    {{ empresa[9] }}
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Región
+                                </span>
+
+                                <strong>
+                                    {{ empresa[4] }}
+                                    ·
+                                    {{ empresa[5] }}
+                                </strong>
+                            </div>
+
+                        </div>
+
 
                         <div>
-                            <span>
-                                Slug
-                            </span>
 
-                            <strong>
-                                /e/{{ empresa[3] }}
-                            </strong>
+                            <div class="mahora-company-id">
+                                #{{ "%04d"|format(empresa[0]) }}
+                            </div>
+
+                            <div class="mahora-company-open">
+                                Abrir
+                                <span aria-hidden="true">
+                                    →
+                                </span>
+                            </div>
+
                         </div>
 
+                    </article>
 
-                        <div>
-                            <span>
-                                Empleados
-                            </span>
-
-                            <strong>
-                                {{ empresa[8] }}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>
-                                Admins
-                            </span>
-
-                            <strong>
-                                {{ empresa[9] }}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>
-                                Región
-                            </span>
-
-                            <strong>
-                                {{ empresa[4] }}
-                                ·
-                                {{ empresa[5] }}
-                            </strong>
-                        </div>
-
-                    </div>
-
-
-                    <div class="mahora-company-id">
-
-                        #{{ "%04d"|format(empresa[0]) }}
-
-                    </div>
-
-                </article>
+                </a>
 
             {% endfor %}
 
