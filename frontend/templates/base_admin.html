@@ -3,7 +3,7 @@
 
 {% block title %}
     {% block admin_title %}
-        Administración | MAIS
+        Administración | {{ empresa_actual[2] or empresa_actual[1] if empresa_actual else 'MAHORA' }}
     {% endblock %}
 {% endblock %}
 
@@ -505,7 +505,7 @@ admin-body
                     <span class="admin-topbar-eyebrow-dot"></span>
 
                     <span>
-                        MAIS Workspace
+                        {{ (empresa_actual[2] or empresa_actual[1]) if empresa_actual else 'MAHORA' }} Workspace
                     </span>
 
                 </div>

@@ -1,12 +1,13 @@
 import os
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, session
 
 from backend.config import (
     DevelopmentConfig,
     ProductionConfig,
 )
+from backend.database import conectar_db
 from backend.error_handlers import (
     registrar_manejadores_errores,
 )
@@ -26,6 +27,9 @@ from backend.routes.webauthn import webauthn_bp
 from backend.routes.terminal import terminal_bp
 from backend.services.backup_service import (
     ejecutar_backup_automatico,
+)
+from backend.services.empresa_service import (
+    obtener_empresa_activa_por_id,
 )
 
 
@@ -109,6 +113,43 @@ def create_app(testing=False):
     limiter.init_app(app)
 
     # ------------------------------------------
+    # CONTEXTO GLOBAL DE EMPRESA
+    # ------------------------------------------
+
+    @app.context_processor
+    def inyectar_empresa_actual():
+        """
+        Expone empresa_actual a todas las plantillas.
+
+        La empresa se obtiene exclusivamente a partir
+        del empresa_id guardado en la sesión autenticada.
+        Nunca se confía en un ID recibido desde HTML o URL.
+        """
+
+        empresa_id = session.get("empresa_id")
+
+        if empresa_id is None:
+            return {
+                "empresa_actual": None,
+            }
+
+        conexion = conectar_db()
+
+        try:
+            empresa_actual = (
+                obtener_empresa_activa_por_id(
+                    conexion,
+                    empresa_id,
+                )
+            )
+        finally:
+            conexion.close()
+
+        return {
+            "empresa_actual": empresa_actual,
+        }
+
+    # ------------------------------------------
     # REGISTRAR BLUEPRINTS
     # ------------------------------------------
 
@@ -151,9 +192,11 @@ def create_app(testing=False):
     app.register_blueprint(
         webauthn_bp
     )
+
     app.register_blueprint(
-    terminal_bp
+        terminal_bp
     )
+
     # ------------------------------------------
     # MANEJADORES GLOBALES DE ERRORES
     # ------------------------------------------

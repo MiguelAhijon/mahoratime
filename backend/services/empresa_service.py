@@ -360,6 +360,40 @@ def migrar_administradores_empresa(
         idx_administradores_empresa
         ON administradores (empresa_id)
     """)
+
+
+def obtener_empresa_activa_por_id(
+    conexion,
+    empresa_id,
+):
+    """
+    Obtiene una empresa activa a partir de su ID interno.
+
+    Se utiliza para resolver la empresa vinculada a la
+    sesión del administrador sin confiar en datos enviados
+    por el navegador.
+    """
+
+    if empresa_id is None:
+        return None
+
+    return conexion.execute("""
+        SELECT
+            id,
+            nombre,
+            nombre_comercial,
+            slug,
+            pais,
+            zona_horaria
+        FROM empresas
+        WHERE id = ?
+          AND activo = 1
+        LIMIT 1
+    """, (
+        empresa_id,
+    )).fetchone()
+
+
 def obtener_empresa_activa_por_slug(
     conexion,
     slug,
@@ -395,6 +429,7 @@ def obtener_empresa_activa_por_slug(
     """, (
         slug,
     )).fetchone()
+
 
 def migrar_multiempresa(conexion):
     """
