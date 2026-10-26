@@ -4,6 +4,10 @@ from backend.services.superadmin_service import (
 )
 
 
+EMAIL_SUPERADMIN_PRUEBA = "owner@mahoratime.test"
+PASSWORD_SUPERADMIN_PRUEBA = "ClaveGlobal!2026"
+
+
 def crear_superadmin_prueba(app):
 
     from backend.database import conectar_db
@@ -17,7 +21,8 @@ def crear_superadmin_prueba(app):
             return crear_superadministrador(
                 conexion,
                 "mahora-owner",
-                "ClaveGlobal!2026",
+                PASSWORD_SUPERADMIN_PRUEBA,
+                email=EMAIL_SUPERADMIN_PRUEBA,
             )
 
         finally:
@@ -104,7 +109,7 @@ def test_login_superadmin_rechaza_password_incorrecta(
     respuesta = client.post(
         "/mahora/login",
         data={
-            "usuario": "mahora-owner",
+            "email": EMAIL_SUPERADMIN_PRUEBA,
             "password": "incorrecta",
         },
     )
@@ -112,7 +117,12 @@ def test_login_superadmin_rechaza_password_incorrecta(
     assert respuesta.status_code == 200
 
     assert (
-        b"Usuario o contrase"
+        b"Correo electr"
+        in respuesta.data
+    )
+
+    assert (
+        b"contrase"
         in respuesta.data
     )
 
@@ -131,8 +141,8 @@ def test_login_superadmin_crea_sesion_independiente(
     respuesta = client.post(
         "/mahora/login",
         data={
-            "usuario": "mahora-owner",
-            "password": "ClaveGlobal!2026",
+            "email": EMAIL_SUPERADMIN_PRUEBA,
+            "password": PASSWORD_SUPERADMIN_PRUEBA,
         },
         follow_redirects=False,
     )
@@ -347,3 +357,71 @@ def test_metricas_detalle_empresa_pertenecen_al_tenant(
         finally:
 
             conexion.close()
+
+
+def test_suscripciones_requiere_superadmin(
+    client,
+):
+
+    respuesta = client.get(
+        "/mahora/suscripciones",
+        follow_redirects=False,
+    )
+
+    assert respuesta.status_code == 302
+
+    assert (
+        "/mahora/login"
+        in respuesta.headers["Location"]
+    )
+
+
+def test_superadmin_puede_ver_suscripciones(
+    app,
+    client,
+):
+
+    superadmin_id = (
+        crear_superadmin_prueba(
+            app
+        )
+    )
+
+    iniciar_sesion_superadmin(
+        client,
+        superadmin_id,
+    )
+
+    respuesta = client.get(
+        "/mahora/suscripciones"
+    )
+
+    assert respuesta.status_code == 200
+
+    assert (
+        b"Suscripciones"
+        in respuesta.data
+    )
+
+
+def test_suscripcion_inexistente_devuelve_404(
+    app,
+    client,
+):
+
+    superadmin_id = (
+        crear_superadmin_prueba(
+            app
+        )
+    )
+
+    iniciar_sesion_superadmin(
+        client,
+        superadmin_id,
+    )
+
+    respuesta = client.get(
+        "/mahora/suscripciones/999999"
+    )
+
+    assert respuesta.status_code == 404

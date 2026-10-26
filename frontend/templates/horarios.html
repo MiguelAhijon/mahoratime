@@ -1,0 +1,23 @@
+{% extends "base_admin.html" %}
+{% block admin_title %}Horarios | MAHORATIME{% endblock %}
+{% block admin_content %}
+<div class="admin-page-header"><div><span class="admin-eyebrow">PLANIFICACIÓN</span><h1>Horarios y turnos</h1><p>Define la jornada semanal prevista de cada empleado.</p></div></div>
+{% if not empleados %}<div class="admin-card"><p>No hay empleados. Crea primero la plantilla.</p></div>{% endif %}
+{% for empleado in empleados %}
+<section class="admin-card" style="margin-bottom:20px;padding:24px">
+<h2>{{ empleado.nombre }}</h2><p>{{ (empleado.minutos_semana // 60) }} h {{ empleado.minutos_semana % 60 }} min previstos por semana</p>
+<div style="display:grid;gap:10px;margin-top:16px">
+{% for d in empleado.semana %}
+<form method="post" action="{{ url_for('horarios.guardar', empleado_id=empleado.id, dia=d.dia) }}" style="display:grid;grid-template-columns:140px 90px 1fr 1fr 130px 100px;gap:10px;align-items:center">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<strong>{{ d.nombre }}</strong>
+<label><input type="checkbox" name="activo" value="1" {% if d.activo %}checked{% endif %}> Trabaja</label>
+<input type="time" name="hora_inicio" value="{{ d.inicio or '09:00' }}">
+<input type="time" name="hora_fin" value="{{ d.fin or '17:00' }}">
+<input type="number" min="0" name="descanso_minutos" value="{{ d.descanso }}" title="Descanso en minutos">
+<button class="admin-button admin-button-secondary" type="submit">Guardar</button>
+</form>
+{% endfor %}
+</div></section>
+{% endfor %}
+{% endblock %}

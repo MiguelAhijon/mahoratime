@@ -1,0 +1,788 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+MAHORATIME | Control horario inteligente
+{% endblock %}
+
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/publico.css') }}"
+>
+{% endblock %}
+
+
+{% block body_class %}
+mahora-public-body
+{% endblock %}
+
+
+{% block body %}
+
+<div class="public-site">
+
+    <header class="public-header">
+
+        <div class="public-container public-nav">
+
+            <a
+                class="public-brand"
+                href="{{ url_for('publico.landing') }}"
+                aria-label="MAHORATIME"
+            >
+                <span class="public-brand-mark">
+                    M
+                </span>
+
+                <span>
+                    MAHORATIME
+                </span>
+            </a>
+
+
+            <nav
+                class="public-navigation"
+                aria-label="Navegación principal"
+            >
+                <a href="#producto">
+                    Producto
+                </a>
+
+                <a href="#seguridad">
+                    Seguridad
+                </a>
+
+                <a href="#precios">
+                    Precios
+                </a>
+            </nav>
+
+
+            <div class="public-nav-actions">
+
+                <a
+                    class="public-login"
+                    href="{{ url_for('empresa_access.login') }}"
+                >
+                    Acceder
+                </a>
+
+                <a
+                    class="public-button public-button-small"
+                    href="#precios"
+                >
+                    Empezar
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <section class="public-hero">
+
+            <div class="public-hero-glow"></div>
+
+            <div class="public-container public-hero-grid">
+
+                <div class="public-hero-copy">
+
+                    <div class="public-pill">
+                        CONTROL HORARIO PARA EQUIPOS MODERNOS
+                    </div>
+
+                    <h1>
+                        Control horario,
+                        <span>sin perder el tiempo.</span>
+                    </h1>
+
+                    <p class="public-hero-description">
+                        Fichajes seguros, jornadas organizadas
+                        y toda la información de tu equipo en
+                        un único lugar.
+                    </p>
+
+
+                    <div class="public-hero-actions">
+
+                        <a
+                            class="public-button"
+                            href="#precios"
+                        >
+                            Empieza con MAHORATIME
+                            <span aria-hidden="true">
+                                →
+                            </span>
+                        </a>
+
+                        <a
+                            class="public-button-secondary"
+                            href="#producto"
+                        >
+                            Descubre cómo funciona
+                        </a>
+
+                    </div>
+
+
+                    <div class="public-trust-row">
+
+                        <span>
+                            ✓ Sin instalaciones complicadas
+                        </span>
+
+                        <span>
+                            ✓ Acceso desde cualquier dispositivo
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="public-product-preview">
+
+                    <div class="preview-window">
+
+                        <div class="preview-window-top">
+
+                            <div class="preview-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                            <div class="preview-address">
+                                app.mahoratime.es
+                            </div>
+
+                        </div>
+
+
+                        <div class="preview-dashboard">
+
+                            <div class="preview-sidebar">
+
+                                <div class="preview-logo">
+                                    M
+                                </div>
+
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+
+                            </div>
+
+
+                            <div class="preview-content">
+
+                                <div class="preview-welcome">
+
+                                    <small>
+                                        RESUMEN DEL EQUIPO
+                                    </small>
+
+                                    <strong>
+                                        Buenos días
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="preview-metrics">
+
+                                    <article>
+                                        <span>
+                                            Empleados
+                                        </span>
+                                        <strong>
+                                            42
+                                        </strong>
+                                        <small>
+                                            +4 este mes
+                                        </small>
+                                    </article>
+
+                                    <article>
+                                        <span>
+                                            Presentes
+                                        </span>
+                                        <strong>
+                                            36
+                                        </strong>
+                                        <small>
+                                            Ahora mismo
+                                        </small>
+                                    </article>
+
+                                    <article>
+                                        <span>
+                                            Jornadas
+                                        </span>
+                                        <strong>
+                                            98%
+                                        </strong>
+                                        <small>
+                                            Completadas
+                                        </small>
+                                    </article>
+
+                                </div>
+
+
+                                <div class="preview-lower">
+
+                                    <div class="preview-chart">
+
+                                        <div class="preview-chart-title">
+                                            Actividad semanal
+                                        </div>
+
+                                        <div class="preview-bars">
+                                            <span style="height: 45%"></span>
+                                            <span style="height: 62%"></span>
+                                            <span style="height: 55%"></span>
+                                            <span style="height: 82%"></span>
+                                            <span style="height: 70%"></span>
+                                            <span style="height: 92%"></span>
+                                            <span style="height: 76%"></span>
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="preview-check">
+
+                                        <div class="preview-check-icon">
+                                            ✓
+                                        </div>
+
+                                        <strong>
+                                            Fichaje verificado
+                                        </strong>
+
+                                        <span>
+                                            Passkey
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section
+            class="public-section"
+            id="producto"
+        >
+
+            <div class="public-container">
+
+                <div class="public-section-heading">
+
+                    <div class="public-section-kicker">
+                        TODO EN UN MISMO LUGAR
+                    </div>
+
+                    <h2>
+                        Menos gestión.
+                        Más control.
+                    </h2>
+
+                    <p>
+                        MAHORATIME reúne las herramientas esenciales
+                        para gestionar el tiempo de trabajo de tu
+                        equipo sin convertirlo en otro problema.
+                    </p>
+
+                </div>
+
+
+                <div class="public-feature-grid">
+
+                    <article class="public-feature-card">
+
+                        <div class="public-feature-icon">
+                            ↗
+                        </div>
+
+                        <h3>
+                            Fichajes sencillos
+                        </h3>
+
+                        <p>
+                            Entrada y salida mediante una
+                            experiencia rápida y preparada
+                            para equipos reales.
+                        </p>
+
+                    </article>
+
+
+                    <article class="public-feature-card">
+
+                        <div class="public-feature-icon">
+                            ◈
+                        </div>
+
+                        <h3>
+                            Identidad segura
+                        </h3>
+
+                        <p>
+                            Verificación mediante passkeys
+                            para añadir una capa de confianza
+                            al proceso de fichaje.
+                        </p>
+
+                    </article>
+
+
+                    <article class="public-feature-card">
+
+                        <div class="public-feature-icon">
+                            ◎
+                        </div>
+
+                        <h3>
+                            Jornadas claras
+                        </h3>
+
+                        <p>
+                            Consulta la actividad del equipo
+                            y detecta incidencias sin revisar
+                            registros uno por uno.
+                        </p>
+
+                    </article>
+
+
+                    <article class="public-feature-card">
+
+                        <div class="public-feature-icon">
+                            ▤
+                        </div>
+
+                        <h3>
+                            Informes
+                        </h3>
+
+                        <p>
+                            Centraliza la información necesaria
+                            para revisar y exportar la actividad
+                            laboral.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section
+            class="public-security-section"
+            id="seguridad"
+        >
+
+            <div class="public-container public-security-grid">
+
+                <div>
+
+                    <div class="public-section-kicker">
+                        SEGURIDAD SIN FRICCIÓN
+                    </div>
+
+                    <h2>
+                        La identidad forma parte
+                        del fichaje.
+                    </h2>
+
+                    <p>
+                        MAHORATIME combina una experiencia sencilla
+                        para el trabajador con mecanismos modernos
+                        de autenticación.
+                    </p>
+
+                </div>
+
+
+                <div class="public-security-flow">
+
+                    <div>
+                        <strong>
+                            01
+                        </strong>
+                        <span>
+                            Escanea
+                        </span>
+                    </div>
+
+                    <i>→</i>
+
+                    <div>
+                        <strong>
+                            02
+                        </strong>
+                        <span>
+                            Verifica
+                        </span>
+                    </div>
+
+                    <i>→</i>
+
+                    <div>
+                        <strong>
+                            03
+                        </strong>
+                        <span>
+                            Ficha
+                        </span>
+                    </div>
+
+                    <i>→</i>
+
+                    <div class="is-complete">
+                        <strong>
+                            ✓
+                        </strong>
+                        <span>
+                            Listo
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section
+            class="public-section public-pricing-section"
+            id="precios"
+        >
+
+            <div class="public-container">
+
+                <div class="public-section-heading public-pricing-heading">
+
+                    <div class="public-section-kicker">
+                        PLANES MAHORATIME
+                    </div>
+
+                    <h2>
+                        Elige el plan que encaja
+                        con tu equipo.
+                    </h2>
+
+                    <p>
+                        Empieza con la opción que mejor se adapte
+                        al tamaño de tu empresa. Los planes disponibles
+                        se gestionan directamente desde MAHORATIME.
+                    </p>
+
+                </div>
+
+
+                {% if planes %}
+
+                    <div class="public-pricing-grid">
+
+                        {% for plan in planes %}
+
+                            <article class="public-price-card">
+
+                                <div class="public-price-card-top">
+
+                                    <div class="public-price-label">
+                                        PLAN MAHORATIME
+                                    </div>
+
+                                    <h3>
+                                        {{ plan[1] }}
+                                    </h3>
+
+                                    <p>
+                                        {{
+                                            plan[3]
+                                            or
+                                            "Control horario para gestionar tu equipo con MAHORATIME."
+                                        }}
+                                    </p>
+
+                                </div>
+
+
+                                <div class="public-price">
+
+                                    {% if plan[4] is not none %}
+
+                                        <strong>
+                                            {{
+                                                "%.2f"|format(
+                                                    plan[4] / 100
+                                                )
+                                            }}
+                                        </strong>
+
+                                        <div>
+                                            <span>€</span>
+                                            <small>
+                                                / mes
+                                            </small>
+                                        </div>
+
+                                    {% else %}
+
+                                        <strong class="public-price-custom">
+                                            A medida
+                                        </strong>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div class="public-price-details">
+
+                                    <div>
+                                        <span aria-hidden="true">
+                                            ✓
+                                        </span>
+
+                                        <p>
+                                            Control horario y gestión
+                                            de jornadas
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <span aria-hidden="true">
+                                            ✓
+                                        </span>
+
+                                        <p>
+                                            Fichajes con verificación
+                                            de identidad
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <span aria-hidden="true">
+                                            ✓
+                                        </span>
+
+                                        <p>
+                                            Panel de administración
+                                            para tu empresa
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <span aria-hidden="true">
+                                            ✓
+                                        </span>
+
+                                        <p>
+
+                                            {% if plan[6] %}
+
+                                                Hasta
+                                                {{ plan[6] }}
+                                                empleados
+
+                                            {% else %}
+
+                                                Capacidad adaptada
+                                                a tu organización
+
+                                            {% endif %}
+
+                                        </p>
+                                    </div>
+
+                                </div>
+
+
+                                {% if plan[5] is not none %}
+
+                                    <div class="public-price-annual">
+
+                                        <span>
+                                            Modalidad anual
+                                        </span>
+
+                                        <strong>
+                                            {{
+                                                "%.2f"|format(
+                                                    plan[5] / 100
+                                                )
+                                            }} €
+                                        </strong>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                <a
+                                    class="public-price-button"
+                                    href="#contacto"
+                                >
+                                    Elegir {{ plan[1] }}
+                                    <span aria-hidden="true">
+                                        →
+                                    </span>
+                                </a>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="public-pricing-note">
+
+                        <span aria-hidden="true">
+                            ◈
+                        </span>
+
+                        <p>
+                            Los precios mostrados corresponden
+                            a los planes comerciales disponibles
+                            actualmente.
+                        </p>
+
+                    </div>
+
+
+                {% else %}
+
+                    <div class="public-coming-card">
+
+                        <span>
+                            PLANES MAHORATIME
+                        </span>
+
+                        <h3>
+                            Estamos preparando nuestros
+                            planes comerciales.
+                        </h3>
+
+                        <p>
+                            Próximamente podrás elegir aquí
+                            la opción que mejor encaje con
+                            tu empresa.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <section
+            class="public-final-cta"
+            id="contacto"
+        >
+
+            <div class="public-container">
+
+                <div class="public-final-cta-card">
+
+                    <div>
+
+                        <div class="public-section-kicker">
+                            EMPIEZA CON MAHORATIME
+                        </div>
+
+                        <h2>
+                            El control horario puede
+                            ser mucho más sencillo.
+                        </h2>
+
+                        <p>
+                            Estamos preparando el alta automática
+                            de empresas para que puedas configurar
+                            tu organización y empezar desde un
+                            único proceso.
+                        </p>
+
+                    </div>
+
+                    <a
+                        class="public-button public-button-light"
+                        href="#precios"
+                    >
+                        Ver planes
+                        <span aria-hidden="true">
+                            ↑
+                        </span>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="public-footer">
+
+        <div class="public-container public-footer-inner">
+
+            <a
+                class="public-brand"
+                href="{{ url_for('publico.landing') }}"
+            >
+                <span class="public-brand-mark">
+                    M
+                </span>
+
+                <span>
+                    MAHORATIME
+                </span>
+            </a>
+
+            <p>
+                Control horario para equipos modernos.
+            </p>
+
+            <span>
+                © MAHORATIME
+            </span>
+
+        </div>
+
+    </footer>
+
+</div>
+
+{% endblock %}

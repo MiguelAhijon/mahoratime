@@ -7,18 +7,42 @@ from werkzeug.security import (
 )
 
 
+def _obtener_columnas(conexion, tabla):
+    """
+    Devuelve los nombres de las columnas existentes
+    en una tabla SQLite.
+    """
+
+    filas = conexion.execute(
+        f"PRAGMA table_info({tabla})"
+    ).fetchall()
+
+    return {
+        fila[1]
+        for fila in filas
+    }
+
+
 def crear_tabla_superadministradores(conexion):
     """
-    Crea la tabla de superadministradores de MAHORA.
+    Crea y actualiza la tabla de superadministradores
+    globales de MAHORATIME.
 
     Los superadministradores administran la plataforma
     completa y no pertenecen a ninguna empresa cliente.
+
+    El campo usuario se conserva por compatibilidad con
+    instalaciones anteriores.
+
+    El email será el identificador utilizado por la nueva
+    autenticación global de MAHORATIME.
     """
 
     conexion.execute("""
         CREATE TABLE IF NOT EXISTS superadministradores (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             usuario TEXT NOT NULL COLLATE NOCASE UNIQUE,
+            email TEXT,
             password_hash TEXT NOT NULL,
             activo INTEGER NOT NULL DEFAULT 1,
             fecha_alta TEXT NOT NULL,
@@ -26,10 +50,30 @@ def crear_tabla_superadministradores(conexion):
         )
     """)
 
+    columnas = _obtener_columnas(
+        conexion,
+        "superadministradores",
+    )
+
+    if "email" not in columnas:
+        conexion.execute("""
+            ALTER TABLE superadministradores
+            ADD COLUMN email TEXT
+        """)
+
     conexion.execute("""
         CREATE INDEX IF NOT EXISTS
         idx_superadministradores_activo
         ON superadministradores (activo)
+    """)
+
+    conexion.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS
+        idx_superadministradores_email
+        ON superadministradores (
+            email COLLATE NOCASE
+        )
+        WHERE email IS NOT NULL
     """)
 
 
@@ -40,7 +84,8 @@ def asegurar_estructura_superadministracion(
     Garantiza que la estructura necesaria para
     la superadministración exista.
 
-    Es una operación idempotente.
+    Es una operación idempotente y puede ejecutarse
+    sobre instalaciones anteriores sin eliminar datos.
     """
 
     crear_tabla_superadministradores(
@@ -53,7 +98,7 @@ def asegurar_estructura_superadministracion(
 def validar_password_superadmin(password):
     """
     Política de contraseña para cuentas con
-    acceso global a MAHORA.
+    acceso global a MAHORATIME.
     """
 
     if not password:
@@ -116,12 +161,17 @@ def crear_superadministrador(
     conexion,
     usuario,
     password,
+    email=None,
 ):
     """
-    Crea un superadministrador.
+    Crea un superadministrador global.
 
     La contraseña se almacena exclusivamente
     mediante hash.
+
+    El email puede omitirse para mantener
+    compatibilidad durante la transición al
+    nuevo sistema de acceso.
     """
 
     usuario = (
@@ -129,10 +179,18 @@ def crear_superadministrador(
         or ""
     ).strip()
 
+    email = (
+        email
+        or ""
+    ).strip().lower()
+
     if not usuario:
         raise ValueError(
             "El usuario es obligatorio."
         )
+
+    if not email:
+        email = None
 
     valido, mensaje = (
         validar_password_superadmin(
@@ -164,13 +222,15 @@ def crear_superadministrador(
         cursor = conexion.execute("""
             INSERT INTO superadministradores (
                 usuario,
+                email,
                 password_hash,
                 activo,
                 fecha_alta
             )
-            VALUES (?, ?, 1, ?)
+            VALUES (?, ?, ?, 1, ?)
         """, (
             usuario,
+            email,
             password_hash,
             fecha_alta,
         ))
@@ -183,7 +243,7 @@ def crear_superadministrador(
 
         raise ValueError(
             "Ya existe un superadministrador "
-            "con ese usuario."
+            "con ese usuario o email."
         ) from exc
 
     return cursor.lastrowid
@@ -191,42 +251,58 @@ def crear_superadministrador(
 
 def autenticar_superadministrador(
     conexion,
-    usuario,
+    identificador,
     password,
 ):
     """
     Valida las credenciales de un
     superadministrador activo.
+
+    Durante la transición permite localizar la
+    cuenta tanto mediante email como mediante el
+    usuario antiguo.
+
+    Cuando todos los superadministradores tengan
+    email, la interfaz utilizará exclusivamente
+    el correo electrónico.
     """
 
     asegurar_estructura_superadministracion(
         conexion
     )
 
-    usuario = (
-        usuario
+    identificador = (
+        identificador
         or ""
     ).strip()
+
+    if not identificador:
+        return None
 
     superadmin = conexion.execute("""
         SELECT
             id,
             usuario,
+            email,
             password_hash,
             activo
         FROM superadministradores
-        WHERE usuario = ?
+        WHERE (
+            email = ? COLLATE NOCASE
+            OR usuario = ? COLLATE NOCASE
+        )
         AND activo = 1
         LIMIT 1
     """, (
-        usuario,
+        identificador,
+        identificador,
     )).fetchone()
 
     if superadmin is None:
         return None
 
     if not check_password_hash(
-        superadmin[2],
+        superadmin[3],
         password,
     ):
         return None
@@ -278,6 +354,7 @@ def obtener_superadministrador_activo(
         SELECT
             id,
             usuario,
+            email,
             fecha_alta,
             ultimo_acceso
         FROM superadministradores
@@ -334,7 +411,7 @@ def obtener_empresas_plataforma(
     conexion,
 ):
     """
-    Devuelve todas las empresas de MAHORA
+    Devuelve todas las empresas de MAHORATIME
     junto con información básica de uso.
     """
 

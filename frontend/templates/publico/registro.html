@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Contratar {{ plan[1] }} | MAHORATIME{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/comercial.css') }}">{% endblock %}
+{% block body_class %}mahora-public-body{% endblock %}
+{% block body %}
+<div class="commercial-page registration-page">
+<header class="commercial-header"><div class="commercial-container commercial-nav"><a class="commercial-brand" href="{{ url_for('publico.landing') }}"><span>M</span> MAHORATIME</a><a class="commercial-back" href="{{ url_for('publico.precios') }}">← Volver a planes</a></div></header>
+<main class="registration-main"><div class="commercial-container registration-layout">
+<section class="registration-form-card"><div class="commercial-eyebrow">CONTRATACIÓN</div><h1>Crea tu espacio MAHORATIME.</h1><p class="registration-intro">Configura la empresa y la cuenta del responsable. Verificaremos el correo antes de continuar al pago.</p>
+{% if mensaje_error %}<div class="registration-error">{{ mensaje_error }}</div>{% endif %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-section"><div class="form-section-heading"><span>01</span><div><h2>Responsable</h2><p>Persona de contacto para la contratación.</p></div></div><div class="form-grid">
+<label><span>Nombre *</span><input name="nombre_responsable" required value="{{ formulario['nombre_responsable'] }}"></label>
+<label><span>Apellidos *</span><input name="apellidos_responsable" required value="{{ formulario['apellidos_responsable'] }}"></label>
+<label><span>Email de contacto *</span><input type="email" name="email" required value="{{ formulario['email'] }}"></label>
+<label><span>Teléfono</span><input name="telefono" value="{{ formulario['telefono'] }}"></label></div></div>
+<div class="form-section"><div class="form-section-heading"><span>02</span><div><h2>Empresa</h2><p>Datos legales y operativos.</p></div></div><div class="form-grid">
+<label><span>Nombre comercial *</span><input name="nombre_comercial" required value="{{ formulario['nombre_comercial'] }}"></label>
+<label><span>Razón social *</span><input name="razon_social" required value="{{ formulario['razon_social'] }}"></label>
+<label><span>NIF / CIF</span><input name="cif" value="{{ formulario['cif'] }}"></label>
+<label><span>Empleados aproximados</span><input type="number" min="1" name="empleados_estimados" value="{{ formulario['empleados_estimados'] }}"></label></div></div>
+<div class="form-section"><div class="form-section-heading"><span>03</span><div><h2>Cuenta del administrador</h2><p>Será la cuenta del responsable. Este correo recibirá el código de confirmación y permitirá recuperar la contraseña.</p></div></div><div class="form-grid">
+<label><span>Correo administrador *</span><input type="email" name="admin_email" required value="{{ formulario['admin_email'] }}" autocomplete="email"></label>
+<label><span>Usuario administrador *</span><input name="admin_usuario" required value="{{ formulario['admin_usuario'] }}" placeholder="admin" autocomplete="username"></label>
+<label><span>Contraseña *</span><input type="password" name="admin_password" required minlength="10" autocomplete="new-password"></label>
+<label><span>Facturación *</span><select name="periodicidad"><option value="mensual" {% if formulario['periodicidad']=='mensual' %}selected{% endif %}>Mensual</option><option value="anual" {% if formulario['periodicidad']=='anual' %}selected{% endif %}>Anual</option></select></label></div></div>
+<button class="commercial-primary-button" type="submit">Enviar código de verificación →</button>
+</form></section>
+<aside class="registration-plan-card"><div class="commercial-eyebrow">PLAN ELEGIDO</div><h2>{{ plan[1] }}</h2><p>{{ plan[3] or 'Plan MAHORATIME' }}</p>{% if plan[4] is not none %}<strong>{{ '%.2f'|format(plan[4]/100) }} €/mes</strong>{% endif %}<p>Primero verificaremos tu correo. La empresa no se activa hasta que el pago sea confirmado.</p></aside>
+</div></main></div>
+{% endblock %}

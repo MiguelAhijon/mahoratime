@@ -1,0 +1,59 @@
+{% extends "base_superadmin.html" %}
+{% block title %}Suscripciones | MAHORATIME{% endblock %}
+{% block superadmin_title %}Suscripciones{% endblock %}
+{% block superadmin_content %}
+<div class="mahora-page-heading">
+    <div>
+        <div class="mahora-kicker">SUSCRIPCIONES</div>
+        <h2>Control comercial de MAHORATIME</h2>
+        <p>Consulta el plan de cada empresa y cambia su estado. Una empresa con suscripción impagada, cancelada o finalizada no podrá iniciar un nuevo acceso de empresa.</p>
+    </div>
+    <div class="mahora-live-pill"><span></span>Sistema operativo</div>
+</div>
+
+<div class="mahora-metrics">
+    <article class="mahora-metric mahora-metric-featured"><span class="mahora-metric-label">Total</span><strong>{{ resumen.total }}</strong><small>Suscripciones actuales</small></article>
+    <article class="mahora-metric"><span class="mahora-metric-label">Activas</span><strong>{{ resumen.activas }}</strong><small>Acceso permitido</small></article>
+    <article class="mahora-metric"><span class="mahora-metric-label">Prueba</span><strong>{{ resumen.prueba }}</strong><small>Periodo de prueba</small></article>
+    <article class="mahora-metric"><span class="mahora-metric-label">Incidencias</span><strong>{{ resumen.impago + resumen.canceladas + resumen.finalizadas }}</strong><small>Impago, canceladas o finalizadas</small></article>
+</div>
+
+<section class="mahora-panel">
+    <div class="mahora-panel-head"><div><div class="mahora-kicker">CLIENTES</div><h3>Suscripciones activadas</h3></div><span class="mahora-count">{{ suscripciones|length }} empresas</span></div>
+    {% if suscripciones %}
+        {% for s in suscripciones %}
+        <div class="mahora-company">
+            <div class="mahora-company-identity">
+                <div class="mahora-company-avatar">{{ (s[2] or s[3])[0]|upper }}</div>
+                <div><div class="mahora-company-title"><h4>{{ s[2] or s[3] }}</h4><span class="mahora-status {% if s[4] not in ['activa','prueba'] %}is-inactive{% endif %}">{{ s[4] }}</span></div><p>Plan {{ s[6] }} · {{ s[5] }}</p></div>
+            </div>
+            <div class="mahora-company-data">
+                <div><span>Empleados</span><strong>{{ s[11] }}{% if s[8] %} / {{ s[8] }}{% endif %}</strong></div>
+                <div><span>Plan</span><strong>{{ s[6] }}</strong></div>
+                <div><span>Estado</span><strong>{{ s[4] }}</strong></div>
+            </div>
+            <form method="post" action="{{ url_for('superadmin.cambiar_estado_suscripcion_superadmin', suscripcion_id=s[0]) }}" style="display:flex;gap:8px;align-items:center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="estado" aria-label="Estado de suscripción">
+                    {% for estado in ['activa','prueba','impago','cancelada','finalizada'] %}<option value="{{ estado }}" {% if s[4] == estado %}selected{% endif %}>{{ estado }}</option>{% endfor %}
+                </select>
+                <button class="mahora-primary-button" type="submit">Guardar</button>
+            </form>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="mahora-roadmap"><div><div class="mahora-kicker">SIN SUSCRIPCIONES</div><h3>Todavía no hay empresas con suscripción.</h3></div></div>
+    {% endif %}
+</section>
+
+<section class="mahora-panel" style="margin-top:20px;">
+    <div class="mahora-panel-head"><div><div class="mahora-kicker">HISTORIAL DE ALTAS</div><h3>Contrataciones</h3></div><span class="mahora-count">{{ solicitudes|length }} registros</span></div>
+    {% if solicitudes %}
+        {% for s in solicitudes %}
+        <a class="mahora-company-link" href="{{ url_for('superadmin.detalle_suscripcion', registro_id=s[0]) }}">
+            <div class="mahora-company"><div class="mahora-company-identity"><div class="mahora-company-avatar">{{ s[1][0]|upper }}</div><div><div class="mahora-company-title"><h4>{{ s[1] }}</h4><span class="mahora-status {% if s[8] != 'confirmado' %}is-inactive{% endif %}">{{ s[8] }}</span></div><p>{{ s[3] }} {{ s[4] }} · {{ s[5] }}</p></div></div><span class="mahora-company-open">Ver contratación →</span></div>
+        </a>
+        {% endfor %}
+    {% endif %}
+</section>
+{% endblock %}

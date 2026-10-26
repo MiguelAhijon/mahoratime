@@ -169,6 +169,7 @@ def test_tablas_administradores_y_correcciones(
         "usuario",
         "password_hash",
         "empresa_id",
+        "email",
     ]
 
     assert obtener_columnas(

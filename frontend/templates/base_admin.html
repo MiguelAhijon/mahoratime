@@ -3,7 +3,7 @@
 
 {% block title %}
     {% block admin_title %}
-        Administración | {{ empresa_actual[2] or empresa_actual[1] if empresa_actual else 'MAHORA' }}
+        Administración | {{ empresa_actual.nombre_comercial if empresa_actual else 'MAHORATIME' }}
     {% endblock %}
 {% endblock %}
 
@@ -37,23 +37,27 @@ admin-body
 
     <aside class="admin-sidebar">
 
-        <!-- BRAND -->
+
+        <!-- ================================================= -->
+        <!-- MARCA MAHORATIME -->
+        <!-- ================================================= -->
 
         <div class="admin-brand">
 
             <a
                 href="{{ url_for('admin.panel_admin') }}"
                 class="admin-brand-link"
-                aria-label="MAIS Informática"
+                aria-label="MAHORATIME"
             >
 
                 <img
-                    src="{{ url_for('static', filename='img/logo-mais.jpg') }}"
-                    alt="MAIS Informática"
+                    src="{{ url_for('static', filename='img/mahoratime-logo.png') }}"
+                    alt="MAHORATIME"
                     class="admin-brand-logo"
                 >
 
             </a>
+
 
             <div class="admin-brand-product">
 
@@ -68,7 +72,46 @@ admin-body
         </div>
 
 
+        <!-- ================================================= -->
+        <!-- EMPRESA ACTUAL -->
+        <!-- ================================================= -->
+
+        {% if empresa_actual %}
+
+            <div class="admin-tenant">
+
+                <span class="admin-menu-label">
+                    Empresa
+                </span>
+
+                <div class="admin-tenant-card">
+
+                    <div class="admin-tenant-avatar">
+                        {{ empresa_actual.nombre_comercial[0]|upper }}
+                    </div>
+
+                    <div class="admin-tenant-info">
+
+                        <strong>
+                            {{ empresa_actual.nombre_comercial }}
+                        </strong>
+
+                        <span>
+                            Workspace
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- ================================================= -->
         <!-- NAVEGACIÓN -->
+        <!-- ================================================= -->
 
         <nav
             class="admin-menu"
@@ -79,35 +122,64 @@ admin-body
                 Gestión
             </span>
 
+
             <!-- DASHBOARD -->
 
-<a
-    href="{{ url_for('admin.panel_admin') }}"
-    class="admin-menu-link
-    {% if request.path == '/admin' %}
-        activo
-    {% endif %}"
->
+            <a
+                href="{{ url_for('admin.panel_admin') }}"
+                class="admin-menu-link
+                {% if request.path == '/admin' %}
+                    activo
+                {% endif %}"
+            >
 
-    <span class="admin-menu-icon">
+                <span class="admin-menu-icon">
 
-        <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-        >
-            <rect x="3" y="3" width="7" height="7" rx="2"/>
-            <rect x="14" y="3" width="7" height="4" rx="2"/>
-            <rect x="14" y="10" width="7" height="11" rx="2"/>
-            <rect x="3" y="13" width="7" height="8" rx="2"/>
-        </svg>
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <rect
+                            x="3"
+                            y="3"
+                            width="7"
+                            height="7"
+                            rx="2"
+                        />
 
-    </span>
+                        <rect
+                            x="14"
+                            y="3"
+                            width="7"
+                            height="4"
+                            rx="2"
+                        />
 
-    <span class="admin-menu-text">
-        Dashboard
-    </span>
+                        <rect
+                            x="14"
+                            y="10"
+                            width="7"
+                            height="11"
+                            rx="2"
+                        />
 
-</a>
+                        <rect
+                            x="3"
+                            y="13"
+                            width="7"
+                            height="8"
+                            rx="2"
+                        />
+
+                    </svg>
+
+                </span>
+
+                <span class="admin-menu-text">
+                    Dashboard
+                </span>
+
+            </a>
 
 
             <!-- REGISTROS -->
@@ -126,6 +198,7 @@ admin-body
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                     >
+
                         <rect
                             x="3"
                             y="3"
@@ -133,6 +206,7 @@ admin-body
                             height="7"
                             rx="2"
                         />
+
                         <rect
                             x="14"
                             y="3"
@@ -140,6 +214,7 @@ admin-body
                             height="7"
                             rx="2"
                         />
+
                         <rect
                             x="3"
                             y="14"
@@ -147,6 +222,7 @@ admin-body
                             height="7"
                             rx="2"
                         />
+
                         <rect
                             x="14"
                             y="14"
@@ -154,6 +230,7 @@ admin-body
                             height="7"
                             rx="2"
                         />
+
                     </svg>
 
                 </span>
@@ -181,20 +258,25 @@ admin-body
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                     >
+
                         <path
                             d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
                         />
+
                         <circle
                             cx="9"
                             cy="7"
                             r="4"
                         />
+
                         <path
                             d="M22 21v-2a4 4 0 0 0-3-3.87"
                         />
+
                         <path
                             d="M16 3.13a4 4 0 0 1 0 7.75"
                         />
+
                     </svg>
 
                 </span>
@@ -222,12 +304,15 @@ admin-body
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                     >
+
                         <circle
                             cx="12"
                             cy="12"
                             r="9"
                         />
+
                         <path d="M12 7v5l3 2" />
+
                     </svg>
 
                 </span>
@@ -255,11 +340,14 @@ admin-body
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                     >
+
                         <path
                             d="M10.3 3.6 2.4 17.3A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.7L13.7 3.6a2 2 0 0 0-3.4 0Z"
                         />
+
                         <path d="M12 9v4" />
                         <path d="M12 17h.01" />
+
                     </svg>
 
                 </span>
@@ -287,10 +375,12 @@ admin-body
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                     >
+
                         <path d="M4 19V9" />
                         <path d="M10 19V5" />
                         <path d="M16 19v-7" />
                         <path d="M22 19V3" />
+
                     </svg>
 
                 </span>
@@ -305,9 +395,37 @@ admin-body
             <div class="admin-menu-separador"></div>
 
 
+            <a href="{{ url_for('horarios.horarios') }}" class="admin-menu-link {% if request.path.startswith('/admin/horarios') %}activo{% endif %}">
+                <span class="admin-menu-icon">◷</span><span class="admin-menu-text">Horarios</span>
+            </a>
+
+            <a href="{{ url_for('ausencias.ausencias') }}" class="admin-menu-link {% if request.path.startswith('/admin/ausencias') %}activo{% endif %}">
+                <span class="admin-menu-icon">□</span><span class="admin-menu-text">Vacaciones y ausencias</span>
+            </a>
+
+            <a href="{{ url_for('calendario.index') }}" class="admin-menu-link {% if request.path.startswith('/admin/calendario') %}activo{% endif %}">
+                <span class="admin-menu-icon">▦</span><span class="admin-menu-text">Calendario</span>
+            </a>
+
+            <a href="{{ url_for('organizacion.index') }}" class="admin-menu-link {% if request.path.startswith('/admin/organizacion') %}activo{% endif %}">
+                <span class="admin-menu-icon">◇</span><span class="admin-menu-text">Organización</span>
+            </a>
+
+            <a href="{{ url_for('cumplimiento.index') }}" class="admin-menu-link {% if request.path.startswith('/admin/cumplimiento') %}activo{% endif %}">
+                <span class="admin-menu-icon">↗</span><span class="admin-menu-text">Previsto vs. trabajado</span>
+            </a>
+
             <span class="admin-menu-label">
                 Sistema
             </span>
+
+            <a href="{{ url_for('equipo_admin.index') }}" class="admin-menu-link {% if request.path.startswith('/admin/equipo') %}activo{% endif %}">
+                <span class="admin-menu-icon">♙</span><span class="admin-menu-text">Equipo administrador</span>
+            </a>
+
+            <a href="{{ url_for('auditoria.auditoria') }}" class="admin-menu-link {% if request.path.startswith('/admin/auditoria') %}activo{% endif %}">
+                <span class="admin-menu-icon">◎</span><span class="admin-menu-text">Auditoría</span>
+            </a>
 
 
             <!-- SEGURIDAD -->
@@ -326,10 +444,13 @@ admin-body
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                     >
+
                         <path
                             d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"
                         />
+
                         <path d="m9 12 2 2 4-4" />
+
                     </svg>
 
                 </span>
@@ -339,7 +460,9 @@ admin-body
                 </span>
 
             </a>
-                        <!-- COPIAS DE SEGURIDAD -->
+
+
+            <!-- COPIAS DE SEGURIDAD -->
 
             <a
                 href="{{ url_for('backups.backups') }}"
@@ -355,9 +478,11 @@ admin-body
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                     >
+
                         <path d="M12 3a9 9 0 1 0 9 9" />
                         <path d="M12 7v5l3 2" />
                         <path d="M21 3v6h-6" />
+
                     </svg>
 
                 </span>
@@ -367,7 +492,9 @@ admin-body
                 </span>
 
             </a>
-                        <!-- EXPLORADOR DE DATOS -->
+
+
+            <!-- EXPLORADOR DE DATOS -->
 
             <a
                 href="{{ url_for('datos.explorador_datos') }}"
@@ -383,6 +510,7 @@ admin-body
                         viewBox="0 0 24 24"
                         aria-hidden="true"
                     >
+
                         <ellipse
                             cx="12"
                             cy="5"
@@ -397,6 +525,7 @@ admin-body
                         <path
                             d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"
                         />
+
                     </svg>
 
                 </span>
@@ -406,38 +535,50 @@ admin-body
                 </span>
 
             </a>
+
         </nav>
 
 
+        <!-- ================================================= -->
         <!-- FOOTER SIDEBAR -->
+        <!-- ================================================= -->
 
         <div class="admin-sidebar-footer">
 
 
-            <!-- IR AL FICHAJE -->
+            <!-- TERMINAL DE LA EMPRESA -->
 
-            <a
-                href="{{ url_for('fichajes.inicio') }}"
-                class="admin-menu-link"
-            >
+            {% if empresa_actual %}
 
-                <span class="admin-menu-icon">
+                <a
+                    href="{{ url_for(
+                        'fichajes.inicio_empresa',
+                        slug=empresa_actual.slug
+                    ) }}"
+                    class="admin-menu-link"
+                >
 
-                    <svg
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                    >
-                        <path d="M19 12H5" />
-                        <path d="m12 19-7-7 7-7" />
-                    </svg>
+                    <span class="admin-menu-icon">
 
-                </span>
+                        <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
 
-                <span class="admin-menu-text">
-                    Ir al fichaje
-                </span>
+                            <path d="M19 12H5" />
+                            <path d="m12 19-7-7 7-7" />
 
-            </a>
+                        </svg>
+
+                    </span>
+
+                    <span class="admin-menu-text">
+                        Ir al terminal
+                    </span>
+
+                </a>
+
+            {% endif %}
 
 
             <!-- LOGOUT -->
@@ -465,11 +606,14 @@ admin-body
                             viewBox="0 0 24 24"
                             aria-hidden="true"
                         >
+
                             <path
                                 d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
                             />
+
                             <path d="m16 17 5-5-5-5" />
                             <path d="M21 12H9" />
+
                         </svg>
 
                     </span>
@@ -494,7 +638,9 @@ admin-body
     <div class="admin-main">
 
 
+        <!-- ================================================= -->
         <!-- TOPBAR -->
+        <!-- ================================================= -->
 
         <header class="admin-topbar">
 
@@ -505,10 +651,22 @@ admin-body
                     <span class="admin-topbar-eyebrow-dot"></span>
 
                     <span>
-                        {{ (empresa_actual[2] or empresa_actual[1]) if empresa_actual else 'MAHORA' }} Workspace
+
+                        {% if empresa_actual %}
+
+                            {{ empresa_actual.nombre_comercial }}
+                            Workspace
+
+                        {% else %}
+
+                            MAHORATIME Workspace
+
+                        {% endif %}
+
                     </span>
 
                 </div>
+
 
                 <h1 class="admin-topbar-title">
 
@@ -521,7 +679,9 @@ admin-body
             </div>
 
 
+            <!-- ================================================= -->
             <!-- USUARIO -->
+            <!-- ================================================= -->
 
             <div class="admin-user">
 
@@ -550,7 +710,9 @@ admin-body
         </header>
 
 
+        <!-- ================================================= -->
         <!-- CONTENIDO -->
+        <!-- ================================================= -->
 
         <main class="admin-content">
 

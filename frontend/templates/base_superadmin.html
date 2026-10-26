@@ -59,11 +59,11 @@ mahora-app-body
 
         <nav
             class="mahora-nav"
-            aria-label="Navegación global de MAHORA"
+            aria-label="NavegaciÃ³n global de MAHORA"
         >
 
             <a
-                class="mahora-nav-item is-active"
+                class="mahora-nav-item {% if seccion_activa == 'empresas' %}is-active{% endif %}"
                 href="{{ url_for('superadmin.empresas') }}"
             >
 
@@ -71,13 +71,41 @@ mahora-app-body
                     class="mahora-nav-icon"
                     aria-hidden="true"
                 >
-                    ◫
+                    â—«
                 </span>
 
                 <span>
                     Empresas
                 </span>
 
+            </a>
+
+
+            <a
+                class="mahora-nav-item {% if seccion_activa == 'planes' %}is-active{% endif %}"
+                href="{{ url_for('superadmin.planes') }}"
+            >
+
+                <span
+                    class="mahora-nav-icon"
+                    aria-hidden="true"
+                >
+                    â—ˆ
+                </span>
+
+                <span>
+                    Planes
+                </span>
+
+            </a>
+
+
+            <a
+                class="mahora-nav-item {% if seccion_activa == 'suscripciones' %}is-active{% endif %}"
+                href="{{ url_for('superadmin.suscripciones') }}"
+            >
+                <span class="mahora-nav-icon" aria-hidden="true">↗</span>
+                <span>Suscripciones</span>
             </a>
 
 
@@ -90,53 +118,15 @@ mahora-app-body
                     class="mahora-nav-icon"
                     aria-hidden="true"
                 >
-                    ◈
-                </span>
-
-                <span>
-                    Planes
-                </span>
-
-                <span class="mahora-nav-badge">
-                    Próximamente
-                </span>
-
-            </div>
-
-
-            <div
-                class="mahora-nav-item is-disabled"
-                aria-disabled="true"
-            >
-
-                <span
-                    class="mahora-nav-icon"
-                    aria-hidden="true"
-                >
-                    ↗
-                </span>
-
-                <span>
-                    Suscripciones
-                </span>
-
-            </div>
-
-
-            <div
-                class="mahora-nav-item is-disabled"
-                aria-disabled="true"
-            >
-
-                <span
-                    class="mahora-nav-icon"
-                    aria-hidden="true"
-                >
-                    ◎
+                    â—Ž
                 </span>
 
                 <span>
                     Estado
+                </span>
+
+                <span class="mahora-nav-badge">
+                    PrÃ³ximamente
                 </span>
 
             </div>
@@ -159,11 +149,11 @@ mahora-app-body
             <div>
 
                 <strong>
-                    Área restringida
+                    Ãrea restringida
                 </strong>
 
                 <small>
-                    Administración global
+                    AdministraciÃ³n global
                     de MAHORA
                 </small>
 
@@ -187,7 +177,7 @@ mahora-app-body
                 class="mahora-logout"
                 type="submit"
             >
-                Cerrar sesión
+                Cerrar sesiÃ³n
             </button>
 
         </form>

@@ -1,0 +1,8 @@
+{% extends "base_admin.html" %}
+{% block admin_title %}Auditoría | MAHORATIME{% endblock %}
+{% block admin_content %}
+<div class="admin-page-header"><div><span class="admin-eyebrow">SEGURIDAD</span><h1>Auditoría</h1><p>Historial de acciones administrativas relevantes de esta empresa.</p></div></div>
+<section class="admin-card" style="padding:24px"><div style="overflow:auto"><table style="width:100%"><thead><tr><th>Fecha</th><th>Actor</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr></thead><tbody>
+{% for e in eventos %}<tr><td>{{ e[1] }}</td><td>{{ e[6] }}</td><td><strong>{{ e[2] }}</strong></td><td>{{ e[3] }}{% if e[4] %} #{{ e[4] }}{% endif %}</td><td>{{ e[5] or '—' }}</td></tr>{% else %}<tr><td colspan="5">Todavía no hay eventos en la nueva auditoría.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,519 @@
+{% extends "base_superadmin.html" %}
+
+
+{% block title %}
+Planes | MAHORA
+{% endblock %}
+
+
+{% block superadmin_title %}
+Planes
+{% endblock %}
+
+
+{% block superadmin_content %}
+
+<section class="mahora-hero">
+
+    <div class="mahora-hero-copy">
+
+        <div class="mahora-kicker">
+            PLAN MANAGEMENT
+        </div>
+
+        <h2>
+            Diseña cómo se comercializa MAHORA.
+        </h2>
+
+        <p>
+            Crea los planes que posteriormente
+            podrán mostrarse en la web comercial
+            y contratar las empresas.
+        </p>
+
+    </div>
+
+    <div class="mahora-hero-status">
+
+        <span
+            class="mahora-status-dot"
+            aria-hidden="true"
+        ></span>
+
+        Catálogo conectado
+
+    </div>
+
+</section>
+
+
+{% if mensaje_exito %}
+
+<div class="mahora-plan-message is-success">
+
+    <strong>
+        ✓ {{ mensaje_exito }}
+    </strong>
+
+</div>
+
+{% endif %}
+
+
+{% if mensaje_error %}
+
+<div class="mahora-plan-message is-error">
+
+    <strong>
+        {{ mensaje_error }}
+    </strong>
+
+</div>
+
+{% endif %}
+
+
+<section class="mahora-section">
+
+    <div class="mahora-section-heading">
+
+        <div>
+
+            <div class="mahora-kicker">
+                NUEVO PLAN
+            </div>
+
+            <h2>
+                Crear plan comercial
+            </h2>
+
+            <p>
+                Configura un nuevo producto comercial.
+                Todavía no se realizará ningún cobro.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <form
+        method="post"
+        action="{{ url_for('superadmin.planes') }}"
+        class="mahora-plan-form"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+
+        <div class="mahora-plan-form-grid">
+
+            <div class="mahora-plan-field">
+
+                <label for="nombre">
+                    Nombre *
+                </label>
+
+                <input
+                    id="nombre"
+                    name="nombre"
+                    type="text"
+                    required
+                    maxlength="80"
+                    placeholder="Ej. Profesional"
+                    value="{{ formulario['nombre'] }}"
+                >
+
+            </div>
+
+
+            <div class="mahora-plan-field">
+
+                <label for="codigo">
+                    Código interno *
+                </label>
+
+                <input
+                    id="codigo"
+                    name="codigo"
+                    type="text"
+                    required
+                    maxlength="50"
+                    placeholder="Ej. profesional"
+                    value="{{ formulario['codigo'] }}"
+                >
+
+            </div>
+
+
+            <div class="mahora-plan-field mahora-plan-field-wide">
+
+                <label for="descripcion">
+                    Descripción
+                </label>
+
+                <textarea
+                    id="descripcion"
+                    name="descripcion"
+                    rows="3"
+                    placeholder="Describe brevemente este plan."
+                >{{ formulario['descripcion'] }}</textarea>
+
+            </div>
+
+
+            <div class="mahora-plan-field">
+
+                <label for="precio_mensual">
+                    Precio mensual (€)
+                </label>
+
+                <input
+                    id="precio_mensual"
+                    name="precio_mensual"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="Ej. 19,99"
+                    value="{{ formulario['precio_mensual'] }}"
+                >
+
+            </div>
+
+
+            <div class="mahora-plan-field">
+
+                <label for="precio_anual">
+                    Precio anual (€)
+                </label>
+
+                <input
+                    id="precio_anual"
+                    name="precio_anual"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="Ej. 199,90"
+                    value="{{ formulario['precio_anual'] }}"
+                >
+
+            </div>
+
+
+            <div class="mahora-plan-field">
+
+                <label for="limite_empleados">
+                    Máximo de empleados
+                </label>
+
+                <input
+                    id="limite_empleados"
+                    name="limite_empleados"
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="Ej. 50"
+                    value="{{ formulario['limite_empleados'] }}"
+                >
+
+            </div>
+
+
+            <div class="mahora-plan-field">
+
+                <label for="orden">
+                    Orden
+                </label>
+
+                <input
+                    id="orden"
+                    name="orden"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="{{ formulario['orden'] }}"
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="mahora-plan-options">
+
+            <label class="mahora-plan-option">
+
+                <input
+                    type="checkbox"
+                    name="activo"
+                    value="1"
+                    {% if formulario['activo'] %}
+                        checked
+                    {% endif %}
+                >
+
+                <span>
+                    <strong>
+                        Plan activo
+                    </strong>
+
+                    <small>
+                        Puede utilizarse comercialmente.
+                    </small>
+                </span>
+
+            </label>
+
+
+            <label class="mahora-plan-option">
+
+                <input
+                    type="checkbox"
+                    name="visible_publicamente"
+                    value="1"
+                    {% if formulario['visible_publicamente'] %}
+                        checked
+                    {% endif %}
+                >
+
+                <span>
+                    <strong>
+                        Mostrar en la web pública
+                    </strong>
+
+                    <small>
+                        Aparecerá en la sección de precios.
+                    </small>
+                </span>
+
+            </label>
+
+        </div>
+
+
+        <div class="mahora-plan-form-footer">
+
+            <p>
+                Los precios se almacenarán de forma
+                segura en céntimos.
+            </p>
+
+            <button
+                type="submit"
+                class="mahora-plan-submit"
+            >
+                Crear plan →
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<section class="mahora-section">
+
+    <div class="mahora-section-heading">
+
+        <div>
+
+            <div class="mahora-kicker">
+                CATÁLOGO
+            </div>
+
+            <h2>
+                Planes configurados
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    {% if planes %}
+
+        <div class="mahora-company-list">
+
+            {% for plan in planes %}
+
+                <article class="mahora-company-card">
+
+                    <div class="mahora-company-main">
+
+                        <div class="mahora-company-avatar">
+                            {{ plan[1][0]|upper }}
+                        </div>
+
+                        <div>
+
+                            <div class="mahora-company-title-row">
+
+                                <h3>
+                                    {{ plan[1] }}
+                                </h3>
+
+                                {% if plan[7] %}
+
+                                    <span class="mahora-pill is-success">
+                                        Activo
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="mahora-pill">
+                                        Inactivo
+                                    </span>
+
+                                {% endif %}
+
+
+                                {% if plan[8] %}
+
+                                    <span class="mahora-pill">
+                                        Público
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="mahora-pill">
+                                        Privado
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                            <p>
+                                {{
+                                    plan[3]
+                                    or
+                                    "Sin descripción."
+                                }}
+                            </p>
+
+                            <div class="mahora-company-meta">
+
+                                <span>
+                                    Código: {{ plan[2] }}
+                                </span>
+
+                                <span>
+                                    ·
+                                </span>
+
+                                <span>
+
+                                    {% if plan[6] %}
+
+                                        Hasta {{ plan[6] }}
+                                        empleados
+
+                                    {% else %}
+
+                                        Límite no definido
+
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mahora-company-stats">
+
+                        <div>
+
+                            <span>
+                                Mensual
+                            </span>
+
+                            <strong>
+
+                                {% if plan[4] is not none %}
+
+                                    {{
+                                        "%.2f"|format(
+                                            plan[4] / 100
+                                        )
+                                    }} €
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Anual
+                            </span>
+
+                            <strong>
+
+                                {% if plan[5] is not none %}
+
+                                    {{
+                                        "%.2f"|format(
+                                            plan[5] / 100
+                                        )
+                                    }} €
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="mahora-empty-state">
+
+            <div class="mahora-empty-icon">
+                ◈
+            </div>
+
+            <div class="mahora-kicker">
+                CATÁLOGO VACÍO
+            </div>
+
+            <h3>
+                Todavía no hay planes.
+            </h3>
+
+            <p>
+                Crea el primero utilizando
+                el formulario superior.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

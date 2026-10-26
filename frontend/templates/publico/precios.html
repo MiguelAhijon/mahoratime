@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Planes y precios | MAHORA
+{% endblock %}
+
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/publico.css') }}"
+>
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/comercial.css') }}"
+>
+{% endblock %}
+
+
+{% block body_class %}
+mahora-public-body
+{% endblock %}
+
+
+{% block body %}
+
+<div class="commercial-page">
+
+    <header class="commercial-header">
+
+        <div class="commercial-container commercial-nav">
+
+            <a
+                class="commercial-brand"
+                href="{{ url_for('publico.landing') }}"
+            >
+                <span>M</span>
+                MAHORA
+            </a>
+
+            <nav>
+                <a href="{{ url_for('publico.landing') }}">
+                    Producto
+                </a>
+
+                <a
+                    class="is-active"
+                    href="{{ url_for('publico.precios') }}"
+                >
+                    Precios
+                </a>
+
+                <a href="{{ url_for('auth.login_admin') }}">
+                    Acceder
+                </a>
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <section class="pricing-hero">
+
+            <div class="commercial-container">
+
+                <div class="commercial-eyebrow">
+                    PLANES MAHORA
+                </div>
+
+                <h1>
+                    Un plan para cada
+                    etapa de tu empresa.
+                </h1>
+
+                <p>
+                    Compara las opciones disponibles
+                    y elige la que mejor encaje con
+                    el tamaño de tu equipo.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <section class="pricing-content">
+
+            <div class="commercial-container">
+
+                {% if planes %}
+
+                    <div class="pricing-cards">
+
+                        {% for plan in planes %}
+
+                            <article class="pricing-card">
+
+                                <div>
+
+                                    <span class="pricing-plan-label">
+                                        PLAN MAHORA
+                                    </span>
+
+                                    <h2>
+                                        {{ plan[1] }}
+                                    </h2>
+
+                                    <p>
+                                        {{
+                                            plan[3]
+                                            or
+                                            "Control horario para equipos modernos."
+                                        }}
+                                    </p>
+
+                                </div>
+
+
+                                <div class="pricing-price">
+
+                                    {% if plan[4] is not none %}
+
+                                        <strong>
+                                            {{
+                                                "%.2f"|format(
+                                                    plan[4] / 100
+                                                )
+                                            }}
+                                        </strong>
+
+                                        <span>
+                                            € / mes
+                                        </span>
+
+                                    {% else %}
+
+                                        <strong class="pricing-custom">
+                                            A medida
+                                        </strong>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <ul>
+
+                                    <li>
+                                        ✓ Control horario
+                                    </li>
+
+                                    <li>
+                                        ✓ Gestión de jornadas
+                                    </li>
+
+                                    <li>
+                                        ✓ Verificación de identidad
+                                    </li>
+
+                                    <li>
+                                        ✓ Panel de administración
+                                    </li>
+
+                                    <li>
+
+                                        {% if plan[6] %}
+
+                                            ✓ Hasta
+                                            {{ plan[6] }}
+                                            empleados
+
+                                        {% else %}
+
+                                            ✓ Capacidad adaptable
+
+                                        {% endif %}
+
+                                    </li>
+
+                                </ul>
+
+
+                                {% if plan[5] is not none %}
+
+                                    <div class="pricing-annual">
+
+                                        <span>
+                                            Facturación anual
+                                        </span>
+
+                                        <strong>
+                                            {{
+                                                "%.2f"|format(
+                                                    plan[5] / 100
+                                                )
+                                            }} €
+                                        </strong>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                <a
+                                    class="commercial-primary-button"
+                                    href="{{
+                                        url_for(
+                                            'publico.registro',
+                                            codigo_plan=plan[2]
+                                        )
+                                    }}"
+                                >
+                                    Elegir {{ plan[1] }}
+                                    →
+                                </a>
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <section class="comparison">
+
+                        <div class="comparison-heading">
+
+                            <span>
+                                COMPARATIVA
+                            </span>
+
+                            <h2>
+                                Compara los planes
+                                de un vistazo.
+                            </h2>
+
+                        </div>
+
+
+                        <div class="comparison-table-wrap">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>
+                                            Característica
+                                        </th>
+
+                                        {% for plan in planes %}
+
+                                            <th>
+                                                {{ plan[1] }}
+                                            </th>
+
+                                        {% endfor %}
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody>
+
+                                    <tr>
+
+                                        <td>
+                                            Control horario
+                                        </td>
+
+                                        {% for plan in planes %}
+                                            <td>✓</td>
+                                        {% endfor %}
+
+                                    </tr>
+
+
+                                    <tr>
+
+                                        <td>
+                                            Gestión de jornadas
+                                        </td>
+
+                                        {% for plan in planes %}
+                                            <td>✓</td>
+                                        {% endfor %}
+
+                                    </tr>
+
+
+                                    <tr>
+
+                                        <td>
+                                            Passkeys
+                                        </td>
+
+                                        {% for plan in planes %}
+                                            <td>✓</td>
+                                        {% endfor %}
+
+                                    </tr>
+
+
+                                    <tr>
+
+                                        <td>
+                                            Panel de empresa
+                                        </td>
+
+                                        {% for plan in planes %}
+                                            <td>✓</td>
+                                        {% endfor %}
+
+                                    </tr>
+
+
+                                    <tr>
+
+                                        <td>
+                                            Empleados
+                                        </td>
+
+                                        {% for plan in planes %}
+
+                                            <td>
+
+                                                {% if plan[6] %}
+
+                                                    Hasta
+                                                    {{ plan[6] }}
+
+                                                {% else %}
+
+                                                    A medida
+
+                                                {% endif %}
+
+                                            </td>
+
+                                        {% endfor %}
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="comparison-disclaimer">
+                            La comparativa refleja únicamente
+                            las características actualmente
+                            definidas en MAHORA. Más adelante
+                            cada plan podrá disponer de límites
+                            y funcionalidades específicas.
+                        </p>
+
+                    </section>
+
+
+                {% else %}
+
+                    <div class="commercial-empty">
+
+                        <span>
+                            MAHORA
+                        </span>
+
+                        <h2>
+                            Estamos preparando
+                            nuestros planes.
+                        </h2>
+
+                        <p>
+                            Próximamente estarán disponibles
+                            las opciones comerciales.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

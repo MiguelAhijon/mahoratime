@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Solicitud recibida | MAHORA
+{% endblock %}
+
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/comercial.css') }}"
+>
+{% endblock %}
+
+
+{% block body_class %}
+mahora-public-body
+{% endblock %}
+
+
+{% block body %}
+
+<div class="commercial-page completed-page">
+
+    <main>
+
+        <section class="completed-card">
+
+            <a
+                class="commercial-brand"
+                href="{{ url_for('publico.landing') }}"
+            >
+                <span>M</span>
+                MAHORA
+            </a>
+
+
+            <div class="completed-check">
+                ✓
+            </div>
+
+            <div class="commercial-eyebrow">
+                SOLICITUD RECIBIDA
+            </div>
+
+            <h1>
+                Tu empresa está
+                preparada para el siguiente paso.
+            </h1>
+
+            <p>
+                Hemos registrado la solicitud de
+                <strong>{{ registro[6] }}</strong>
+                para el plan
+                <strong>{{ registro[14] }}</strong>.
+            </p>
+
+
+            <div class="completed-summary">
+
+                <div>
+                    <span>Responsable</span>
+                    <strong>
+                        {{ registro[2] }}
+                        {{ registro[3] }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Email</span>
+                    <strong>
+                        {{ registro[4] }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Plan</span>
+                    <strong>
+                        {{ registro[14] }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Estado</span>
+                    <strong>
+                        Pendiente de contratación
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <div class="completed-next">
+
+                <span>
+                    SIGUIENTE FASE
+                </span>
+
+                <p>
+                    Cuando integremos la pasarela de pago,
+                    este punto continuará al checkout seguro.
+                    La empresa no se activa hasta que la
+                    contratación haya sido confirmada.
+                </p>
+
+            </div>
+
+
+            <a
+                class="commercial-primary-button"
+                href="{{ url_for('publico.landing') }}"
+            >
+                Volver a MAHORA
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

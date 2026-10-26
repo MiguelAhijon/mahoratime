@@ -142,7 +142,7 @@ def _generar_slug_unico(
                 SELECT id
                 FROM empresas
                 WHERE slug = ?
-                AND id != ?
+                  AND id != ?
                 LIMIT 1
             """, (
                 slug,
@@ -330,9 +330,19 @@ def migrar_administradores_empresa(
     empresa_id,
 ):
     """
-    Añade empresa_id a los administradores
-    existentes y los vincula con la empresa
-    inicial.
+    Prepara administradores para una arquitectura multiempresa.
+
+    - Conserva los IDs y contraseñas existentes.
+    - Asigna los administradores antiguos a la empresa inicial.
+    - Permite repetir el mismo nombre de usuario en empresas distintas.
+    - Impide repetir un usuario dentro de la misma empresa.
+    - Mantiene el email de administración único globalmente cuando existe.
+
+    Las instalaciones antiguas podían tener `usuario TEXT UNIQUE`, lo que
+    impedía que dos empresas diferentes usasen, por ejemplo, `admin`.
+    SQLite no permite eliminar esa restricción con ALTER TABLE, por lo que
+    la tabla se reconstruye de forma controlada cuando se detecta el esquema
+    antiguo.
     """
 
     columnas = _obtener_columnas(
@@ -347,6 +357,12 @@ def migrar_administradores_empresa(
             REFERENCES empresas(id)
         """)
 
+    if "email" not in columnas:
+        conexion.execute("""
+            ALTER TABLE administradores
+            ADD COLUMN email TEXT
+        """)
+
     conexion.execute("""
         UPDATE administradores
         SET empresa_id = ?
@@ -355,12 +371,72 @@ def migrar_administradores_empresa(
         empresa_id,
     ))
 
+    definicion = conexion.execute("""
+        SELECT sql
+        FROM sqlite_master
+        WHERE type = 'table'
+          AND name = 'administradores'
+    """).fetchone()
+
+    sql_tabla = (definicion[0] or "") if definicion else ""
+    esquema_antiguo = "USUARIO TEXT NOT NULL UNIQUE" in sql_tabla.upper() or "USUARIO TEXT UNIQUE NOT NULL" in sql_tabla.upper()
+
+    if esquema_antiguo:
+        # PRAGMA foreign_keys no puede cambiarse dentro de una transacción
+        # activa. Confirmamos primero las migraciones previas (que son
+        # idempotentes) y reconstruimos únicamente esta tabla.
+        conexion.commit()
+        conexion.execute("PRAGMA foreign_keys = OFF")
+        try:
+            conexion.execute("DROP TABLE IF EXISTS administradores_nueva")
+            conexion.execute("""
+                CREATE TABLE administradores_nueva (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    usuario TEXT NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    empresa_id INTEGER NOT NULL
+                        REFERENCES empresas(id),
+                    email TEXT
+                )
+            """)
+
+            conexion.execute("""
+                INSERT INTO administradores_nueva (
+                    id, usuario, password_hash, empresa_id, email
+                )
+                SELECT
+                    id, usuario, password_hash, empresa_id, email
+                FROM administradores
+            """)
+
+            conexion.execute("DROP TABLE administradores")
+            conexion.execute("ALTER TABLE administradores_nueva RENAME TO administradores")
+        finally:
+            conexion.execute("PRAGMA foreign_keys = ON")
+
     conexion.execute("""
         CREATE INDEX IF NOT EXISTS
         idx_administradores_empresa
         ON administradores (empresa_id)
     """)
 
+    conexion.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS
+        idx_administradores_empresa_usuario
+        ON administradores (
+            empresa_id,
+            usuario COLLATE NOCASE
+        )
+    """)
+
+    conexion.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS
+        idx_administradores_email
+        ON administradores (
+            email COLLATE NOCASE
+        )
+        WHERE email IS NOT NULL
+    """)
 
 def obtener_empresa_activa_por_id(
     conexion,
@@ -424,7 +500,7 @@ def obtener_empresa_activa_por_slug(
             zona_horaria
         FROM empresas
         WHERE slug = ?
-        AND activo = 1
+          AND activo = 1
         LIMIT 1
     """, (
         slug,
@@ -439,6 +515,9 @@ def migrar_multiempresa(conexion):
     La migración es idempotente:
     puede ejecutarse varias veces sin duplicar
     empresas, columnas ni slugs.
+
+    También prepara los administradores para
+    autenticación mediante email.
 
     Devuelve el ID de la empresa inicial.
     """

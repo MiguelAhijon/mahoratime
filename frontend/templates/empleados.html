@@ -39,6 +39,24 @@
 </section>
 
 
+<section class="admin-card" style="margin-bottom: 18px;">
+    <div class="admin-card-body" style="display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;">
+        <div>
+            <strong style="display:block;font-size:16px;">Plan {{ estado_plan.plan_nombre }}</strong>
+            <span style="color:#64748b;font-size:13px;">
+                {% if estado_plan.limite_empleados %}
+                    {{ estado_plan.empleados_actuales }} de {{ estado_plan.limite_empleados }} empleados utilizados · {{ estado_plan.empleados_disponibles }} disponibles
+                {% else %}
+                    {{ estado_plan.empleados_actuales }} empleados · sin límite configurado
+                {% endif %}
+            </span>
+        </div>
+        <span class="status-badge {% if estado_plan.activa %}status-active{% else %}status-inactive{% endif %}">
+            <span class="status-dot"></span>{{ estado_plan.estado|upper }}
+        </span>
+    </div>
+</section>
+
 <!-- ===================================================== -->
 <!-- RESUMEN -->
 <!-- ===================================================== -->
@@ -182,6 +200,7 @@
                         autocomplete="off"
                         maxlength="150"
                         required
+                        {% if not estado_plan.puede_crear_empleado %}disabled{% endif %}
                     >
 
                     <span class="admin-field-help">
@@ -195,6 +214,7 @@
                 <button
                     type="submit"
                     class="admin-button admin-button-primary"
+                    {% if not estado_plan.puede_crear_empleado %}disabled{% endif %}
                 >
 
                     <span class="admin-button-icon">
@@ -202,7 +222,7 @@
                     </span>
 
                     <span>
-                        Añadir empleado
+                        {% if estado_plan.puede_crear_empleado %}Añadir empleado{% else %}Límite del plan alcanzado{% endif %}
                     </span>
 
                 </button>

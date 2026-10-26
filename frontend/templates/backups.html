@@ -2,7 +2,7 @@
 
 
 {% block admin_title %}
-    Copias de seguridad | MAIS
+    Copias de seguridad | MAHORATIME
 {% endblock %}
 
 
@@ -27,8 +27,7 @@
             </h2>
 
             <p>
-                Gestiona las copias de seguridad de la
-                base de datos del sistema de control horario.
+                Crea y restaura copias exclusivamente de los datos de tu empresa. Nunca incluyen datos de otros clientes de MAHORATIME.
             </p>
         </div>
 
@@ -175,7 +174,8 @@
 
                                     {% if copia.valido %}
 
-                                        <form
+                                        <a href="{{ url_for('backups.descargar', nombre=copia.nombre) }}" class="backup-restore-button" style="text-decoration:none;margin-right:8px;">Descargar</a>
+                                        <form style="display:inline-block;"
                                             action="{{ url_for('backups.restaurar') }}"
                                             method="POST"
                                             onsubmit="

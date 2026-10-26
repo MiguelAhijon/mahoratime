@@ -986,7 +986,7 @@ def test_opciones_registro_webauthn_valido(
 
     assert (
         public_key["rp"]["name"]
-        == "MAHORA"
+        == "MAHORATIME"
     )
 
     assert (

@@ -16,6 +16,7 @@ from flask import (
 
 
 from backend.database import conectar_db
+from backend.services.suscripcion_service import comprobar_alta_empleado, obtener_estado_empresa
 
 
 empleados_bp = Blueprint(
@@ -87,11 +88,14 @@ def gestionar_empleados():
         empresa_id,
     )).fetchall()
 
+    estado_plan = obtener_estado_empresa(conexion, empresa_id)
+
     conexion.close()
 
     return render_template(
         "empleados.html",
         empleados=empleados,
+        estado_plan=estado_plan,
     )
 
 
@@ -129,6 +133,13 @@ def nuevo_empleado():
         )
 
     conexion = conectar_db()
+
+    try:
+        comprobar_alta_empleado(conexion, empresa_id)
+    except ValueError as exc:
+        conexion.close()
+        flash(str(exc), "error")
+        return redirect("/admin/empleados")
 
     conexion.execute("""
         INSERT INTO empleados (

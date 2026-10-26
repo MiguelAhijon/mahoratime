@@ -50,6 +50,7 @@ from backend.services.identidad_service import (
 # --------------------------------------------------
 
 ADMIN_TEST_USUARIO = "admin_test"
+ADMIN_TEST_EMAIL = "admin@mais.test"
 ADMIN_TEST_PASSWORD = "Password123"
 
 
@@ -78,7 +79,7 @@ def app(tmp_path):
     # Los tests WebAuthn deben ser independientes del dominio
     # configurado en el .env para desarrollo o producción.
     app.config["WEBAUTHN_RP_ID"] = "localhost"
-    app.config["WEBAUTHN_RP_NAME"] = "MAHORA"
+    app.config["WEBAUTHN_RP_NAME"] = "MAHORATIME"
     app.config["WEBAUTHN_ORIGIN"] = "http://localhost:5000"
     app.config["PUBLIC_BASE_URL"] = "http://localhost:5000"
 
@@ -103,7 +104,23 @@ def client(app):
     Proporciona el cliente HTTP de Flask.
     """
 
-    return app.test_client()
+    cliente = app.test_client()
+
+    # El login administrativo actual de MAHORATIME siempre parte de
+    # un terminal de empresa previamente autorizado. Los tests
+    # reproducen ese contexto para validar el flujo real.
+    conexion = sqlite3.connect(app.config["DATABASE_PATH"])
+    terminal = conexion.execute(
+        "SELECT id, empresa_id FROM terminales ORDER BY id LIMIT 1"
+    ).fetchone()
+    conexion.close()
+
+    if terminal:
+        with cliente.session_transaction() as sesion:
+            sesion["terminal_id"] = terminal[0]
+            sesion["terminal_empresa_id"] = terminal[1]
+
+    return cliente
 
 
 # --------------------------------------------------
@@ -132,7 +149,7 @@ def crear_base_datos_test(ruta_db):
     el esquema necesario para los tests.
 
     La base de datos de pruebas utiliza también
-    la arquitectura multiempresa de MAHORA.
+    la arquitectura multiempresa de MAHORATIME.
     """
 
     conexion = sqlite3.connect(
@@ -196,6 +213,7 @@ def crear_base_datos_test(ruta_db):
     empresa_id = migrar_multiempresa(
         conexion
     )
+
     crear_tabla_terminales(
         conexion
     )
@@ -246,12 +264,14 @@ def crear_base_datos_test(ruta_db):
     conexion.execute("""
         INSERT INTO administradores (
             usuario,
+            email,
             password_hash,
             empresa_id
         )
-        VALUES (?, ?, ?)
+        VALUES (?, ?, ?, ?)
     """, (
         ADMIN_TEST_USUARIO,
+        ADMIN_TEST_EMAIL,
         password_hash,
         empresa_id,
     ))

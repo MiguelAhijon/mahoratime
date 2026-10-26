@@ -2,7 +2,7 @@
 
 
 {% block title %}
-Acceso global | MAHORA
+Acceso global | MAHORATIME
 {% endblock %}
 
 
@@ -28,24 +28,28 @@ mahora-login-body
         <a
             class="mahora-brand mahora-brand-login"
             href="{{ url_for('superadmin.login') }}"
-            aria-label="MAHORA"
+            aria-label="MAHORATIME"
         >
 
-            <span
-                class="mahora-brand-mark"
-                aria-hidden="true"
+            <img
+                src="{{ url_for('static', filename='img/mahoratime-logo.png') }}"
+                alt="MAHORATIME"
+                style="
+                    width: 58px;
+                    height: 58px;
+                    object-fit: contain;
+                    border-radius: 16px;
+                "
             >
-                M
-            </span>
 
             <span class="mahora-brand-copy">
 
                 <strong>
-                    MAHORA
+                    MAHORATIME
                 </strong>
 
                 <small>
-                    Work. Clearer.
+                    Time. Clearer.
                 </small>
 
             </span>
@@ -60,14 +64,14 @@ mahora-login-body
             </span>
 
             <h1>
-                El trabajo,
-                <span>sin ruido.</span>
+                Tu plataforma.
+                <span>Bajo control.</span>
             </h1>
 
             <p>
-                Un único lugar para gobernar
-                empresas, identidad, seguridad
-                y operación.
+                Gestiona empresas, planes,
+                suscripciones, identidad y seguridad
+                desde un único centro de control.
             </p>
 
 
@@ -80,8 +84,8 @@ mahora-login-body
                     </strong>
 
                     <span>
-                        Multiempresa desde
-                        el núcleo
+                        Arquitectura
+                        multiempresa
                     </span>
 
                 </div>
@@ -95,7 +99,7 @@ mahora-login-body
 
                     <span>
                         Identidad y acceso
-                        separados
+                        protegidos
                     </span>
 
                 </div>
@@ -108,7 +112,8 @@ mahora-login-body
                     </strong>
 
                     <span>
-                        Diseñado para crecer
+                        Preparado para
+                        escalar
                     </span>
 
                 </div>
@@ -137,27 +142,33 @@ mahora-login-body
 
         <div class="mahora-login-card">
 
-            <div
-                class="mahora-login-icon"
+            <img
+                src="{{ url_for('static', filename='img/mahoratime-logo.png') }}"
+                alt=""
                 aria-hidden="true"
+                style="
+                    width: 72px;
+                    height: 72px;
+                    object-fit: contain;
+                    margin-bottom: 22px;
+                    border-radius: 20px;
+                "
             >
-                M
-            </div>
 
 
             <span class="mahora-kicker">
-                ACCESO RESTRINGIDO
+                ACCESO GLOBAL
             </span>
 
 
             <h2>
-                Bienvenido a MAHORA
+                Bienvenido a MAHORATIME
             </h2>
 
 
             <p class="mahora-login-subtitle">
-                Accede al centro de control
-                global de la plataforma.
+                Accede al centro de control global
+                de la plataforma.
             </p>
 
 
@@ -185,18 +196,18 @@ mahora-login-body
                 >
 
 
-                <label for="usuario">
-                    Usuario
+                <label for="email">
+                    Correo electrónico
                 </label>
 
 
                 <input
-                    id="usuario"
-                    name="usuario"
-                    type="text"
+                    id="email"
+                    name="email"
+                    type="email"
                     autocomplete="username"
-                    placeholder="Tu usuario de MAHORA"
-                    value="{{ request.form.get('usuario', '') }}"
+                    placeholder="tu@correo.com"
+                    value="{{ request.form.get('email', '') }}"
                     required
                     autofocus
                 >
@@ -252,7 +263,7 @@ mahora-login-body
                 </span>
 
                 <span>
-                    Acceso protegido · MAHORA Platform
+                    Acceso protegido · MAHORATIME Platform
                 </span>
 
             </div>

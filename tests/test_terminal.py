@@ -1141,6 +1141,11 @@ def test_terminal_guarda_terminal_id_en_desafio(
 
 def test_terminal_publico_sin_emparejar_devuelve_403(client, db_path):
     slug = obtener_slug_empresa(db_path)
+    # El fixture client parte emparejado para reproducir el flujo normal
+    # de administración. Este test necesita explícitamente el caso opuesto.
+    with client.session_transaction() as sesion:
+        sesion.pop("terminal_id", None)
+        sesion.pop("terminal_empresa_id", None)
     respuesta = client.get(f"/e/{slug}")
     assert respuesta.status_code == 403
 
@@ -1176,6 +1181,11 @@ def test_terminal_html_no_expone_token_terminal(client, db_path):
 def test_desafio_sesion_sin_emparejar_devuelve_403(client, db_path):
     slug = obtener_slug_empresa(db_path)
     crear_passkey_test(db_path)
+    # El fixture client parte emparejado; eliminamos únicamente la identidad
+    # del terminal para comprobar que la ruta rechaza un navegador no autorizado.
+    with client.session_transaction() as sesion:
+        sesion.pop("terminal_id", None)
+        sesion.pop("terminal_empresa_id", None)
     respuesta = client.post(
         f"/e/{slug}/terminal/desafio",
         json={

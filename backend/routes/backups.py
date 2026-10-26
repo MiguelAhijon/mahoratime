@@ -1,104 +1,38 @@
-from flask import (
-    Blueprint,
-    current_app,
-    flash,
-    redirect,
-    session,
-    url_for,
-)
+from flask import Blueprint, flash, redirect, render_template, request, send_file, session, url_for
+from backend.database import conectar_db
+from backend.services.tenant_backup_service import crear_backup_empresa, listar_backups_empresa, obtener_ruta_backup_empresa, restaurar_backup_empresa
 
+backups_bp=Blueprint('backups',__name__)
 
-backups_bp = Blueprint(
-    "backups",
-    __name__,
-)
+def requiere_admin(): return 'admin_id' in session and 'empresa_id' in session
 
-
-def requiere_admin():
-    """
-    Comprueba que exista una sesión
-    de administrador de empresa.
-    """
-
-    return (
-        "admin_id" in session
-        and "empresa_id" in session
-    )
-
-
-def acceso_backup_no_permitido():
-    """
-    Impide que un administrador de empresa
-    gestione backups globales de MAHORA.
-
-    Los backups contienen la base de datos
-    completa y, por tanto, pueden incluir
-    información de múltiples empresas.
-
-    Esta funcionalidad quedará reservada
-    al futuro superadministrador de MAHORA.
-    """
-
-    current_app.logger.warning(
-        "Intento de acceso a backups globales "
-        "desde una cuenta de administrador "
-        "de empresa. admin_id=%s empresa_id=%s",
-        session.get("admin_id"),
-        session.get("empresa_id"),
-    )
-
-    flash(
-        "La gestión de copias de seguridad "
-        "está reservada a la administración "
-        "global de MAHORA.",
-        "error",
-    )
-
-    return redirect(
-        url_for("admin.panel_admin")
-    )
-
-
-@backups_bp.route("/admin/backups")
+@backups_bp.route('/admin/backups')
 def backups():
-    """
-    Los administradores de empresa no pueden
-    acceder a los backups globales.
-    """
+    if not requiere_admin(): return redirect('/admin/login')
+    return render_template('backups.html',copias=listar_backups_empresa(session['empresa_id']))
 
-    if not requiere_admin():
-        return redirect("/admin/login")
-
-    return acceso_backup_no_permitido()
-
-
-@backups_bp.route(
-    "/admin/backups/crear",
-    methods=["POST"],
-)
+@backups_bp.route('/admin/backups/crear',methods=['POST'])
 def crear_backup_manual():
-    """
-    Impide que un administrador de empresa
-    cree manualmente un backup global.
-    """
+    if not requiere_admin(): return redirect('/admin/login')
+    c=conectar_db()
+    try: ruta=crear_backup_empresa(c,session['empresa_id']); flash(f'Copia de empresa creada: {ruta.name}','exito')
+    except Exception as exc: flash(f'No se pudo crear la copia: {exc}','error')
+    finally: c.close()
+    return redirect(url_for('backups.backups'))
 
-    if not requiere_admin():
-        return redirect("/admin/login")
+@backups_bp.route('/admin/backups/descargar/<path:nombre>')
+def descargar(nombre):
+    if not requiere_admin(): return redirect('/admin/login')
+    try: ruta=obtener_ruta_backup_empresa(session['empresa_id'],nombre)
+    except ValueError as exc: flash(str(exc),'error'); return redirect(url_for('backups.backups'))
+    return send_file(ruta,as_attachment=True,download_name=ruta.name)
 
-    return acceso_backup_no_permitido()
-
-
-@backups_bp.route(
-    "/admin/backups/restaurar",
-    methods=["POST"],
-)
+@backups_bp.route('/admin/backups/restaurar',methods=['POST'])
 def restaurar():
-    """
-    Impide que un administrador de empresa
-    restaure la base de datos global.
-    """
-
-    if not requiere_admin():
-        return redirect("/admin/login")
-
-    return acceso_backup_no_permitido()
+    if not requiere_admin(): return redirect('/admin/login')
+    c=conectar_db()
+    try:
+        restaurar_backup_empresa(c,session['empresa_id'],request.form.get('backup','')); c.commit(); flash('Copia restaurada correctamente. Se creó una copia de seguridad previa.','exito')
+    except Exception as exc: c.rollback(); flash(f'No se pudo restaurar la copia: {exc}','error')
+    finally: c.close()
+    return redirect(url_for('backups.backups'))

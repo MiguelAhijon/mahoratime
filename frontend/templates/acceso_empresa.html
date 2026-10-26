@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso de empresa | MAHORATIME{% endblock %}
+
+{% block body %}
+<div style="min-height:100vh;background:#f4f6fa;color:#0d1424;font-family:Inter,Arial,sans-serif;">
+    <header style="height:72px;background:#090c11;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;">
+        <a href="{{ url_for('publico.landing') }}" style="display:flex;align-items:center;gap:12px;color:white;text-decoration:none;font-weight:800;letter-spacing:.08em;">
+            <img src="{{ url_for('static', filename='img/mahoratime-logo.png') }}" alt="MAHORATIME" style="width:46px;height:46px;object-fit:contain;background:white;border-radius:6px;">
+            <span>MAHORATIME</span>
+        </a>
+
+        <a href="{{ url_for('publico.landing') }}" style="color:#aeb8cb;text-decoration:none;font-size:14px;">
+            ← Volver a MAHORATIME
+        </a>
+    </header>
+
+    <main style="min-height:calc(100vh - 72px);display:grid;grid-template-columns:1fr 1fr;">
+        <section style="background:linear-gradient(145deg,#0b0f17,#101827);padding:9vw 7vw;color:white;display:flex;flex-direction:column;justify-content:center;">
+            <div style="color:#4d7cff;font-size:12px;font-weight:800;letter-spacing:.14em;margin-bottom:22px;">
+                ACCESO DE EMPRESA
+            </div>
+
+            <h1 style="font-size:clamp(46px,5vw,82px);line-height:.98;margin:0 0 28px;letter-spacing:-.05em;">
+                Tu equipo.<br>
+                <span style="color:#8d96a7;">Listo para fichar.</span>
+            </h1>
+
+            <p style="max-width:620px;color:#aab4c6;font-size:18px;line-height:1.7;margin:0;">
+                Identifica tu empresa y abre directamente su terminal compartido.
+                Este acceso no concede permisos de administración.
+            </p>
+        </section>
+
+        <section style="padding:8vw;display:flex;align-items:center;">
+            <div style="width:min(100%,600px);margin:auto;">
+                <div style="color:#3167ff;font-size:12px;font-weight:800;letter-spacing:.14em;">
+                    MAHORATIME
+                </div>
+
+                <h2 style="font-size:48px;letter-spacing:-.04em;margin:18px 0 12px;">
+                    Abrir terminal.
+                </h2>
+
+                <p style="color:#69758a;line-height:1.6;margin-bottom:38px;">
+                    Introduce las credenciales de acceso de tu empresa.
+                </p>
+
+                {% if mensaje_error %}
+                <div style="padding:14px 16px;border:1px solid #f1b9b9;background:#fff3f3;border-radius:12px;color:#9d2424;margin-bottom:20px;">
+                    {{ mensaje_error }}
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <label style="display:block;font-weight:700;font-size:14px;margin-bottom:9px;">
+                        Correo de empresa
+                    </label>
+
+                    <input
+                        name="email"
+                        type="email"
+                        autocomplete="username"
+                        required
+                        placeholder="empresa@ejemplo.com"
+                        style="width:100%;box-sizing:border-box;padding:17px 18px;border:1px solid #d7deea;border-radius:12px;font-size:16px;margin-bottom:22px;"
+                    >
+
+                    <label style="display:block;font-weight:700;font-size:14px;margin-bottom:9px;">
+                        Contraseña
+                    </label>
+
+                    <input
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Introduce la contraseña"
+                        style="width:100%;box-sizing:border-box;padding:17px 18px;border:1px solid #d7deea;border-radius:12px;font-size:16px;margin-bottom:26px;"
+                    >
+
+                    <button
+                        type="submit"
+                        style="width:100%;border:0;border-radius:13px;padding:18px;background:#0c111b;color:white;font-size:16px;font-weight:800;cursor:pointer;"
+                    >
+                        Abrir terminal →
+                    </button>
+                </form>
+
+                <div style="margin-top:28px;padding-top:22px;border-top:1px solid #dce2ec;color:#778297;font-size:13px;">
+                    El panel de administración dispone de credenciales independientes.
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

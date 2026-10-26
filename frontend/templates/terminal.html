@@ -2,7 +2,7 @@
 
 
 {% block title %}
-    Terminal compartido | MAIS
+    Terminal compartido | MAHORATIME
 {% endblock %}
 
 
@@ -30,14 +30,14 @@ fichaje-body
     <header class="fichaje-header">
 
         <a
-            href="{{ url_for('fichajes.inicio') }}"
+            href="{{ url_for('fichajes.inicio_empresa', slug=empresa_actual.slug) if empresa_actual else '#' }}"
             class="fichaje-brand"
-            aria-label="MAIS Informática"
+            aria-label="MAHORATIME"
         >
 
             <img
-                src="{{ url_for('static', filename='img/logo-mais.jpg') }}"
-                alt="MAIS Informática"
+                src="{{ url_for('static', filename='img/mahoratime-logo.png') }}"
+                alt="MAHORATIME"
                 class="fichaje-logo"
             >
 
@@ -57,10 +57,10 @@ fichaje-body
             </div>
 
             <a
-                href="{{ url_for('fichajes.inicio') }}"
+                href="{{ url_for('auth.login_admin') }}"
                 class="acceso-admin-link"
             >
-                Fichaje personal
+                Administración
             </a>
 
         </div>
@@ -762,7 +762,7 @@ fichaje-body
     <footer class="fichaje-footer">
 
         <span>
-            © MAIS Informática
+            © MAHORATIME
         </span>
 
         <span class="fichaje-footer-separador"></span>

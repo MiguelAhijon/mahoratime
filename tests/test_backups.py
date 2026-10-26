@@ -1081,246 +1081,103 @@ def test_restaurar_backup_requiere_admin(
     ]
 
 
-def test_admin_empresa_no_accede_panel_backups(
-    client,
-):
-    """
-    Un administrador de empresa no puede
-    acceder al panel global de backups.
-    """
+def test_propietario_empresa_accede_panel_backups(client):
+    """El propietario de empresa puede acceder a sus copias aisladas."""
+    iniciar_sesion(client)
+    respuesta = client.get("/admin/backups", follow_redirects=False)
+    assert respuesta.status_code == 200
+    contenido = respuesta.get_data(as_text=True)
+    assert "Copia" in contenido or "backup" in contenido.lower()
 
-    iniciar_sesion(
-        client
+
+def test_backup_empresa_sigue_requiriendo_sesion(client):
+    """Sin sesión administrativa no se permite crear una copia de empresa."""
+    with client.session_transaction() as sesion:
+        sesion.pop("admin_id", None)
+        sesion.pop("empresa_id", None)
+    respuesta = client.post("/admin/backups/crear", follow_redirects=False)
+    assert respuesta.status_code == 302
+    assert "/admin/login" in respuesta.headers["Location"]
+
+
+def test_backup_empresa_no_es_backup_global(client, monkeypatch, tmp_path):
+    """La ruta del tenant usa el servicio de backup por empresa, no el backup global."""
+    iniciar_sesion(client)
+    import backend.routes.backups as rutas_backups
+    llamadas = []
+    destino = tmp_path / "mahoratime_empresa_test.zip"
+    destino.write_bytes(b"backup-tenant-test")
+
+    def falso_backup(conexion, empresa_id):
+        llamadas.append(empresa_id)
+        return destino
+
+    monkeypatch.setattr(rutas_backups, "crear_backup_empresa", falso_backup)
+    respuesta = client.post("/admin/backups/crear", follow_redirects=False)
+    assert respuesta.status_code == 302
+    assert llamadas
+
+
+def test_rrhh_no_accede_backups(client, db_path):
+    """RRHH no puede saltarse los permisos escribiendo la URL manualmente."""
+    # El tenant debe conservar un propietario activo. Si convirtiéramos al único
+    # administrador en RRHH, la migración defensiva lo promocionaría de nuevo
+    # a propietario. Creamos por tanto una cuenta RRHH real adicional.
+    conexion = sqlite3.connect(db_path)
+    try:
+        columnas = [
+            r[1]
+            for r in conexion.execute(
+                "PRAGMA table_info(administradores)"
+            ).fetchall()
+        ]
+        if "rol" not in columnas:
+            conexion.execute(
+                "ALTER TABLE administradores "
+                "ADD COLUMN rol TEXT NOT NULL DEFAULT 'administrador'"
+            )
+        if "activo" not in columnas:
+            conexion.execute(
+                "ALTER TABLE administradores "
+                "ADD COLUMN activo INTEGER NOT NULL DEFAULT 1"
+            )
+
+        conexion.execute(
+            "UPDATE administradores "
+            "SET rol='propietario', activo=1 "
+            "WHERE usuario=?",
+            (ADMIN_TEST_USUARIO,),
+        )
+        conexion.execute(
+            """
+            INSERT INTO administradores (
+                usuario, password_hash, empresa_id, email, rol, activo
+            ) VALUES (?, ?, 1, ?, 'rrhh', 1)
+            """,
+            (
+                "rrhh_test",
+                __import__("werkzeug.security", fromlist=["generate_password_hash"])
+                .generate_password_hash(ADMIN_TEST_PASSWORD),
+                "rrhh@test.local",
+            ),
+        )
+        conexion.commit()
+    finally:
+        conexion.close()
+
+    respuesta_login = client.post(
+        "/admin/login",
+        data={
+            "usuario": "rrhh_test",
+            "password": ADMIN_TEST_PASSWORD,
+        },
+        follow_redirects=False,
     )
+    assert respuesta_login.status_code in (302, 303)
 
     respuesta = client.get(
         "/admin/backups",
         follow_redirects=False,
     )
-
     assert respuesta.status_code == 302
-
-    assert respuesta.headers[
-        "Location"
-    ].endswith(
-        "/admin"
-    )
-
-
-def test_admin_empresa_no_crea_backup_manual(
-    client,
-    entorno_backups_web,
-):
-    """
-    Un administrador de empresa no puede
-    crear una copia global de MAHORA.
-    """
-
-    iniciar_sesion(
-        client
-    )
-
-    respuesta = client.post(
-        "/admin/backups/crear",
-        follow_redirects=False,
-    )
-
-    assert respuesta.status_code == 302
-
-    assert respuesta.headers[
-        "Location"
-    ].endswith(
-        "/admin"
-    )
-
-    assert (
-        backup_service.listar_backups()
-        == []
-    )
-
-
-def test_admin_empresa_no_restaura_backup(
-    client,
-    entorno_backups_web,
-):
-    """
-    Un administrador de empresa no puede
-    restaurar la base de datos global.
-    """
-
-    backup = (
-        backup_service.crear_backup(
-            tipo="manual"
-        )
-    )
-
-    iniciar_sesion(
-        client
-    )
-
-    respuesta = client.post(
-        "/admin/backups/restaurar",
-        data={
-            "backup": backup.name,
-        },
-        follow_redirects=False,
-    )
-
-    assert respuesta.status_code == 302
-
-    assert respuesta.headers[
-        "Location"
-    ].endswith(
-        "/admin"
-    )
-
-
-def test_admin_empresa_no_restaura_aunque_conozca_backup(
-    client,
-    entorno_backups_web,
-):
-    """
-    Conocer el nombre exacto de una copia
-    no concede permiso para restaurarla.
-    """
-
-    backup = (
-        backup_service.crear_backup(
-            tipo="manual"
-        )
-    )
-
-    assert backup.exists()
-
-    iniciar_sesion(
-        client
-    )
-
-    respuesta = client.post(
-        "/admin/backups/restaurar",
-        data={
-            "backup": backup.name,
-        },
-        follow_redirects=False,
-    )
-
-    assert respuesta.status_code == 302
-
-    assert respuesta.headers[
-        "Location"
-    ].endswith(
-        "/admin"
-    )
-
-
-# ==================================================
-# LOGGING DE SEGURIDAD
-# ==================================================
-
-def test_acceso_backups_admin_empresa_genera_warning(
-    client,
-    caplog,
-):
-    """
-    Un intento de acceso a backups globales
-    desde una empresa debe quedar registrado.
-    """
-
-    iniciar_sesion(
-        client
-    )
-
-    caplog.clear()
-
-    with caplog.at_level(
-        logging.WARNING,
-        logger="backend",
-    ):
-
-        respuesta = client.get(
-            "/admin/backups",
-            follow_redirects=False,
-        )
-
-    assert respuesta.status_code == 302
-
-    assert (
-        "Intento de acceso a backups globales "
-        "desde una cuenta de administrador "
-        "de empresa."
-        in caplog.text
-    )
-
-
-def test_creacion_backup_admin_empresa_genera_warning(
-    client,
-    caplog,
-):
-    """
-    Intentar crear un backup global desde
-    una empresa debe generar una advertencia.
-    """
-
-    iniciar_sesion(
-        client
-    )
-
-    caplog.clear()
-
-    with caplog.at_level(
-        logging.WARNING,
-        logger="backend",
-    ):
-
-        respuesta = client.post(
-            "/admin/backups/crear",
-            follow_redirects=False,
-        )
-
-    assert respuesta.status_code == 302
-
-    assert (
-        "Intento de acceso a backups globales "
-        "desde una cuenta de administrador "
-        "de empresa."
-        in caplog.text
-    )
-
-
-def test_restauracion_admin_empresa_genera_warning(
-    client,
-    caplog,
-):
-    """
-    Intentar restaurar la base global desde
-    una empresa debe generar una advertencia.
-    """
-
-    iniciar_sesion(
-        client
-    )
-
-    caplog.clear()
-
-    with caplog.at_level(
-        logging.WARNING,
-        logger="backend",
-    ):
-
-        respuesta = client.post(
-            "/admin/backups/restaurar",
-            data={
-                "backup": "cualquier_backup.db",
-            },
-            follow_redirects=False,
-        )
-
-    assert respuesta.status_code == 302
-
-    assert (
-        "Intento de acceso a backups globales "
-        "desde una cuenta de administrador "
-        "de empresa."
-        in caplog.text
-    )
- 
+    assert respuesta.headers["Location"].endswith("/admin")

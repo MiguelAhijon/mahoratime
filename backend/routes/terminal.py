@@ -126,9 +126,19 @@ def pagina_terminal(token_terminal):
         """, (terminal[1],)).fetchone()
         if not empresa:
             return "La empresa del terminal no está disponible.", 404
+        # Este navegador queda emparejado con el terminal.
+        # La sesión se hace permanente para que el emparejamiento
+        # sobreviva al acceso y cierre de la administración.
         session["terminal_id"] = terminal[0]
         session["terminal_empresa_id"] = terminal[1]
-        return redirect(url_for("fichajes.inicio_empresa", slug=empresa[0]))
+        session.permanent = True
+
+        return redirect(
+            url_for(
+                "fichajes.inicio_empresa",
+                slug=empresa[0],
+            )
+        )
     finally:
         conexion.close()
 

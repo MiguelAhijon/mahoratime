@@ -22,10 +22,18 @@ from backend.services.identidad_service import (
 from backend.services.empresa_service import (
     migrar_multiempresa,
 )
+from backend.services.plan_service import (
+    asegurar_estructura_planes,
+)
+from backend.services.registro_service import asegurar_estructura_registros
+from backend.services.suscripcion_service import asegurar_estructura_suscripciones
+from backend.services.empresa_access_service import asegurar_estructura_accesos_empresa
 from backend.services.terminal_service import (
     crear_tabla_terminales,
     obtener_o_crear_terminal_inicial,
 )
+from backend.services.codigos_email_service import asegurar_estructura_codigos
+
 
 def crear_tablas(conexion):
     """
@@ -65,8 +73,10 @@ def crear_tablas(conexion):
     conexion.execute("""
         CREATE TABLE IF NOT EXISTS administradores (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            usuario TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL
+            usuario TEXT NOT NULL,
+            password_hash TEXT NOT NULL,
+            empresa_id INTEGER REFERENCES empresas(id),
+            email TEXT
         )
     """)
 
@@ -89,15 +99,24 @@ def crear_tablas(conexion):
         conexion
     )
 
+    asegurar_estructura_planes(
+        conexion
+    )
+
+    asegurar_estructura_registros(conexion)
+    asegurar_estructura_suscripciones(conexion)
+    asegurar_estructura_accesos_empresa(conexion)
+    asegurar_estructura_codigos(conexion)
+
     crear_tabla_terminales(
-    conexion
+        conexion
     )
 
     obtener_o_crear_terminal_inicial(
         conexion,
         empresa_inicial_id,
     )
-    
+
     crear_tablas_identidad(
         conexion
     )
@@ -231,10 +250,10 @@ def main():
 
     print()
     print(
-        "MAIS - Inicialización de base de datos"
+        "MAHORA - Inicialización de base de datos"
     )
     print(
-        "-------------------------------------"
+        "---------------------------------------"
     )
     print()
 
