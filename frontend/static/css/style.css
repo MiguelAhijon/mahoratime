@@ -1,5 +1,5 @@
 /* =========================================================
-   CONTROL HORARIO - INFORMÁTICA MAIS
+   MAHORATIME - SISTEMA GLOBAL
    ESTILOS GLOBALES
    ========================================================= */
 
@@ -423,3 +423,10 @@ tbody tr:hover {
         overflow-x: auto;
     }
 }
+
+/* MAHORATIME GLOBAL POLISH V1 */
+::selection{background:rgba(37,99,235,.16);color:#0b1220}
+html{scroll-behavior:smooth}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(37,99,235,.18);outline-offset:2px}

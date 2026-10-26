@@ -3,7 +3,9 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/comercial.css') }}">{% endblock %}
 {% block body_class %}mahora-public-body{% endblock %}
 {% block body %}
-<div class="commercial-page completed-page"><main><section class="completed-card">
+<div class="commercial-page completed-page"><header class="commercial-header"><div class="commercial-container commercial-nav">
+<a class="commercial-brand" href="{{ url_for('publico.landing') }}"><span>M</span><b>MAHORATIME</b></a>
+<nav><a href="{{ url_for('publico.landing') }}">Producto</a><a href="{{ url_for('publico.precios') }}">Planes</a><a href="{{ url_for('empresa_access.login') }}">Acceder</a></nav><a class="commercial-back" href="{{ url_for('publico.landing') }}">← Volver al inicio</a></div></header><main><section class="completed-card">
 <a class="commercial-brand" href="{{ url_for('publico.landing') }}"><span>M</span> MAHORATIME</a>
 <div class="completed-check">✓</div><div class="commercial-eyebrow">CORREO VERIFICADO</div>
 <h1>Revisa tu contratación.</h1><p>Tu correo está confirmado. La empresa solo se activará cuando el pago sea confirmado.</p>

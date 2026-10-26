@@ -1,65 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="description"
-        content="MAIS Control Horario - Gestión profesional de jornada laboral"
-    >
-
-    <meta
-        name="theme-color"
-        content="#0a0b0e"
-    >
-
-    <title>
-        {% block title %}
-            MAIS Control Horario
-        {% endblock %}
-    </title>
-
-
-    <!-- ================================================= -->
-    <!-- CSS GLOBAL -->
-    <!-- ================================================= -->
-
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
-
-
-    <!-- ================================================= -->
-    <!-- CSS ESPECÍFICO -->
-    <!-- ================================================= -->
-
-    {% block styles %}
-    {% endblock %}
-
-
-    {% block extra_head %}
-    {% endblock %}
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MAHORATIME — Control horario profesional, seguro y sencillo para equipos modernos.">
+    <meta name="theme-color" content="#0b1020">
+    <meta name="color-scheme" content="light">
+    <title>{% block title %}MAHORATIME{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand.css') }}">
+    {% block styles %}{% endblock %}
+    {% block extra_head %}{% endblock %}
 </head>
-
-
 <body class="{% block body_class %}{% endblock %}">
-
-    {% block body %}
-    {% endblock %}
-
-
-    {% block scripts %}
-    {% endblock %}
-
+    {% block body %}{% endblock %}
+    {% block scripts %}{% endblock %}
 </body>
-
 </html>

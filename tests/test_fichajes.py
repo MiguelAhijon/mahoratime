@@ -157,13 +157,12 @@ def datos_fichaje(
     return datos
 
 
-def test_pagina_inicio_carga_correctamente(
+def test_pagina_inicio_es_la_web_publica_de_mahoratime(
     client,
-    db_path,
 ):
     """
-    Comprueba que la pantalla principal muestra
-    empleados activos y oculta los inactivos.
+    Comprueba que la raíz global pertenece al producto
+    MAHORATIME y no al terminal de una empresa concreta.
     """
 
     respuesta = client.get("/")
@@ -174,25 +173,10 @@ def test_pagina_inicio_carga_correctamente(
         as_text=True
     )
 
-    assert "Empleado Test" in contenido
+    assert "MAHORATIME" in contenido
+    assert "Control horario" in contenido
+    assert "Empleado Test" not in contenido
     assert "Empleado Inactivo" not in contenido
-
-    conexion = sqlite3.connect(
-        db_path
-    )
-
-    empleados = conexion.execute("""
-        SELECT nombre
-        FROM empleados
-        ORDER BY id
-    """).fetchall()
-
-    conexion.close()
-
-    assert empleados == [
-        ("Empleado Test",),
-        ("Empleado Inactivo",),
-    ]
 
 
 def test_no_permite_fichar_sin_empleado(

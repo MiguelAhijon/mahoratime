@@ -1,570 +1,1025 @@
-# MAIS Control Horario
+# MAHORATIME
 
-Sistema web de control horario desarrollado para gestionar el registro de jornada de los empleados de una empresa de forma sencilla, segura y centralizada.
+**Plataforma SaaS multiempresa de control horario, gestión de jornadas y organización del tiempo de trabajo.**
 
-La aplicación permite registrar entradas y salidas, identificar la modalidad de trabajo, incorporar firma digital, consultar jornadas, detectar incidencias, realizar correcciones administrativas con trazabilidad y generar informes exportables.
+MAHORATIME centraliza el fichaje de empleados, la verificación de identidad, los horarios, las ausencias, la organización interna, los informes y la trazabilidad administrativa en una única aplicación web. El proyecto nació como una solución interna de control horario y ha evolucionado hasta una arquitectura multiempresa con contratación, planes, suscripciones, aprovisionamiento automático y un Command Center global de administración.
 
-> Estado actual: **v1.2 — Aplicación funcional con panel administrativo y sistema de seguridad**
-
----
-
-## Descripción
-
-**MAIS Control Horario** nace como una aplicación interna para digitalizar el registro de jornada de los empleados.
-
-El sistema está diseñado para funcionar desde un equipo de la empresa desde el que cada trabajador puede seleccionar su usuario y registrar su entrada o salida.
-
-Además del fichaje, dispone de un área privada de administración desde la que se puede consultar y gestionar la información registrada.
-
-El proyecto se está desarrollando de forma incremental, priorizando primero la funcionalidad, posteriormente la seguridad y finalmente la experiencia de usuario, mantenibilidad y preparación para producción.
+> **Estado del proyecto — octubre de 2026:** versión funcional avanzada en desarrollo. La lógica principal multiempresa está implementada y el frontend se encuentra en fase de unificación visual premium. El correo y el pago reales siguen pendientes de integración para producción.
 
 ---
 
-## Funcionalidades actuales
+## Índice
 
-### Registro de jornada
+- [Visión del producto](#visión-del-producto)
+- [Estado actual](#estado-actual)
+- [Funcionalidades](#funcionalidades)
+- [Arquitectura multiempresa](#arquitectura-multiempresa)
+- [Flujos principales](#flujos-principales)
+- [Roles y permisos](#roles-y-permisos)
+- [Seguridad](#seguridad)
+- [Tecnologías](#tecnologías)
+- [Arquitectura técnica](#arquitectura-técnica)
+- [Modelo de datos](#modelo-de-datos)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Instalación local](#instalación-local)
+- [Configuración](#configuración)
+- [Ejecución](#ejecución)
+- [Pruebas](#pruebas)
+- [Despliegue actual](#despliegue-actual)
+- [Backups](#backups)
+- [Roadmap](#roadmap)
+- [Origen y evolución](#origen-y-evolución)
+- [Autoría](#autoría)
 
-- Selección del empleado.
-- Registro de entrada.
-- Registro de salida.
-- Fecha y hora obtenidas desde el servidor.
-- Firma digital obligatoria mediante `canvas`.
-- Modalidad de trabajo:
-  - Presencial.
-  - Teletrabajo.
-- Control del estado actual del empleado.
-- Prevención de entradas consecutivas.
-- Prevención de salidas consecutivas.
-- Imposibilidad de registrar una salida sin una entrada previa.
+---
 
-### Gestión de empleados
+## Visión del producto
 
-El área administrativa permite:
+MAHORATIME busca que el control horario deje de ser una tarea aislada y pase a formar parte de un sistema operativo sencillo para la gestión diaria de una empresa.
 
-- Crear empleados.
-- Editar empleados.
-- Activar empleados.
-- Desactivar empleados.
-- Mantener el histórico de empleados desactivados sin eliminar sus registros.
+La plataforma está diseñada alrededor de cuatro principios:
 
-Los empleados inactivos dejan de estar disponibles para nuevos fichajes, pero sus datos históricos se conservan.
+1. **Rapidez:** fichar debe requerir el mínimo número de pasos posible.
+2. **Confianza:** cada movimiento debe quedar correctamente identificado y trazado.
+3. **Aislamiento:** los datos y operaciones de cada empresa deben permanecer separados.
+4. **Claridad:** empleados, jornadas, horarios, ausencias e incidencias deben poder entenderse desde un mismo panel.
 
-### Jornadas
+El producto se plantea como una plataforma web preparada para evolucionar posteriormente hacia aplicaciones móviles para iOS y Android.
 
-El sistema transforma los fichajes de entrada y salida en jornadas de trabajo que permiten consultar:
+---
 
-- Empleado.
+## Estado actual
+
+Actualmente MAHORATIME dispone de una base funcional que cubre el ciclo completo de una empresa dentro de la plataforma:
+
+**Contratación → alta automática → acceso de empresa → terminal de fichaje → administración → gestión del equipo → supervisión y reporting.**
+
+El sistema cuenta además con una capa global de administración independiente para gestionar la plataforma SaaS.
+
+### Situación por áreas
+
+| Área | Estado |
+| --- | --- |
+| Web pública MAHORATIME | Funcional, rediseño premium en curso |
+| Catálogo de planes | Funcional |
+| Registro de empresas | Funcional |
+| Verificación de email | Funcional; proveedor real pendiente |
+| Checkout | Flujo funcional con pago simulado en desarrollo |
+| Aprovisionamiento automático | Funcional |
+| Multiempresa / aislamiento de tenants | Funcional |
+| Terminal compartido | Funcional |
+| Fichaje entrada/salida | Funcional |
+| Firma digital | Funcional |
+| Passkeys / WebAuthn | Funcional |
+| Panel administrativo | Funcional |
+| Empleados | Funcional |
+| Jornadas e incidencias | Funcional |
+| Horarios | Funcional |
+| Vacaciones y ausencias | Funcional |
+| Calendario | Funcional |
+| Organización | Funcional |
+| Previsto vs. trabajado | Funcional |
+| Informes CSV / Excel / PDF | Funcional |
+| Auditoría | Funcional |
+| Roles administrativos | Funcional |
+| Backups globales | Funcional |
+| Backups por empresa | Funcional |
+| Command Center Superadmin | Funcional |
+| Suscripciones | Gestión interna funcional |
+| Pago real / webhooks | Pendiente |
+| Email transaccional de producción | Pendiente |
+| App iOS / Android | Roadmap |
+
+---
+
+## Funcionalidades
+
+### 1. Web pública y contratación
+
+MAHORATIME dispone de una capa pública separada del área privada del producto.
+
+Incluye:
+
+- Landing comercial.
+- Página de precios alimentada por los planes configurados en la plataforma.
+- Selección de plan y periodicidad.
+- Registro del responsable y de la empresa.
+- Creación de las credenciales del administrador inicial.
+- Verificación del correo mediante código temporal.
+- Checkout.
+- Aprovisionamiento automático tras la confirmación del pago.
+- Pantalla de activación completada.
+
+En desarrollo, el sistema puede trabajar con `PAYMENT_MODE=simulated`. Este mecanismo permite probar el ciclo completo sin conectar todavía una pasarela de pago real.
+
+### 2. Multiempresa
+
+Cada organización funciona como un **tenant independiente**.
+
+El sistema mantiene separación por `empresa_id` en las áreas que contienen información empresarial, de modo que una empresa no debe visualizar ni modificar empleados, fichajes, horarios, ausencias, configuración o copias de seguridad pertenecientes a otra.
+
+Cada empresa dispone de:
+
+- Identidad propia.
+- Nombre comercial.
+- `slug` único.
+- Credenciales de acceso al terminal.
+- Administradores propios.
+- Empleados propios.
+- Terminales propios.
+- Plan y suscripción.
+- Backups aislados.
+
+### 3. Acceso de empresa y terminal compartido
+
+El acceso de empresa está separado del login administrativo.
+
+El flujo previsto es:
+
+```text
+Web pública
+   ↓
+Acceder
+   ↓
+Credenciales de empresa
+   ↓
+Terminal compartido de esa empresa
+   ↓
+Empleado selecciona identidad y modalidad
+   ↓
+Firma / verificación
+   ↓
+Entrada o salida
+```
+
+El terminal solo presenta empleados pertenecientes a la empresa activa.
+
+### 4. Registro de jornada
+
+El fichaje permite:
+
+- Seleccionar empleado.
+- Elegir modalidad de trabajo.
+- Registrar entrada.
+- Registrar salida.
+- Utilizar fecha y hora del servidor.
+- Incorporar firma digital mediante Canvas.
+- Aplicar validaciones de secuencia.
+- Impedir una salida sin entrada previa.
+- Impedir entradas o salidas consecutivas incompatibles.
+- Mantener trazabilidad del movimiento registrado.
+
+### 5. WebAuthn y passkeys
+
+MAHORATIME incorpora autenticación WebAuthn para reforzar la identidad en el proceso de fichaje.
+
+El flujo implementado permite:
+
+1. Autorizar desde administración el registro de una passkey.
+2. Generar un enlace temporal de registro.
+3. Registrar la credencial desde un dispositivo compatible.
+4. Mantener credenciales WebAuthn asociadas al empleado.
+5. Crear desafíos de fichaje desde un terminal compartido.
+6. Mostrar un QR para continuar desde el móvil.
+7. Autorizar el fichaje mediante passkey/biometría.
+8. Consultar el estado del desafío desde el terminal.
+
+La configuración depende de `WEBAUTHN_RP_ID`, `WEBAUTHN_RP_NAME` y `WEBAUTHN_ORIGIN`.
+
+### 6. Gestión de empleados
+
+El panel administrativo permite gestionar el ciclo de vida de los empleados:
+
+- Alta.
+- Edición.
+- Activación y desactivación.
+- Conservación del histórico.
+- Gestión de passkeys.
+- Asociación con información organizativa.
+- Aplicación del límite de empleados definido por el plan contratado.
+
+### 7. Jornadas
+
+Los fichajes se transforman en jornadas consultables desde administración.
+
+Se puede trabajar con:
+
 - Fecha.
-- Hora de entrada.
-- Hora de salida.
+- Empleado.
+- Entrada y salida.
 - Modalidad.
+- Tramos.
 - Tiempo trabajado.
-- Número de tramos.
-- Tiempo total diario.
+- Totales diarios.
+- Filtros de consulta.
 
-También pueden aplicarse filtros por:
+### 8. Incidencias y correcciones
 
-- Empleado.
-- Modalidad.
-- Fecha inicial.
-- Fecha final.
+El sistema identifica situaciones que requieren intervención administrativa, como jornadas abiertas.
 
-### Incidencias
+Las correcciones permiten registrar información adicional y aplicar validaciones para evitar estados inconsistentes. Las acciones relevantes pueden quedar reflejadas en la trazabilidad del sistema.
 
-El sistema detecta jornadas que permanecen abiertas por no haberse registrado una salida.
+### 9. Horarios y turnos
 
-Desde el área administrativa es posible registrar una salida manual indicando:
+Cada empleado puede disponer de una planificación semanal con:
 
-- Fecha.
-- Hora.
-- Motivo de la corrección.
+- Día de la semana.
+- Hora de inicio.
+- Hora de fin.
+- Minutos de descanso.
+- Día laborable o no laborable.
 
-Las correcciones realizadas quedan almacenadas en un historial de auditoría.
+Esta información sirve como base para calcular el tiempo previsto de trabajo.
 
-Se aplican validaciones para impedir, entre otros casos:
+### 10. Vacaciones y ausencias
 
-- Salidas anteriores a la entrada.
-- Salidas futuras.
-- Jornadas de duración no válida.
-- Correcciones sobre jornadas que ya no están abiertas.
+El módulo de ausencias permite:
 
-### Informes
+- Crear solicitudes o registros de ausencia.
+- Indicar tipo y motivo.
+- Definir fechas de inicio y fin.
+- Gestionar su estado.
+- Aprobar o rechazar desde perfiles autorizados.
+- Visualizarlas posteriormente en el calendario.
 
-El módulo de informes permite analizar la actividad registrada mediante:
+### 11. Calendario
 
-- Días trabajados.
-- Tiempo total.
-- Media diaria.
-- Número de tramos.
-- Tiempo presencial.
-- Tiempo en teletrabajo.
-- Resumen por empleado.
-- Detalle completo de jornadas.
+La vista de calendario integra información temporal relevante de la organización, especialmente las ausencias registradas y aprobadas.
 
-Los informes pueden filtrarse por empleado, modalidad y rango de fechas.
+### 12. Organización
 
-### Exportación
+MAHORATIME incorpora estructura organizativa básica mediante:
 
-Los datos pueden exportarse en:
+- Centros de trabajo.
+- Departamentos.
+- Perfiles laborales de empleado.
+- Código interno.
+- Puesto.
+- Fecha de alta.
+- Asociación del empleado a centro y departamento.
 
-- CSV
-- Excel (`.xlsx`)
-- PDF
+### 13. Cumplimiento: previsto vs. trabajado
 
-Las exportaciones respetan los filtros seleccionados en el informe.
+El módulo de cumplimiento compara la planificación con la actividad real registrada.
+
+Permite obtener una visión de:
+
+- Horas previstas.
+- Horas trabajadas.
+- Balance.
+- Porcentaje de cumplimiento.
+- Desglose por empleado.
+
+### 14. Informes y exportación
+
+La aplicación genera informes de actividad y permite exportar información en:
+
+- CSV.
+- Excel (`.xlsx`).
+- PDF.
+
+Los informes pueden trabajar con filtros de empleado, modalidad y fechas.
+
+### 15. Auditoría
+
+Existe un módulo específico de auditoría para registrar acciones administrativas relevantes, incluyendo referencias a la entidad afectada y detalles de la operación.
+
+### 16. Equipo administrador
+
+Cada tenant puede disponer de más de una cuenta administrativa con diferentes responsabilidades.
+
+Los roles implementados son:
+
+- `propietario`
+- `administrador`
+- `rrhh`
+- `supervisor`
+- `consulta`
+
+Los permisos se aplican tanto en navegación como en backend para evitar depender únicamente de ocultar elementos de interfaz.
+
+### 17. Backups
+
+Existen dos conceptos diferenciados:
+
+**Backup global:** orientado a recuperación técnica y administración de la plataforma.
+
+**Backup de tenant:** orientado a la información de una empresa concreta y diseñado para evitar exponer la base de datos global a un cliente.
+
+### 18. Command Center / Superadmin
+
+MAHORATIME dispone de una zona global separada de la administración de cada empresa.
+
+El acceso se realiza mediante:
+
+```text
+/mahora/login
+```
+
+Desde esta capa se gestionan elementos globales de la plataforma, entre ellos:
+
+- Empresas.
+- Detalle de empresas.
+- Planes.
+- Suscripciones.
+- Estado de las suscripciones.
+- Información comercial y operativa global.
+
+Un Superadmin **no pertenece a un tenant** y su sesión se mantiene conceptualmente separada de la sesión administrativa de una empresa.
+
+---
+
+## Arquitectura multiempresa
+
+MAHORATIME diferencia tres contextos principales.
+
+### Capa pública
+
+No requiere pertenecer a una empresa.
+
+```text
+/
+/precios
+/registro/<plan>
+/registro/verificar/<token>
+/checkout/<token>
+/acceso
+```
+
+### Tenant
+
+Representa a una empresa cliente.
+
+```text
+/e/<slug>
+/admin/*
+```
+
+Las operaciones privadas se contextualizan mediante la empresa asociada a la sesión.
+
+### Plataforma global
+
+Reservada al propietario/operador de MAHORATIME.
+
+```text
+/mahora/login
+/mahora/*
+```
+
+Esta separación evita convertir el panel de una empresa en el panel de control de toda la plataforma.
+
+---
+
+## Flujos principales
+
+### Alta automática de una empresa
+
+```text
+Landing
+  → Precios
+  → Selección de plan
+  → Registro de empresa
+  → Verificación de correo
+  → Checkout
+  → Confirmación de pago
+  → Aprovisionamiento
+  → Suscripción activa
+  → Empresa disponible
+```
+
+El aprovisionamiento crea los recursos necesarios para que la nueva organización pueda comenzar a trabajar sin intervención manual sobre la base de datos.
+
+### Fichaje de empleado
+
+```text
+Acceso de empresa
+  → Terminal de la empresa
+  → Empleado
+  → Modalidad
+  → Firma
+  → Entrada / salida
+  → Verificación de identidad cuando corresponde
+  → Registro persistente
+```
+
+### Administración de tenant
+
+```text
+Terminal
+  → Administración
+  → Login administrativo
+  → Dashboard
+  → Empleados / Jornadas / Horarios / Ausencias / Informes / ...
+```
+
+### Administración global
+
+```text
+/mahora/login
+  → Command Center
+  → Empresas / Planes / Suscripciones
+```
+
+---
+
+## Roles y permisos
+
+| Rol | Alcance general |
+| --- | --- |
+| Propietario | Control completo de la administración del tenant |
+| Administrador | Gestión administrativa amplia |
+| RRHH | Gestión operativa de personas; sin acceso a áreas técnicas sensibles como backups, explorador de datos o gestión del equipo administrador |
+| Supervisor | Consulta y determinadas operaciones sobre incidencias/ausencias; configuración sensible restringida |
+| Consulta | Perfil orientado a lectura; operaciones de escritura restringidas |
+| Superadmin | Administración global de MAHORATIME; separado de los tenants |
+
+Los permisos concretos se validan en servidor. La interfaz puede adaptar la navegación al rol, pero ocultar un enlace no constituye por sí mismo un mecanismo de autorización.
 
 ---
 
 ## Seguridad
 
-La aplicación incorpora diferentes medidas de seguridad:
+El proyecto incorpora diferentes capas de seguridad y aislamiento:
 
-- Contraseñas almacenadas mediante hash.
-- Autenticación para el área administrativa.
-- Sesiones protegidas.
+- Hash de contraseñas.
+- Sesiones Flask.
 - Cookies `HttpOnly`.
-- Política `SameSite`.
-- Expiración de sesiones.
-- Protección CSRF en operaciones sensibles.
-- Limitación de intentos de inicio de sesión.
-- Cambio seguro de contraseña.
-- Validación de la contraseña actual.
-- Cierre de sesión mediante petición `POST`.
-- Variables sensibles almacenadas fuera del código mediante `.env`.
-- Separación entre configuración de desarrollo y ejecución de producción.
+- `SameSite=Lax`.
+- Cookies `Secure` en configuración de producción.
+- Expiración de sesión.
+- Protección CSRF mediante Flask-WTF.
+- Rate limiting mediante Flask-Limiter.
+- Separación de credenciales de empresa y credenciales administrativas.
+- Roles administrativos y comprobaciones de permisos en backend.
+- Aislamiento multiempresa.
+- WebAuthn/passkeys.
+- Tokens temporales para determinados flujos.
+- Recuperación de contraseña.
+- Auditoría administrativa.
+- Variables sensibles mediante `.env`.
+- Páginas específicas para errores 403, 404 y 500.
+- Backups de tenant separados del backup global.
 
-El archivo `.env` no debe almacenarse en el repositorio.
+> **Importante:** estas medidas forman parte del diseño técnico actual, pero no equivalen por sí solas a una certificación de seguridad, cumplimiento normativo o adecuación legal. Antes de una puesta en producción comercial debe realizarse una revisión específica de seguridad, protección de datos y obligaciones legales aplicables.
 
 ---
 
-## Tecnologías utilizadas
+## Tecnologías
 
 ### Backend
 
-- Python
-- Flask
-- Werkzeug
-- Flask-WTF
-- Flask-Limiter
+- Python.
+- Flask.
+- Werkzeug.
+- Jinja2.
+- Flask-WTF.
+- Flask-Limiter.
+- python-dotenv.
+
+### Identidad y seguridad
+
+- WebAuthn.
+- Passkeys.
+- Cryptography / pyOpenSSL.
+- QRCode.
 
 ### Frontend
 
-- HTML5
-- CSS3
-- JavaScript
-- Jinja2
-- Canvas API
+- HTML5.
+- CSS3.
+- JavaScript vanilla.
+- Jinja2.
+- Canvas API para firma.
+- Diseño responsive.
 
-### Base de datos
+### Persistencia
 
-- SQLite
+- SQLite en la fase actual.
 
 ### Informes
 
-- openpyxl
-- ReportLab
+- openpyxl.
+- ReportLab.
 
-### Servidor
+### Servidor y acceso externo
 
-- Servidor de desarrollo de Flask
-- Waitress para ejecución en un entorno de producción compatible
+- Waitress como servidor WSGI.
+- Cloudflare Tunnel para exposición HTTPS del entorno actual.
+- Dominio de aplicación: `app.mahoratime.es`.
 
-### Herramientas
+### Desarrollo y calidad
 
-- Visual Studio Code
-- Git
-- GitHub
-- DB Browser for SQLite
+- Git.
+- GitHub.
+- pytest.
+- Visual Studio Code.
 
 ---
 
-## Arquitectura del proyecto
+## Arquitectura técnica
 
-El proyecto está organizado separando las diferentes responsabilidades de la aplicación:
+El backend sigue una separación basada principalmente en **rutas + servicios + persistencia**, evitando concentrar toda la lógica de negocio en los controladores Flask.
+
+```text
+Navegador
+   │
+   ▼
+Flask Routes / Blueprints
+   │
+   ├── validación HTTP / sesión / permisos
+   │
+   ▼
+Services
+   │
+   ├── lógica de negocio
+   ├── reglas multiempresa
+   ├── aprovisionamiento
+   ├── suscripciones
+   └── cálculos y operaciones reutilizables
+   │
+   ▼
+SQLite
+```
+
+La aplicación se crea mediante `create_app()` en `backend/__init__.py` y registra blueprints independientes para cada área funcional.
+
+Entre los módulos principales se encuentran:
+
+- `admin`
+- `auth`
+- `empleados`
+- `fichajes`
+- `jornadas`
+- `incidencias`
+- `informes`
+- `terminal`
+- `webauthn`
+- `horarios`
+- `ausencias`
+- `calendario`
+- `organizacion`
+- `cumplimiento`
+- `auditoria`
+- `equipo_admin`
+- `backups`
+- `datos`
+- `empresa_access`
+- `publico`
+- `superadmin`
+
+---
+
+## Modelo de datos
+
+La base de datos ha evolucionado junto al producto. Entre las entidades principales se encuentran:
+
+| Entidad | Responsabilidad |
+| --- | --- |
+| `empresas` | Tenants de MAHORATIME |
+| `empleados` | Personas asociadas a una empresa |
+| `fichajes` | Entradas y salidas registradas |
+| `administradores` | Cuentas administrativas de tenant |
+| `correcciones` | Correcciones administrativas de jornada |
+| `terminales` | Terminales compartidos de cada empresa |
+| Credenciales WebAuthn | Passkeys asociadas a empleados |
+| Desafíos de fichaje | Autorizaciones temporales entre terminal y dispositivo |
+| `planes` | Catálogo comercial y límites |
+| `suscripciones` | Estado del servicio contratado por empresa |
+| `registros_empresa` | Proceso comercial previo al aprovisionamiento |
+| `verificaciones_email` | Verificación temporal durante el alta |
+| `recuperaciones_admin` | Recuperación de acceso administrativo |
+| `horarios_empleado` | Planificación semanal |
+| `ausencias` | Vacaciones y otras ausencias |
+| `centros_trabajo` | Centros de la organización |
+| `departamentos` | Departamentos de la organización |
+| `perfiles_empleado` | Información laboral adicional |
+| `auditoria` | Trazabilidad de acciones |
+| `accesos_empresa` | Credenciales de acceso al terminal empresarial |
+| `superadministradores` | Cuentas globales de MAHORATIME |
+
+Parte de la evolución del esquema se realiza de forma incremental desde servicios para mantener compatibilidad con bases existentes durante el desarrollo.
+
+---
+
+## Estructura del proyecto
 
 ```text
 control_horario_reorganizado/
 │
 ├── backend/
-│   │
 │   ├── routes/
 │   │   ├── admin.py
+│   │   ├── auditoria.py
+│   │   ├── ausencias.py
 │   │   ├── auth.py
+│   │   ├── backups.py
+│   │   ├── calendario.py
+│   │   ├── cumplimiento.py
+│   │   ├── datos.py
 │   │   ├── empleados.py
+│   │   ├── empresa_access.py
+│   │   ├── equipo_admin.py
 │   │   ├── fichajes.py
-│   │   ├── jornadas.py
+│   │   ├── horarios.py
 │   │   ├── incidencias.py
-│   │   └── informes.py
+│   │   ├── informes.py
+│   │   ├── jornadas.py
+│   │   ├── organizacion.py
+│   │   ├── publico.py
+│   │   ├── superadmin.py
+│   │   ├── terminal.py
+│   │   └── webauthn.py
 │   │
 │   ├── services/
-│   │   ├── jornadas_service.py
+│   │   ├── aprovisionamiento_service.py
+│   │   ├── auditoria_service.py
+│   │   ├── ausencias_service.py
+│   │   ├── backup_service.py
+│   │   ├── codigos_email_service.py
+│   │   ├── cumplimiento_service.py
+│   │   ├── email_service.py
+│   │   ├── empresa_access_service.py
+│   │   ├── empresa_service.py
+│   │   ├── equipo_admin_service.py
+│   │   ├── horarios_service.py
+│   │   ├── identidad_service.py
 │   │   ├── incidencias_service.py
-│   │   └── informes_service.py
+│   │   ├── informes_service.py
+│   │   ├── jornadas_service.py
+│   │   ├── organizacion_service.py
+│   │   ├── plan_service.py
+│   │   ├── registro_service.py
+│   │   ├── superadmin_service.py
+│   │   ├── suscripcion_service.py
+│   │   ├── tenant_backup_service.py
+│   │   └── terminal_service.py
 │   │
 │   ├── __init__.py
 │   ├── config.py
 │   ├── database.py
-│   └── extensions.py
+│   ├── error_handlers.py
+│   ├── extensions.py
+│   └── logging_config.py
 │
 ├── frontend/
-│   │
 │   ├── static/
 │   │   ├── css/
+│   │   ├── img/
 │   │   └── js/
 │   │
 │   └── templates/
+│       ├── publico/
+│       ├── errors/
+│       ├── base.html
+│       ├── base_admin.html
+│       ├── base_superadmin.html
+│       └── ...
 │
+├── tests/
+│   ├── conftest.py
+│   └── test_*.py
+│
+├── scripts/
 ├── app.py
+├── crear_db.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-### `routes`
-
-Contiene los endpoints HTTP y gestiona la comunicación entre las peticiones del usuario y la lógica de la aplicación.
-
-### `services`
-
-Contiene lógica de negocio reutilizable, evitando concentrar toda la funcionalidad dentro de las rutas Flask.
-
-### `templates`
-
-Contiene las vistas HTML renderizadas mediante Jinja2.
-
-### `static`
-
-Contiene los recursos estáticos utilizados por el frontend, principalmente CSS y JavaScript.
-
 ---
 
-## Base de datos
+## Instalación local
 
-Actualmente se utiliza **SQLite** como sistema de almacenamiento.
+### Requisitos
 
-Las principales entidades son:
-
-### `empleados`
-
-Almacena los trabajadores registrados en el sistema y su estado.
-
-### `fichajes`
-
-Contiene los movimientos de entrada y salida, incluyendo:
-
-- Empleado.
-- Tipo de movimiento.
-- Fecha.
-- Hora.
-- Fecha y hora completa.
-- Modalidad.
-- Firma.
-
-### `administradores`
-
-Gestiona las cuentas con acceso al área privada de administración.
-
-Las contraseñas no se almacenan en texto plano.
-
-### `correcciones`
-
-Mantiene la trazabilidad de las modificaciones administrativas realizadas sobre los registros.
-
----
-
-## Instalación
+- Python 3.x compatible con las dependencias del proyecto.
+- Git.
+- Navegador moderno.
+- Para probar passkeys fuera de `localhost`, un origen HTTPS válido y configuración WebAuthn coherente con el dominio.
 
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd control_horario_reorganizado
+git clone https://github.com/MiguelAhijon/control_horario.git
+cd control_horario
 ```
 
-### 2. Crear un entorno virtual
+### 2. Crear el entorno virtual
 
-En Windows:
+#### Windows PowerShell
 
 ```powershell
 python -m venv .venv
-```
-
-### 3. Activar el entorno
-
-PowerShell:
-
-```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 4. Instalar dependencias
+Si PowerShell bloquea temporalmente la activación de scripts:
 
 ```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\.venv\Scripts\Activate.ps1
+```
+
+#### Linux / macOS
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Instalar dependencias
+
+```bash
 pip install -r requirements.txt
 ```
+
+### 4. Configurar variables de entorno
+
+Crear un archivo `.env` en la raíz. Nunca debe subirse al repositorio.
+
+Ejemplo de desarrollo:
+
+```dotenv
+APP_ENV=development
+SECRET_KEY=cambia-esto-por-un-secreto-seguro
+
+WEBAUTHN_RP_ID=localhost
+WEBAUTHN_RP_NAME=MAHORATIME
+WEBAUTHN_ORIGIN=http://localhost:5000
+PUBLIC_BASE_URL=http://localhost:5000
+
+MAIL_MODE=console
+PAYMENT_MODE=simulated
+```
+
+Para un dominio HTTPS, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` y `PUBLIC_BASE_URL` deben ajustarse al dominio real.
+
+### 5. Base de datos
+
+El proyecto utiliza actualmente SQLite. La aplicación y sus servicios contienen lógica de creación/evolución de diferentes estructuras necesarias para el entorno de desarrollo.
+
+Antes de ejecutar migraciones o cambios importantes sobre una base con datos reales, se recomienda realizar una copia de seguridad.
 
 ---
 
 ## Configuración
 
-La aplicación utiliza variables de entorno para evitar almacenar información sensible directamente en el código.
+### Variables principales
 
-Debe existir un archivo:
+| Variable | Uso |
+| --- | --- |
+| `APP_ENV` | Selecciona configuración `development` o `production` |
+| `SECRET_KEY` | Firma y seguridad de sesión Flask |
+| `WEBAUTHN_RP_ID` | Relying Party ID de WebAuthn |
+| `WEBAUTHN_RP_NAME` | Nombre mostrado por WebAuthn |
+| `WEBAUTHN_ORIGIN` | Origen autorizado para WebAuthn |
+| `PUBLIC_BASE_URL` | URL pública utilizada por flujos móviles/QR |
+| `MAIL_MODE` | Modo de envío de correo |
+| `MAIL_FROM` | Remitente de correo |
+| `SMTP_HOST` | Servidor SMTP cuando se utilice correo real |
+| `SMTP_PORT` | Puerto SMTP |
+| `SMTP_USER` | Usuario SMTP |
+| `SMTP_PASSWORD` | Contraseña SMTP |
+| `SMTP_USE_TLS` | Uso de TLS en SMTP |
+| `PAYMENT_MODE` | Modo de pago; actualmente se usa `simulated` durante desarrollo |
 
-```text
-.env
-```
-
-con la configuración necesaria para la instalación.
-
-Por seguridad:
-
-```text
-.env
-```
-
-está excluido del control de versiones mediante `.gitignore`.
-
-Cada instalación debe utilizar sus propios valores y claves privadas.
+No deben almacenarse secretos reales en el código fuente, README, commits o archivos versionados.
 
 ---
 
-## Ejecución en desarrollo
+## Ejecución
 
-Con el entorno virtual activado:
+### Servidor Flask de desarrollo
 
-```powershell
+```bash
 python app.py
 ```
 
-La aplicación estará disponible en la dirección indicada por Flask en la terminal.
+### Waitress
 
----
-
-## Ejecución con Waitress
-
-Para probar la aplicación utilizando un servidor WSGI:
+En el entorno actual se utiliza Waitress:
 
 ```powershell
-waitress-serve --call app:create_app
+waitress-serve --listen=127.0.0.1:5000 app:app
 ```
 
-> El comando concreto de despliegue puede variar conforme evolucione la configuración de producción del proyecto.
-
----
-
-## Flujo de funcionamiento
-
-Un flujo habitual de uso es:
+La aplicación queda disponible localmente en:
 
 ```text
-Empleado
-   │
-   ▼
-Selecciona su usuario
-   │
-   ▼
-Selecciona modalidad
-   │
-   ▼
-Firma
-   │
-   ▼
-Registra entrada
-   │
-   ▼
-Trabaja
-   │
-   ▼
-Firma
-   │
-   ▼
-Registra salida
-   │
-   ▼
-Se genera la jornada
-   │
-   ▼
-Administración
-   │
-   ├── Registros
-   ├── Empleados
-   ├── Jornadas
-   ├── Incidencias
-   └── Informes
+http://127.0.0.1:5000
 ```
 
----
+### Puntos de entrada principales
 
-## Panel de administración
-
-El área administrativa está protegida mediante autenticación y actualmente dispone de los siguientes módulos:
-
-| Módulo | Función |
-|---|---|
-| Registros | Consulta de fichajes realizados |
-| Empleados | Gestión del personal |
-| Jornadas | Consulta y cálculo de jornadas |
-| Incidencias | Detección y corrección de jornadas abiertas |
-| Informes | Análisis y exportación de información |
-| Seguridad | Gestión de credenciales administrativas |
+| Ruta | Función |
+| --- | --- |
+| `/` | Landing pública MAHORATIME |
+| `/precios` | Planes públicos |
+| `/acceso` | Acceso de empresa al terminal |
+| `/e/<slug>` | Terminal de fichaje del tenant |
+| `/admin/login` | Login administrativo del tenant |
+| `/admin` | Dashboard administrativo |
+| `/mahora/login` | Login global Superadmin |
+| `/mahora` | Command Center global |
 
 ---
 
-## Estado del proyecto
+## Pruebas
 
-### v1.0 — Backend funcional
+El proyecto utiliza `pytest` y dispone de pruebas para diferentes áreas, entre ellas:
 
-- Registro de entradas y salidas.
-- Firma digital.
-- SQLite.
-- Administración.
-- Gestión de empleados.
-- Jornadas.
+- Autenticación.
+- Backups.
+- Inicialización de base de datos.
+- Exploración de datos.
+- Empleados.
+- Servicios de empresa.
+- Manejadores de errores.
+- Fichajes.
+- Identidad.
 - Incidencias.
 - Informes.
-
-### v1.1 — Seguridad
-
-- Variables de entorno.
-- Protección CSRF.
-- Seguridad de sesiones.
-- Hash de contraseñas.
-- Limitación de intentos de login.
-- Cambio de contraseña.
-- Configuración para ejecución mediante servidor WSGI.
-
-### v1.2 — Frontend administrativo
-
-- Nueva interfaz de fichaje.
-- Rediseño del login.
-- Sistema visual administrativo.
-- Registros.
-- Gestión de empleados.
 - Jornadas.
-- Incidencias.
-- Informes.
-- Seguridad.
-- Diseño responsive inicial.
+- Superadmin.
+- Terminales.
+- Servicios de terminal.
+
+Para ejecutar toda la suite:
+
+```bash
+pytest -q
+```
+
+Para trabajar más rápido durante el desarrollo es preferible ejecutar primero el módulo afectado, por ejemplo:
+
+```bash
+pytest -q tests/test_terminal.py
+```
+
+### Último checkpoint funcional conocido
+
+En el último checkpoint completo previo a los cambios visuales más recientes se verificaron:
+
+```text
+289 passed
+0 failed
+```
+
+Los cambios posteriores de frontend deben volver a validarse antes de considerar un nuevo checkpoint estable. No se debe interpretar el dato anterior como una garantía sobre modificaciones aún no sometidas a la suite completa.
+
+---
+
+## Despliegue actual
+
+El entorno actual utiliza:
+
+```text
+Navegador
+   ↓ HTTPS
+app.mahoratime.es
+   ↓
+Cloudflare Tunnel
+   ↓
+Waitress
+   ↓
+Flask
+   ↓
+SQLite
+```
+
+Esta arquitectura resulta adecuada para desarrollo, demostración y evolución del producto. Antes de una explotación comercial a escala deben evaluarse, entre otros puntos:
+
+- Base de datos de producción, previsiblemente PostgreSQL u otra alternativa adecuada al crecimiento esperado.
+- Gestión de migraciones formal.
+- Almacenamiento externo de backups.
+- Monitorización y alertas.
+- Gestión centralizada de secretos.
+- Política de logs.
+- Alta disponibilidad según necesidades.
+- Pipeline de despliegue.
+- Revisión de seguridad.
+- Revisión legal y de protección de datos.
+
+---
+
+## Backups
+
+La aplicación crea y gestiona copias de seguridad como parte de su estrategia de fiabilidad.
+
+Al iniciar la aplicación fuera del modo de pruebas puede ejecutarse el mecanismo de backup automático global, incluyendo su política de retención.
+
+Además, la plataforma dispone de backups orientados al tenant para que las operaciones de una empresa no impliquen entregar o exponer la base de datos global de MAHORATIME.
+
+### Principio de seguridad
+
+Una restauración de backup es una operación crítica. En producción debe reforzarse con:
+
+- Validación estricta de pertenencia a empresa.
+- Copia de emergencia previa a restauración.
+- Operación transaccional cuando sea posible.
+- Registro de auditoría.
+- Backups externos cifrados.
+- Retención definida.
+- Pruebas periódicas de restauración.
 
 ---
 
 ## Roadmap
 
-El desarrollo continuará de forma incremental.
+### Fase actual — cierre funcional y experiencia visual
 
-### Interfaz premium
+- [x] Fichaje de entrada/salida.
+- [x] Firma digital.
+- [x] Panel administrativo.
+- [x] Gestión de empleados.
+- [x] Jornadas e incidencias.
+- [x] Informes y exportaciones.
+- [x] Multiempresa.
+- [x] Terminales por tenant.
+- [x] WebAuthn/passkeys.
+- [x] Backups globales y por tenant.
+- [x] Planes y suscripciones.
+- [x] Alta automática de empresas.
+- [x] Horarios.
+- [x] Ausencias.
+- [x] Calendario.
+- [x] Organización.
+- [x] Cumplimiento previsto vs. trabajado.
+- [x] Auditoría.
+- [x] Roles administrativos.
+- [x] Command Center global.
+- [ ] Unificación visual premium de todo el frontend.
+- [ ] Revisión responsive completa.
+- [ ] Nuevo checkpoint integral de pruebas tras cerrar frontend.
 
-- Identidad visual definitiva de MAIS Informática.
-- Integración del logotipo.
-- Iconografía SVG.
-- Dashboard administrativo.
-- Visualización mediante gráficas.
-- Mejora de tablas y filtros.
-- Microinteracciones.
-- Mejora de experiencia de fichaje.
-- Soporte táctil mejorado para la firma.
-- Responsive avanzado.
-- Accesibilidad.
-- Páginas de error personalizadas.
+### Producción SaaS
 
-### Calidad y fiabilidad
+- [ ] Proveedor real de email transaccional.
+- [ ] Pasarela de pago real.
+- [ ] Webhooks de pago como fuente de verdad.
+- [ ] Renovaciones y pagos fallidos.
+- [ ] Cancelaciones comerciales completas.
+- [ ] Facturación.
+- [ ] Gestión de secretos de producción.
+- [ ] Backups externos cifrados.
+- [ ] Observabilidad y monitorización.
+- [ ] Estrategia formal de migraciones.
+- [ ] Evaluación/migración de SQLite a una base de datos de producción.
+- [ ] Auditoría de seguridad.
+- [ ] Revisión RGPD y legal.
 
-- Tests automatizados.
-- Validaciones adicionales.
-- Logging.
-- Gestión centralizada de errores.
-- Auditoría ampliada.
-- Limpieza y documentación del código.
+### Evolución de producto
 
-### Copias de seguridad
-
-Está prevista la incorporación de un sistema específico de protección de los datos del registro horario:
-
-- Copias de seguridad automáticas.
-- Histórico de copias.
-- Política de retención.
-- Verificación de las copias.
-- Restauración de la base de datos.
-- Pruebas de recuperación.
-
-Git no se utilizará como sistema de copia de seguridad de los fichajes.
-
-### Evolución futura
-
-Entre las posibles ampliaciones se encuentran:
-
-- Roles y permisos.
-- Gestión de administradores.
-- Recuperación de contraseña.
-- Configuración de empresa.
-- Horarios y calendarios.
-- Vacaciones y ausencias.
-- Gestión de horas extraordinarias.
-- Centros de trabajo.
-- Notificaciones.
-- PostgreSQL.
-- API.
-- Arquitectura multiempresa.
-- Preparación para despliegue escalable.
+- [ ] Aplicación iOS.
+- [ ] Aplicación Android.
+- [ ] Notificaciones.
+- [ ] Analítica avanzada.
+- [ ] Mayor automatización de RRHH.
+- [ ] Nuevas capacidades según feedback de clientes.
 
 ---
 
-## Principios del proyecto
+## Origen y evolución
 
-El desarrollo sigue cuatro objetivos principales:
+MAHORATIME comenzó como un proyecto de prácticas orientado a resolver una necesidad concreta: disponer de una aplicación web sencilla para registrar las entradas y salidas de los empleados.
 
-**Fiabilidad**  
-Los registros horarios deben mantenerse íntegros y ser trazables.
+La primera versión utilizaba Flask, SQLite, HTML, CSS y JavaScript e incorporaba selección de empleado, fichaje, firma digital y un panel básico de administración.
 
-**Seguridad**  
-Las funciones administrativas y los datos sensibles deben permanecer protegidos.
-
-**Usabilidad**  
-El fichaje diario debe poder realizarse de forma rápida y sencilla.
-
-**Mantenibilidad**  
-La arquitectura debe permitir incorporar nuevas funcionalidades sin convertir el proyecto en una aplicación monolítica difícil de mantener.
-
----
-
-## Desarrollo
-
-Proyecto desarrollado de forma incremental utilizando Git para el control de versiones.
-
-Cada versión representa un punto estable del desarrollo antes de incorporar cambios estructurales importantes.
+A partir de esa base el proyecto fue creciendo de forma incremental:
 
 ```text
-v1.0  Backend funcional
-  │
-  ▼
-v1.1  Seguridad
-  │
-  ▼
-v1.2  Frontend administrativo
-  │
-  ▼
-      Interfaz premium
-  │
-  ▼
-v1.3  Calidad y fiabilidad
-  │
-  ▼
-v2.0  Preparación avanzada para producción
+Control horario interno
+        ↓
+Seguridad y administración
+        ↓
+Passkeys y terminal compartido
+        ↓
+Arquitectura multiempresa
+        ↓
+Planes y suscripciones
+        ↓
+Contratación y aprovisionamiento automático
+        ↓
+Gestión operativa de RRHH
+        ↓
+Command Center global
+        ↓
+MAHORATIME SaaS
 ```
 
----
-
-## Autor
-
-**Miguel Ahijón Hormigos**
-
-Proyecto desarrollado durante el periodo de prácticas en **Informática Mais SL**.
+Esta evolución explica por qué el repositorio contiene tanto funcionalidades operativas maduras como áreas todavía en transición hacia una arquitectura y experiencia de producto definitivas.
 
 ---
 
-## Aviso
+## Autoría
 
-El proyecto se encuentra actualmente en desarrollo.
+Proyecto desarrollado como parte de un proceso de aprendizaje y evolución profesional en desarrollo de software, arquitectura web y construcción de producto SaaS.
 
-Aunque dispone de múltiples medidas de seguridad y funcionalidades operativas, las versiones actuales no deben considerarse todavía una solución comercial preparada para producción sin completar las fases de pruebas, copias de seguridad, revisión de seguridad, despliegue y cumplimiento normativo previstas en el roadmap.
+**MAHORATIME** — Control horario para equipos que avanzan.
+
+---
+
+### Nota sobre el estado del repositorio
+
+Este README documenta el estado funcional conocido del proyecto en **octubre de 2026**. MAHORATIME continúa en desarrollo activo, por lo que determinadas pantallas, integraciones, esquemas y decisiones de infraestructura pueden evolucionar antes de una versión de producción.

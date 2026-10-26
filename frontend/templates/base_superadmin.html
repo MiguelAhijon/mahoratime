@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}
-MAHORA | Command Center
+MAHORATIME | Command Center
 {% endblock %}
 
 
@@ -27,7 +27,7 @@ mahora-app-body
         <a
             class="mahora-brand"
             href="{{ url_for('superadmin.empresas') }}"
-            aria-label="MAHORA Command Center"
+            aria-label="MAHORATIME Command Center"
         >
 
             <span
@@ -40,7 +40,7 @@ mahora-app-body
             <span class="mahora-brand-copy">
 
                 <strong>
-                    MAHORA
+                    MAHORATIME
                 </strong>
 
                 <small>
@@ -59,7 +59,7 @@ mahora-app-body
 
         <nav
             class="mahora-nav"
-            aria-label="NavegaciÃ³n global de MAHORA"
+            aria-label="Navegación global de MAHORATIME"
         >
 
             <a
@@ -71,7 +71,7 @@ mahora-app-body
                     class="mahora-nav-icon"
                     aria-hidden="true"
                 >
-                    â—«
+                    ◇
                 </span>
 
                 <span>
@@ -90,7 +90,7 @@ mahora-app-body
                     class="mahora-nav-icon"
                     aria-hidden="true"
                 >
-                    â—ˆ
+                    ◆
                 </span>
 
                 <span>
@@ -118,7 +118,7 @@ mahora-app-body
                     class="mahora-nav-icon"
                     aria-hidden="true"
                 >
-                    â—Ž
+                    ○
                 </span>
 
                 <span>
@@ -126,7 +126,7 @@ mahora-app-body
                 </span>
 
                 <span class="mahora-nav-badge">
-                    PrÃ³ximamente
+                    Próximamente
                 </span>
 
             </div>
@@ -149,17 +149,22 @@ mahora-app-body
             <div>
 
                 <strong>
-                    Ãrea restringida
+                    Área restringida
                 </strong>
 
                 <small>
-                    AdministraciÃ³n global
-                    de MAHORA
+                    Administración global
+                    de MAHORATIME
                 </small>
 
             </div>
 
         </div>
+
+
+        <a class="mahora-public-link" href="{{ url_for('publico.landing') }}" target="_blank" rel="noopener">
+            <span>↗</span> Ver web pública
+        </a>
 
 
         <form
@@ -177,7 +182,7 @@ mahora-app-body
                 class="mahora-logout"
                 type="submit"
             >
-                Cerrar sesiÃ³n
+                Cerrar sesión
             </button>
 
         </form>
@@ -192,7 +197,7 @@ mahora-app-body
             <div>
 
                 <div class="mahora-eyebrow">
-                    MAHORA / COMMAND CENTER
+                    MAHORATIME / COMMAND CENTER
                 </div>
 
                 <h1>
@@ -221,7 +226,7 @@ mahora-app-body
                         {{
                             superadmin[1]
                             if superadmin
-                            else "MAHORA"
+                            else "MAHORATIME"
                         }}
                     </strong>
 

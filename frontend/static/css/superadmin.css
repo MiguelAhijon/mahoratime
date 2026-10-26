@@ -1847,3 +1847,15 @@ body {
         flex-direction: column;
     }
 }
+
+
+/* MAHORATIME UNIFIED V3 */
+.superadmin-body{background:#f5f2ec!important}.superadmin-sidebar{background:var(--mt-ink)!important}
+
+
+/* PREMIUM V4 */
+.mahora-app-body,.mahora-login-body{background:#f3f0e9!important}.mahora-sidebar,.mahora-login-visual{background:var(--mt-ink)!important}.mahora-brand-mark{background:linear-gradient(135deg,var(--mt-red),var(--mt-orange))!important}.mahora-nav-item.is-active{background:#fff!important;color:var(--mt-ink)!important}.mahora-topbar{background:rgba(255,253,248,.92)!important;backdrop-filter:blur(18px)!important}.mahora-main,.mahora-content{background:#f3f0e9!important}
+
+/* V5 — acceso claro a la web pública y acabado Command Center */
+.mahora-public-link{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;padding:0 13px;border:1px solid rgba(255,255,255,.10);border-radius:13px;color:rgba(255,255,255,.72);text-decoration:none;font-size:12px;font-weight:750;background:rgba(255,255,255,.035)}
+.mahora-public-link:hover{color:#fff;background:rgba(255,255,255,.075);transform:translateY(-1px)}

@@ -1,5 +1,5 @@
 {% extends "base_superadmin.html" %}
-{% block title %}{{ solicitud.nombre_comercial }} | MAHORA{% endblock %}
+{% block title %}{{ solicitud.nombre_comercial }} | MAHORATIME{% endblock %}
 {% block superadmin_title %}Detalle de solicitud{% endblock %}
 {% block superadmin_content %}
 <div class="mahora-company-detail"><a class="mahora-back-link" href="{{ url_for('superadmin.suscripciones') }}">← Volver a Suscripciones</a><section class="mahora-company-hero"><div class="mahora-company-hero-main"><div class="mahora-company-avatar-large">{{ solicitud.nombre_comercial[0]|upper }}</div><div class="mahora-company-heading"><div class="mahora-kicker">SOLICITUD #{{ solicitud.id }}</div><h2>{{ solicitud.nombre_comercial }}</h2><p>{{ solicitud.razon_social }}</p></div></div><div class="mahora-company-hero-side"><span class="mahora-company-hero-label">ESTADO COMERCIAL</span><strong>{{ solicitud.estado|upper }}</strong><span>Pendiente no significa pago confirmado.</span></div></section>

@@ -865,3 +865,10 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* MAHORATIME UNIFIED V3 */
+.admin-card,.panel,.card,.tabla-contenedor{border-color:var(--mt-line)!important;border-radius:18px!important;box-shadow:0 8px 28px rgba(11,16,32,.05)!important}.btn-primary,.button-primary{background:var(--mt-ink)!important;border-radius:999px!important}
+
+
+/* PREMIUM V4 */
+.admin-card,.panel,.card,.tabla-contenedor,.admin-page-card{border-color:var(--mt-line)!important;border-radius:20px!important;box-shadow:0 10px 30px rgba(7,17,31,.05)!important}.btn-primary,.button-primary,.admin-primary-button{background:var(--mt-ink)!important;border-radius:999px!important}.admin-page-badge{color:#dc4031!important}

@@ -2,7 +2,7 @@
 
 
 {% block title %}
-Solicitud recibida | MAHORA
+Solicitud recibida | MAHORATIME
 {% endblock %}
 
 
@@ -21,7 +21,9 @@ mahora-public-body
 
 {% block body %}
 
-<div class="commercial-page completed-page">
+<div class="commercial-page completed-page"><header class="commercial-header"><div class="commercial-container commercial-nav">
+<a class="commercial-brand" href="{{ url_for('publico.landing') }}"><span>M</span><b>MAHORATIME</b></a>
+<nav><a href="{{ url_for('publico.landing') }}">Producto</a><a href="{{ url_for('publico.precios') }}">Planes</a><a href="{{ url_for('empresa_access.login') }}">Acceder</a></nav><a class="commercial-back" href="{{ url_for('publico.landing') }}">← Ir al inicio</a></div></header>
 
     <main>
 
@@ -32,7 +34,7 @@ mahora-public-body
                 href="{{ url_for('publico.landing') }}"
             >
                 <span>M</span>
-                MAHORA
+                MAHORATIME
             </a>
 
 
@@ -111,7 +113,7 @@ mahora-public-body
                 class="commercial-primary-button"
                 href="{{ url_for('publico.landing') }}"
             >
-                Volver a MAHORA
+                Volver a MAHORATIME
             </a>
 
         </section>

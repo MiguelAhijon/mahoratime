@@ -15,39 +15,41 @@ from backend.services.terminal_service import (
 fichajes_bp = Blueprint("fichajes", __name__)
 
 
-@fichajes_bp.route("/")
-def inicio():
+def _destino_terminal_actual():
+    """
+    Devuelve la URL del terminal tenant asociado a la sesión.
+
+    / es la portada pública de MAHORATIME, por lo que cualquier
+    validación del flujo de fichaje debe regresar al terminal de
+    la empresa y nunca a la landing global.
+    """
+    empresa_id = session.get("terminal_empresa_id")
+    if not empresa_id:
+        return url_for("publico.landing")
+
     conexion = conectar_db()
+    try:
+        empresa = conexion.execute("""
+            SELECT slug
+            FROM empresas
+            WHERE id = ?
+            AND activo = 1
+            LIMIT 1
+        """, (empresa_id,)).fetchone()
+    finally:
+        conexion.close()
 
-    empleados = conexion.execute("""
-        SELECT
-            e.id,
-            e.nombre,
-            (
-                SELECT f.tipo
-                FROM fichajes f
-                WHERE f.empleado_id = e.id
-                ORDER BY f.id DESC
-                LIMIT 1
-            ) AS ultimo_tipo,
-            (
-                SELECT f.modalidad
-                FROM fichajes f
-                WHERE f.empleado_id = e.id
-                ORDER BY f.id DESC
-                LIMIT 1
-            ) AS ultima_modalidad
-        FROM empleados e
-        WHERE e.activo = 1
-        ORDER BY e.nombre
-    """).fetchall()
+    if not empresa:
+        return url_for("publico.landing")
 
-    conexion.close()
-
-    return render_template(
-        "index.html",
-        empleados=empleados
+    return url_for(
+        "fichajes.inicio_empresa",
+        slug=empresa[0],
     )
+
+
+def _volver_al_terminal():
+    return redirect(_destino_terminal_actual())
 
 
 @fichajes_bp.route("/e/<slug>")
@@ -172,7 +174,7 @@ def fichar():
             "Debes seleccionar un empleado.",
             "error"
         )
-        return redirect("/")
+        return _volver_al_terminal()
 
     if tipo not in (
         "entrada",
@@ -182,14 +184,14 @@ def fichar():
             "El tipo de fichaje no es válido.",
             "error"
         )
-        return redirect("/")
+        return _volver_al_terminal()
 
     if not firma:
         flash(
             "Debes firmar antes de realizar el fichaje.",
             "error"
         )
-        return redirect("/")
+        return _volver_al_terminal()
 
     if not autorizacion_fichaje:
         flash(
@@ -197,7 +199,7 @@ def fichar():
             "antes de realizar el fichaje.",
             "error"
         )
-        return redirect("/")
+        return _volver_al_terminal()
 
     conexion = conectar_db()
 
@@ -219,7 +221,7 @@ def fichar():
                 "o está inactivo.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         # ====================================================
         # COMPROBACIÓN DE AUTORIZACIÓN WEBAUTHN
@@ -248,28 +250,28 @@ def fichar():
                 "La autorización de identidad no existe.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         if desafio[5] == 1:
             flash(
                 "La autorización de identidad ya ha sido utilizada.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         if desafio[7] != 1:
             flash(
                 "La identidad del empleado no ha sido verificada.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         if not desafio[8]:
             flash(
                 "La autorización no contiene una passkey verificada.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
         terminal = None
 
         if desafio[6] == "terminal":
@@ -281,7 +283,7 @@ def fichar():
                     "a un terminal válido.",
                     "error"
                 )
-                return redirect("/")
+                return _volver_al_terminal()
 
             terminal = conexion.execute("""
                 SELECT
@@ -305,7 +307,7 @@ def fichar():
                     "no existe o está desactivado.",
                     "error"
                 )
-                return redirect("/")
+                return _volver_al_terminal()
 
             empleado_empresa = conexion.execute("""
                 SELECT empresa_id
@@ -325,7 +327,7 @@ def fichar():
                     "de este terminal.",
                     "error"
                 )
-                return redirect("/")
+                return _volver_al_terminal()
 
         try:
             fecha_expiracion = datetime.strptime(
@@ -340,7 +342,7 @@ def fichar():
                 "La autorización de identidad no es válida.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         if datetime.now() > fecha_expiracion:
             flash(
@@ -348,7 +350,7 @@ def fichar():
                 "Vuelve a identificarte.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         try:
             empleado_id_numero = int(
@@ -362,7 +364,7 @@ def fichar():
                 "El empleado seleccionado no es válido.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         if desafio[1] != empleado_id_numero:
             flash(
@@ -370,7 +372,7 @@ def fichar():
                 "seleccionado.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         if desafio[2] != tipo:
             flash(
@@ -378,7 +380,7 @@ def fichar():
                 "de fichaje solicitado.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         # Para una entrada, la modalidad también queda
         # vinculada criptográficamente al flujo autorizado.
@@ -392,7 +394,7 @@ def fichar():
                     "o mediante teletrabajo.",
                     "error"
                 )
-                return redirect("/")
+                return _volver_al_terminal()
 
             if desafio[3] != modalidad:
                 flash(
@@ -400,7 +402,7 @@ def fichar():
                     "con la autorización verificada.",
                     "error"
                 )
-                return redirect("/")
+                return _volver_al_terminal()
 
         # ====================================================
         # REGLAS DE NEGOCIO DEL FICHAJE
@@ -427,7 +429,7 @@ def fichar():
                 "sin una entrada previa.",
                 "error"
             )
-            return redirect("/")
+            return _volver_al_terminal()
 
         if (
             ultimo_fichaje
@@ -446,7 +448,7 @@ def fichar():
                     "error"
                 )
 
-            return redirect("/")
+            return _volver_al_terminal()
 
         if tipo == "salida":
             modalidad = ultimo_fichaje[1]
@@ -496,7 +498,7 @@ def fichar():
                     "error"
                 )
 
-                return redirect("/")
+                return _volver_al_terminal()
 
             if desafio_actual[0] == 1:
                 conexion.rollback()
@@ -507,7 +509,7 @@ def fichar():
                     "error"
                 )
 
-                return redirect("/")
+                return _volver_al_terminal()
 
             if desafio_actual[1] != 1:
                 conexion.rollback()
@@ -518,7 +520,7 @@ def fichar():
                     "error"
                 )
 
-                return redirect("/")
+                return _volver_al_terminal()
 
             try:
                 expiracion_actual = datetime.strptime(
@@ -537,7 +539,7 @@ def fichar():
                     "error"
                 )
 
-                return redirect("/")
+                return _volver_al_terminal()
 
             if datetime.now() > expiracion_actual:
                 conexion.rollback()
@@ -548,7 +550,7 @@ def fichar():
                     "error"
                 )
 
-                return redirect("/")
+                return _volver_al_terminal()
 
             # Consumimos primero el desafío dentro
             # de la misma transacción.
@@ -574,7 +576,7 @@ def fichar():
                     "error"
                 )
 
-                return redirect("/")
+                return _volver_al_terminal()
 
             conexion.execute("""
                 INSERT INTO fichajes (
@@ -651,9 +653,9 @@ def fichar():
                     )
                 )
 
-            return redirect("/")
+            return _volver_al_terminal()
 
-        return redirect("/")
+        return _volver_al_terminal()
 
     finally:
         conexion.close()

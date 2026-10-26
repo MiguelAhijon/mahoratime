@@ -4,7 +4,9 @@
 {% block body_class %}mahora-public-body{% endblock %}
 {% block body %}
 <div class="commercial-page registration-page">
-<header class="commercial-header"><div class="commercial-container commercial-nav"><a class="commercial-brand" href="{{ url_for('publico.landing') }}"><span>M</span> MAHORATIME</a><a class="commercial-back" href="{{ url_for('publico.precios') }}">← Volver a planes</a></div></header>
+<header class="commercial-header"><div class="commercial-container commercial-nav">
+<a class="commercial-brand" href="{{ url_for('publico.landing') }}"><span>M</span><b>MAHORATIME</b></a>
+<nav><a href="{{ url_for('publico.landing') }}">Producto</a><a href="{{ url_for('publico.precios') }}">Planes</a><a href="{{ url_for('empresa_access.login') }}">Acceder</a></nav><a class="commercial-back" href="{{ url_for('publico.precios') }}">← Volver a planes</a></div></header>
 <main class="registration-main"><div class="commercial-container registration-layout">
 <section class="registration-form-card"><div class="commercial-eyebrow">CONTRATACIÓN</div><h1>Crea tu espacio MAHORATIME.</h1><p class="registration-intro">Configura la empresa y la cuenta del responsable. Verificaremos el correo antes de continuar al pago.</p>
 {% if mensaje_error %}<div class="registration-error">{{ mensaje_error }}</div>{% endif %}

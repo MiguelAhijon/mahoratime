@@ -1,19 +1,3 @@
-{% extends "base.html" %}
-{% block title %}Verificar correo | MAHORATIME{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/comercial.css') }}">{% endblock %}
-{% block body %}
-<div style="min-height:100vh;background:#f4f7fb;display:flex;align-items:center;justify-content:center;padding:30px;font-family:Inter,Arial,sans-serif;">
-  <div style="width:min(100%,520px);background:white;border:1px solid #e2e8f0;border-radius:24px;padding:42px;box-shadow:0 20px 60px rgba(15,23,42,.08);">
-    <div style="font-size:12px;font-weight:800;letter-spacing:.14em;color:#3167ff;">VERIFICACIÓN</div>
-    <h1 style="font-size:38px;letter-spacing:-.04em;margin:14px 0;">Confirma tu correo.</h1>
-    <p style="color:#667085;line-height:1.6;">Hemos enviado un código de 6 cifras al correo del administrador. Caduca en 10 minutos.</p>
-    {% if mensaje_error %}<div style="padding:14px;background:#fff3f3;color:#9d2424;border-radius:12px;margin:20px 0;">{{ mensaje_error }}</div>{% endif %}
-    <form method="post" style="margin-top:28px;">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label style="display:block;font-weight:700;margin-bottom:8px;">Código de verificación</label>
-      <input name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus placeholder="000000" style="width:100%;box-sizing:border-box;padding:18px;border:1px solid #d7deea;border-radius:12px;font-size:26px;letter-spacing:.25em;text-align:center;">
-      <button type="submit" style="width:100%;margin-top:18px;border:0;border-radius:13px;padding:18px;background:#0c111b;color:white;font-size:16px;font-weight:800;cursor:pointer;">Verificar correo →</button>
-    </form>
-  </div>
-</div>
-{% endblock %}
+{% extends "base.html" %}{% block title %}Verificar correo | MAHORATIME{% endblock %}{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/comercial.css') }}">{% endblock %}{% block body_class %}mahora-public-body{% endblock %}{% block body %}<div class="commercial-page"><header class="commercial-header"><div class="commercial-container commercial-nav">
+<a class="commercial-brand" href="{{ url_for('publico.landing') }}"><span>M</span><b>MAHORATIME</b></a>
+<nav><a href="{{ url_for('publico.landing') }}">Producto</a><a href="{{ url_for('publico.precios') }}">Planes</a><a href="{{ url_for('empresa_access.login') }}">Acceder</a></nav><a class="commercial-back" href="{{ url_for('publico.landing') }}">← Volver al inicio</a></div></header><main class="focus-flow"><section class="focus-card"><div class="focus-number">02</div><div class="commercial-eyebrow">VERIFICACIÓN</div><h1>Confirma tu correo.</h1><p>Introduce el código de 6 cifras enviado al correo del administrador. Caduca en 10 minutos.</p>{% if mensaje_error %}<div class="registration-error">{{ mensaje_error }}</div>{% endif %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label><span>Código de verificación</span><input class="code-input" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus placeholder="000000"></label><button class="commercial-primary-button" type="submit">Verificar correo <span>→</span></button></form><div class="flow-progress"><span class="done">Empresa</span><i></i><span class="active">Verificación</span><i></i><span>Pago</span><i></i><span>Activación</span></div></section></main></div>{% endblock %}

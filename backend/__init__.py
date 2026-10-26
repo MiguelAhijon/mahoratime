@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from flask import Flask, redirect, request, session
+from flask import Flask, redirect, render_template, request, session
 
 from backend.config import (
     DevelopmentConfig,
@@ -231,6 +231,27 @@ def create_app(testing=False):
             },
             "estado_plan_actual": estado_plan,
         }
+
+    @app.route("/")
+    def inicio_mahoratime():
+        """
+        La raíz pública de la aplicación pertenece a MAHORATIME.
+
+        El terminal de fichaje de cada cliente vive únicamente bajo
+        /e/<slug>, evitando que una empresa concreta se convierta en
+        la portada global del producto.
+        """
+        conexion = conectar_db()
+        try:
+            from backend.services.plan_service import obtener_planes_publicos
+            planes = obtener_planes_publicos(conexion)
+        finally:
+            conexion.close()
+
+        return render_template(
+            "publico/landing.html",
+            planes=planes,
+        )
 
     app.register_blueprint(fichajes_bp)
     app.register_blueprint(empresa_access_bp)
