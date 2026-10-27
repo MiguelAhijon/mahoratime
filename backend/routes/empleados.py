@@ -1,6 +1,10 @@
 from datetime import datetime, timedelta
 
+import base64
+import io
 import secrets
+
+import qrcode
 
 
 from flask import (
@@ -467,11 +471,32 @@ def autorizar_passkey(
         )
     )
 
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=8,
+        border=3,
+    )
+    qr.add_data(enlace_registro)
+    qr.make(fit=True)
+
+    imagen_qr = qr.make_image(
+        fill_color="black",
+        back_color="white",
+    )
+    buffer_qr = io.BytesIO()
+    imagen_qr.save(buffer_qr, format="PNG")
+    qr_data_uri = (
+        "data:image/png;base64,"
+        + base64.b64encode(buffer_qr.getvalue()).decode("ascii")
+    )
+
     return render_template(
         "autorizar_passkey.html",
         empleado=empleado,
         enlace_registro=enlace_registro,
         minutos_validez=10,
+        qr_data_uri=qr_data_uri,
     )
 
 

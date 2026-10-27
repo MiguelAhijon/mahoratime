@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
 {% block title %}
-Error interno | MAIS Control Horario
+Error interno | MAHORATIME
 {% endblock %}
 
 {% block styles %}
 <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='css/errors.css') }}"
+    href="{{ url_for('static', filename='css/errors.css') }}?v=20261026.3"
 >
 {% endblock %}
 
@@ -42,10 +42,10 @@ error-page
         <div class="error-actions">
 
             <a
-                href="{{ url_for('fichajes.inicio') }}"
+                href="{{ url_for('publico.landing') }}"
                 class="error-button error-button-primary"
             >
-                Volver al fichaje
+                Volver al inicio
             </a>
 
             <button
@@ -59,11 +59,11 @@ error-page
         </div>
 
         <p class="error-reference">
-            MAIS · Control Horario
+            MAHORATIME · Control horario profesional
         </p>
 
     </section>
 
 </main>
 
-{% endblock %}
+{% endblock %}                                          

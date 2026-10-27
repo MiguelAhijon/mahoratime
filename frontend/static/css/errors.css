@@ -298,3 +298,5 @@
     }
 
 }
+
+@media(max-width:640px){.error-page{padding:20px!important}.error-card{padding:30px 22px!important;border-radius:22px!important}.error-code{font-size:clamp(72px,28vw,120px)!important}}

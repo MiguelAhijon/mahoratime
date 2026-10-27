@@ -9,7 +9,7 @@
 {% block styles %}
 <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='css/fichaje.css') }}"
+    href="{{ url_for('static', filename='css/fichaje.css') }}?v=20261026.3"
 >
 {% endblock %}
 
@@ -788,11 +788,11 @@ fichaje-body
 {% block scripts %}
 
 <script
-    src="{{ url_for('static', filename='js/reloj.js') }}"
+    src="{{ url_for('static', filename='js/reloj.js') }}?v=20261026.3"
 ></script>
 
 <script
-    src="{{ url_for('static', filename='js/terminal.js') }}"
+    src="{{ url_for('static', filename='js/terminal.js') }}?v=20261026.3"
 ></script>
 
 {% endblock %}

@@ -9,64 +9,84 @@
 {% endblock %}
 
 {% block admin_content %}
-
-<section class="admin-card">
-
-    <div class="admin-card-header">
+<section class="admin-card passkey-invite-card">
+    <div class="admin-card-header passkey-invite-header">
         <div>
-            <h3>
-                Autorización generada
-            </h3>
-
-            <p>
-                Empleado: {{ empleado[1] }}
-            </p>
+            <span class="passkey-invite-kicker">DISPOSITIVO PERSONAL</span>
+            <h3>Activa la passkey de {{ empleado[1] }}</h3>
+            <p>Escanea el QR desde el móvil que utilizará el empleado para verificar sus fichajes.</p>
         </div>
+        <span class="passkey-expiry">{{ minutos_validez }} min</span>
     </div>
 
-    <div class="admin-card-body">
-
-        <p>
-            Este enlace permite registrar una nueva
-            passkey para este empleado.
-        </p>
-
-        <p>
-            La autorización caduca en
-            <strong>{{ minutos_validez }} minutos</strong>.
-        </p>
-
-        <div class="campo admin-field">
-
-            <label for="enlace-passkey">
-                Enlace de registro
-            </label>
-
-            <input
-                id="enlace-passkey"
-                type="text"
-                value="{{ enlace_registro }}"
-                readonly
-            >
-
+    <div class="admin-card-body passkey-invite-body">
+        <div class="passkey-qr-panel">
+            <div class="passkey-qr-frame">
+                <img src="{{ qr_data_uri }}" alt="QR temporal para registrar la passkey de {{ empleado[1] }}">
+            </div>
+            <div class="passkey-qr-copy">
+                <span class="passkey-step">01</span>
+                <div>
+                    <strong>Escanea con el móvil del empleado</strong>
+                    <p>Abre la cámara del teléfono, apunta al QR y continúa el registro en el propio dispositivo.</p>
+                </div>
+            </div>
         </div>
 
-        <p>
-            No compartas este enlace con otra persona.
-            Quien lo utilice podrá iniciar el registro
-            de una credencial asociada a
-            <strong>{{ empleado[1] }}</strong>.
-        </p>
+        <div class="passkey-invite-details">
+            <div class="passkey-security-note">
+                <span class="passkey-security-icon">✓</span>
+                <div>
+                    <strong>Autorización temporal y personal</strong>
+                    <p>El enlace caduca en <b>{{ minutos_validez }} minutos</b> y permite registrar una credencial asociada únicamente a <b>{{ empleado[1] }}</b>.</p>
+                </div>
+            </div>
 
-        <a
-            href="{{ enlace_registro }}"
-            class="admin-button admin-button-primary"
-        >
-            Abrir registro de passkey
-        </a>
+            <div class="campo admin-field passkey-link-field">
+                <label for="enlace-passkey">Enlace de registro</label>
+                <div class="passkey-link-row">
+                    <input id="enlace-passkey" type="text" value="{{ enlace_registro }}" readonly>
+                    <button type="button" class="admin-button passkey-copy-button" id="copiar-enlace-passkey">Copiar enlace</button>
+                </div>
+                <small id="estado-copia-passkey" class="passkey-copy-status" aria-live="polite"></small>
+            </div>
 
+            <div class="passkey-invite-actions">
+                <a href="{{ enlace_registro }}" class="admin-button admin-button-primary">Abrir en este dispositivo</a>
+                <a href="{{ url_for('empleados.gestionar_empleados') }}" class="admin-button passkey-secondary-button">Volver a empleados</a>
+            </div>
+
+            <p class="passkey-warning"><strong>No compartas esta autorización con otra persona.</strong> La biometría permanece en el dispositivo del empleado; MAHORATIME no almacena Face ID, huellas ni el PIN del teléfono.</p>
+        </div>
     </div>
-
 </section>
+{% endblock %}
 
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const boton = document.getElementById('copiar-enlace-passkey');
+    const campo = document.getElementById('enlace-passkey');
+    const estado = document.getElementById('estado-copia-passkey');
+    if (!boton || !campo) return;
+
+    boton.addEventListener('click', async function () {
+        try {
+            await navigator.clipboard.writeText(campo.value);
+            estado.textContent = 'Enlace copiado.';
+            boton.textContent = 'Copiado ✓';
+            window.setTimeout(function () {
+                boton.textContent = 'Copiar enlace';
+                estado.textContent = '';
+            }, 2200);
+        } catch (error) {
+            campo.focus();
+            campo.select();
+            document.execCommand('copy');
+            estado.textContent = 'Enlace copiado.';
+        }
+    });
+});
+</script>
 {% endblock %}

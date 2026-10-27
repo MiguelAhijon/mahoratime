@@ -430,3 +430,21 @@ html{scroll-behavior:smooth}
 body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(37,99,235,.18);outline-offset:2px}
+
+
+/* =========================================================
+   MAHORATIME FRONTEND CLOSURE — 2026.10
+   Shared premium design language. Keep this layer last.
+   ========================================================= */
+:root{
+ --mt-ink:#08111f;--mt-ink-2:#142033;--mt-paper:#fbfaf6;--mt-canvas:#f5f3ed;--mt-white:#fff;
+ --mt-muted:#687386;--mt-line:rgba(8,17,31,.11);--mt-coral:#ee4935;--mt-orange:#ff9f45;
+ --mt-yellow:#ffd56a;--mt-cyan:#66ddec;--mt-blue:#1768c8;--mt-violet:#5946db;--mt-green:#12a873;
+ --mt-danger:#d9473f;--mt-radius:18px;--mt-radius-lg:28px;--mt-shadow:0 24px 70px rgba(8,17,31,.10);
+}
+html{scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}
+a,button{transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease,background .18s ease,border-color .18s ease}
+:focus-visible{outline:3px solid rgba(23,104,200,.25);outline-offset:3px}
+::selection{background:rgba(102,221,236,.45);color:var(--mt-ink)}
+.mt-gradient-text{background:linear-gradient(100deg,var(--mt-coral),var(--mt-orange) 42%,var(--mt-blue) 76%,var(--mt-violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:720px){button,a,input,select,textarea{touch-action:manipulation}input,select,textarea{font-size:16px!important}}

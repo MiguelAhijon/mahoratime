@@ -1,279 +1,51 @@
-{% extends "base.html" %}
+quiero {% extends "base.html" %}
 
-{% block title %}
-MAHORATIME | Command Center
-{% endblock %}
-
+{% block title %}MAHORATIME | Command Center{% endblock %}
 
 {% block styles %}
-<link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='css/superadmin.css') }}"
->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/superadmin.css') }}?v=20261026.2">
 {% endblock %}
 
-
-{% block body_class %}
-mahora-app-body
-{% endblock %}
-
+{% block body_class %}mahora-app-body{% endblock %}
 
 {% block body %}
-
 <div class="mahora-shell">
-
     <aside class="mahora-sidebar">
-
-        <a
-            class="mahora-brand"
-            href="{{ url_for('superadmin.empresas') }}"
-            aria-label="MAHORATIME Command Center"
-        >
-
-            <span
-                class="mahora-brand-mark"
-                aria-hidden="true"
-            >
-                M
-            </span>
-
-            <span class="mahora-brand-copy">
-
-                <strong>
-                    MAHORATIME
-                </strong>
-
-                <small>
-                    Platform OS
-                </small>
-
-            </span>
-
+        <a class="mahora-brand" href="{{ url_for('superadmin.empresas') }}" aria-label="MAHORATIME Command Center">
+            <span class="mahora-brand-mark" aria-hidden="true">M</span>
+            <span class="mahora-brand-copy"><strong>MAHORATIME</strong><small>Command Center</small></span>
         </a>
 
-
-        <div class="mahora-sidebar-label">
-            Plataforma
-        </div>
-
-
-        <nav
-            class="mahora-nav"
-            aria-label="Navegación global de MAHORATIME"
-        >
-
-            <a
-                class="mahora-nav-item {% if seccion_activa == 'empresas' %}is-active{% endif %}"
-                href="{{ url_for('superadmin.empresas') }}"
-            >
-
-                <span
-                    class="mahora-nav-icon"
-                    aria-hidden="true"
-                >
-                    ◇
-                </span>
-
-                <span>
-                    Empresas
-                </span>
-
-            </a>
-
-
-            <a
-                class="mahora-nav-item {% if seccion_activa == 'planes' %}is-active{% endif %}"
-                href="{{ url_for('superadmin.planes') }}"
-            >
-
-                <span
-                    class="mahora-nav-icon"
-                    aria-hidden="true"
-                >
-                    ◆
-                </span>
-
-                <span>
-                    Planes
-                </span>
-
-            </a>
-
-
-            <a
-                class="mahora-nav-item {% if seccion_activa == 'suscripciones' %}is-active{% endif %}"
-                href="{{ url_for('superadmin.suscripciones') }}"
-            >
-                <span class="mahora-nav-icon" aria-hidden="true">↗</span>
-                <span>Suscripciones</span>
-            </a>
-
-
-            <div
-                class="mahora-nav-item is-disabled"
-                aria-disabled="true"
-            >
-
-                <span
-                    class="mahora-nav-icon"
-                    aria-hidden="true"
-                >
-                    ○
-                </span>
-
-                <span>
-                    Estado
-                </span>
-
-                <span class="mahora-nav-badge">
-                    Próximamente
-                </span>
-
-            </div>
-
+        <div class="mahora-sidebar-label">Plataforma</div>
+        <nav class="mahora-nav" aria-label="Navegación global de MAHORATIME">
+            <a class="mahora-nav-item {% if seccion_activa == 'empresas' %}is-active{% endif %}" href="{{ url_for('superadmin.empresas') }}"><span class="mahora-nav-icon" aria-hidden="true">⌂</span><span>Empresas</span></a>
+            <a class="mahora-nav-item {% if seccion_activa == 'planes' %}is-active{% endif %}" href="{{ url_for('superadmin.planes') }}"><span class="mahora-nav-icon" aria-hidden="true">◇</span><span>Planes</span></a>
+            <a class="mahora-nav-item {% if seccion_activa == 'suscripciones' %}is-active{% endif %}" href="{{ url_for('superadmin.suscripciones') }}"><span class="mahora-nav-icon" aria-hidden="true">↗</span><span>Suscripciones</span></a>
         </nav>
 
-
-        <div class="mahora-sidebar-spacer">
-        </div>
-
-
-        <div class="mahora-security-card">
-
-            <span
-                class="mahora-security-dot"
-                aria-hidden="true"
-            >
-            </span>
-
-            <div>
-
-                <strong>
-                    Área restringida
-                </strong>
-
-                <small>
-                    Administración global
-                    de MAHORATIME
-                </small>
-
-            </div>
-
-        </div>
-
-
-        <a class="mahora-public-link" href="{{ url_for('publico.landing') }}" target="_blank" rel="noopener">
-            <span>↗</span> Ver web pública
-        </a>
-
-
-        <form
-            method="post"
-            action="{{ url_for('superadmin.logout') }}"
-        >
-
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-            >
-
-            <button
-                class="mahora-logout"
-                type="submit"
-            >
-                Cerrar sesión
-            </button>
-
+        <div class="mahora-sidebar-spacer"></div>
+        <div class="mahora-security-card"><span class="mahora-security-dot" aria-hidden="true"></span><div><strong>Área restringida</strong><small>Administración global de MAHORATIME</small></div></div>
+        <a class="mahora-public-link" href="{{ url_for('publico.landing') }}" target="_blank" rel="noopener"><span>↗</span> Ver web pública</a>
+        <form method="post" action="{{ url_for('superadmin.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="mahora-logout" type="submit">Cerrar sesión</button>
         </form>
-
     </aside>
 
-
     <main class="mahora-main">
-
         <header class="mahora-topbar">
-
-            <div>
-
-                <div class="mahora-eyebrow">
-                    MAHORATIME / COMMAND CENTER
-                </div>
-
-                <h1>
-
-                    {% block superadmin_title %}
-                        Plataforma
-                    {% endblock %}
-
-                </h1>
-
-            </div>
-
-
-            <div class="mahora-account">
-
-                <span
-                    class="mahora-account-avatar"
-                    aria-hidden="true"
-                >
-                    M
-                </span>
-
-                <span>
-
-                    <strong>
-                        {{
-                            superadmin[1]
-                            if superadmin
-                            else "MAHORATIME"
-                        }}
-                    </strong>
-
-                    <small>
-                        Superadministrador
-                    </small>
-
-                </span>
-
-            </div>
-
+            <div class="mahora-topbar-copy"><div class="mahora-eyebrow">MAHORATIME / COMMAND CENTER</div><h1>{% block superadmin_title %}Plataforma{% endblock %}</h1></div>
+            <div class="mahora-account"><span class="mahora-account-avatar" aria-hidden="true">M</span><span><strong>{{ superadmin[1] if superadmin else "MAHORATIME" }}</strong><small>Superadministrador</small></span></div>
         </header>
 
+        <nav class="mahora-mobile-nav" aria-label="Navegación móvil">
+            <a class="{% if seccion_activa == 'empresas' %}is-active{% endif %}" href="{{ url_for('superadmin.empresas') }}">Empresas</a>
+            <a class="{% if seccion_activa == 'planes' %}is-active{% endif %}" href="{{ url_for('superadmin.planes') }}">Planes</a>
+            <a class="{% if seccion_activa == 'suscripciones' %}is-active{% endif %}" href="{{ url_for('superadmin.suscripciones') }}">Suscripciones</a>
+        </nav>
 
-        {% with mensajes = get_flashed_messages(with_categories=true) %}
-
-            {% if mensajes %}
-
-                <div class="mahora-flashes">
-
-                    {% for categoria, mensaje in mensajes %}
-
-                        <div
-                            class="mahora-flash mahora-flash-{{ categoria }}"
-                            role="status"
-                        >
-                            {{ mensaje }}
-                        </div>
-
-                    {% endfor %}
-
-                </div>
-
-            {% endif %}
-
-        {% endwith %}
-
-
-        <section class="mahora-content">
-
-            {% block superadmin_content %}
-            {% endblock %}
-
-        </section>
-
+        {% with mensajes = get_flashed_messages(with_categories=true) %}{% if mensajes %}<div class="mahora-flashes">{% for categoria, mensaje in mensajes %}<div class="mahora-flash mahora-flash-{{ categoria }}" role="status">{{ mensaje }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+        <section class="mahora-content">{% block superadmin_content %}{% endblock %}</section>
     </main>
-
 </div>
-
 {% endblock %}

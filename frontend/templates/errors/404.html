@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
 {% block title %}
-Página no encontrada | MAIS Control Horario
+Página no encontrada | MAHORATIME
 {% endblock %}
 
 {% block styles %}
 <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='css/errors.css') }}"
+    href="{{ url_for('static', filename='css/errors.css') }}?v=20261026.3"
 >
 {% endblock %}
 
@@ -34,30 +34,30 @@ error-page
         </h1>
 
         <p class="error-description">
-            La dirección solicitada no está disponible
-            o puede haber cambiado.
+            La dirección solicitada no está disponible,
+            ha cambiado o ya no existe.
         </p>
 
         <div class="error-actions">
 
             <a
-                href="{{ url_for('fichajes.inicio') }}"
+                href="{{ url_for('publico.landing') }}"
                 class="error-button error-button-primary"
             >
-                Volver al fichaje
+                Volver al inicio
             </a>
 
             <a
-                href="{{ url_for('auth.login_admin') }}"
+                href="{{ url_for('empresa_access.login') }}"
                 class="error-button error-button-secondary"
             >
-                Administración
+                Acceder
             </a>
 
         </div>
 
         <p class="error-reference">
-            MAIS · Control Horario
+            MAHORATIME · Control horario profesional
         </p>
 
     </section>
