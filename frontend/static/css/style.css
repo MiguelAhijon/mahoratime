@@ -133,7 +133,7 @@ a:hover {
 
     color: var(--color-text);
 
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 650;
 }
 
@@ -153,7 +153,7 @@ a:hover {
     color: var(--color-text);
     background: var(--color-surface);
 
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .campo textarea {
@@ -199,7 +199,7 @@ a:hover {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
 
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
 }
 
@@ -326,7 +326,7 @@ th {
 
     text-align: left;
 
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -339,7 +339,7 @@ td {
 
     color: var(--color-text);
 
-    font-size: 13px;
+    font-size: 15px;
     vertical-align: middle;
 }
 
@@ -392,7 +392,7 @@ tbody tr:hover {
 .dato-resumen strong {
     color: var(--color-text-soft);
 
-    font-size: 12px;
+    font-size: 15px;
 }
 
 .dato-resumen p {

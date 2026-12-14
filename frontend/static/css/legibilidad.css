@@ -1,0 +1,48 @@
+/* MAHORATIME — capa final de legibilidad y adaptación. */
+html { font-size: 16px; }
+body { font-size: 1rem; line-height: 1.55; }
+*, *::before, *::after { box-sizing: border-box; }
+img, video { max-width: 100%; }
+input, select, textarea, button { font-size: max(1rem, 16px); }
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=color]), select, textarea { max-width: 100%; min-width: 0; min-height: 44px; }
+button:not([class*=close]), .admin-button, .admin-action-button { min-height: 44px; white-space: normal; line-height: 1.35; }
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; flex-shrink: 0; accent-color: #1466d8; }
+label, p, td, th, h1, h2, h3, .admin-menu-text { overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid #1466d8; outline-offset: 3px; }
+.admin-body { --admin-text-light: #64748b; --sidebar-width: 270px; }
+.admin-menu-link, .admin-logout { min-height: 48px; font-size: 15px; padding-block: 10px; line-height: 1.4; color: #c4cbd6; }
+.admin-menu-label { color: #a7b0bf; font-size: 13px; }
+.admin-menu-text, .admin-tenant-info { min-width: 0; white-space: normal; }
+.admin-tenant-info strong { white-space: normal; overflow-wrap: anywhere; }
+.admin-content, .admin-main, .mahora-main { min-width: 0; }
+.admin-content { padding-inline: clamp(16px, 2.5vw, 36px); }
+.admin-page-header, .admin-section-header, .admin-filter-actions, .admin-table-actions, .admin-topbar { flex-wrap: wrap; gap: 12px; }
+.admin-page-header h1 { font-size: clamp(28px, 3vw, 42px); line-height: 1.2; }
+.admin-card { min-width: 0; border-radius: 18px; }
+.admin-filter-form, .admin-metrics, .organization-profile-card, .admin-team-card { grid-template-columns: repeat(auto-fit,minmax(min(100%, 210px),1fr)); gap: 16px; }
+.admin-table-wrapper, .table-responsive, .table-wrap { max-width: 100%; overflow-x: auto; }
+.admin-content table, .mahora-main table { font-size: 1rem; }
+.admin-content td, .admin-content th { padding: 12px; line-height: 1.45; }
+.admin-table-actions .admin-action-button { white-space: normal; }
+.mt-schedule-card { padding: clamp(16px, 2vw, 26px); margin-bottom: 24px; }
+.mt-schedule-heading { margin-bottom: 20px; }
+.mt-schedule-heading h2 { font-size: 24px; margin: 0; }
+.mt-schedule-week { display: grid; gap: 14px; }
+.mt-schedule-row { grid-template-columns: repeat(auto-fit,minmax(min(100%, 170px),1fr)) !important; gap: 16px !important; padding: 18px; border: 1px solid #dce3ed; border-radius: 14px; background: #f8fafc; align-items: end; }
+.mt-schedule-day { grid-column: 1/-1; font-size: 18px; color: #172033; }
+.mt-schedule-field { display: grid; gap: 8px; align-self: stretch; grid-template-rows: 1fr auto; }
+.mt-schedule-field span { font-size: 15px; line-height: 1.4; }
+.mt-schedule-field input { padding: 8px; border: 1px solid #cbd5e1; border-radius: 9px; background: white; }
+.mt-schedule-active { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.mt-schedule-save { width: 100%; }
+.fichaje-header, .terminal-header, .fichaje-header-right { flex-wrap: wrap; gap: 14px; }
+.fichaje-main > *, .terminal-card { min-width: 0; }
+.reloj-hora { font-size: clamp(32px, 5vw, 64px); }
+@media (max-width: 760px) {
+ .admin-filter-form, .admin-metrics, .incident-grid, .organization-profile-card, .admin-team-card { grid-template-columns: 1fr; }
+ .admin-page-header, .admin-section-header { align-items: flex-start; }
+ .admin-content td, .admin-content th { padding: 10px; }
+ .mt-schedule-row { padding: 14px; }
+}
+@media (max-width: 420px) { .mt-schedule-row { grid-template-columns: 1fr !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

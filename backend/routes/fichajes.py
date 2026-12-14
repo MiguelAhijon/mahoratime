@@ -23,6 +23,13 @@ def _destino_terminal_actual():
     validación del flujo de fichaje debe regresar al terminal de
     la empresa y nunca a la landing global.
     """
+    if session.get("empleado_id") and session.get("empleado_empresa_id"):
+        return url_for("empleado_portal.mi_area")
+
+    portal_token = session.get("portal_empleado_token")
+    if portal_token:
+        return url_for("empleado_portal.portal", token=portal_token)
+
     empresa_id = session.get("terminal_empresa_id")
     if not empresa_id:
         return url_for("publico.landing")
@@ -105,6 +112,7 @@ def inicio_empresa(slug):
             "terminal.html",
             empleados=empleados,
             terminal_nombre=terminal[2],
+            terminal_slug=slug,
         )
     finally:
         conexion.close()
@@ -204,16 +212,27 @@ def fichar():
     conexion = conectar_db()
 
     try:
-        empleado = conexion.execute("""
-            SELECT
-                id,
-                nombre
-            FROM empleados
-            WHERE id = ?
-            AND activo = 1
-        """, (
-            empleado_id,
-        )).fetchone()
+        empleado_sesion = session.get("empleado_id")
+        empresa_sesion = session.get("empleado_empresa_id")
+        if empleado_sesion and empresa_sesion:
+            try:
+                empleado_sesion = int(empleado_sesion)
+                empleado_form = int(empleado_id)
+            except (TypeError, ValueError):
+                empleado_sesion = -1
+                empleado_form = -2
+            if empleado_sesion != empleado_form:
+                flash("No puedes registrar fichajes para otro empleado.", "error")
+                return _volver_al_terminal()
+            empleado = conexion.execute("""
+                SELECT id,nombre FROM empleados
+                WHERE id=? AND empresa_id=? AND activo=1
+            """, (empleado_form, empresa_sesion)).fetchone()
+        else:
+            empleado = conexion.execute("""
+                SELECT id,nombre FROM empleados
+                WHERE id=? AND activo=1
+            """, (empleado_id,)).fetchone()
 
         if not empleado:
             flash(
@@ -475,6 +494,14 @@ def fichar():
             conexion.execute(
                 "BEGIN IMMEDIATE"
             )
+
+            ultimo_actual = conexion.execute("SELECT tipo, modalidad FROM fichajes WHERE empleado_id=? ORDER BY id DESC LIMIT 1", (empleado_id,)).fetchone()
+            if (not ultimo_actual and tipo == "salida") or (ultimo_actual and ultimo_actual[0] == tipo):
+                conexion.rollback()
+                flash("El estado de la jornada ha cambiado. Actualiza el terminal.", "error")
+                return _volver_al_terminal()
+            if tipo == "salida":
+                modalidad = ultimo_actual[1]
 
             # Volvemos a comprobar el desafío dentro
             # de la transacción para impedir reutilizaciones.

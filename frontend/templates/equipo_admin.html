@@ -1,3 +1,34 @@
-{% extends 'base_admin.html' %}{% block admin_title %}Equipo administrador | MAHORATIME{% endblock %}{% block admin_content %}<div style="padding:28px"><p>SEGURIDAD</p><h1>Equipo administrador</h1><p>Crea accesos separados y asigna responsabilidades sin compartir contraseñas.</p>
-<form method="post" action="{{url_for('equipo_admin.nuevo')}}" style="background:white;padding:20px;border-radius:18px;margin:20px 0;display:flex;gap:8px;flex-wrap:wrap"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input name="usuario" placeholder="Usuario" required><input type="email" name="email" placeholder="correo@empresa.com" required><input type="password" name="password" placeholder="Contraseña (10+ caracteres)" required><select name="rol">{% for r in roles %}<option value="{{r}}">{{r}}</option>{% endfor %}</select><button>Crear acceso</button></form>
-<div style="background:white;padding:20px;border-radius:18px"><h2>Accesos actuales</h2>{% for a in administradores %}<form method="post" action="{{url_for('equipo_admin.editar',admin_id=a[0])}}" style="display:grid;grid-template-columns:1fr 1.4fr 1fr 1fr auto;gap:10px;padding:14px 0;border-top:1px solid #eee;align-items:center"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><b>{{a[1]}}</b><span>{{a[2] or '—'}}</span><select name="rol">{% for r in roles %}<option value="{{r}}" {% if a[3]==r %}selected{% endif %}>{{r}}</option>{% endfor %}</select><select name="activo"><option value="1" {% if a[4] %}selected{% endif %}>Activo</option><option value="0" {% if not a[4] %}selected{% endif %}>Desactivado</option></select><button>Guardar</button></form>{% endfor %}</div></div>{% endblock %}
+{% extends 'base_admin.html' %}
+{% block admin_title %}Equipo administrador | MAHORATIME{% endblock %}
+{% block admin_content %}
+<section class="mobile-page admin-team-page">
+  <header class="mobile-page-hero">
+    <span class="mobile-kicker">SEGURIDAD</span>
+    <h1>Equipo administrador</h1>
+    <p>Crea accesos separados y asigna responsabilidades sin compartir contraseñas.</p>
+  </header>
+  <form method="post" action="{{ url_for('equipo_admin.nuevo') }}" class="mobile-surface mobile-form-card admin-team-new">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Crear acceso</h2>
+    <label>Usuario<input name="usuario" placeholder="Usuario" required></label>
+    <label>Correo<input type="email" name="email" placeholder="correo@empresa.com" required></label>
+    <label>Contraseña<input type="password" name="password" placeholder="Contraseña (10+ caracteres)" required></label>
+    <label>Rol<select name="rol">{% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select></label>
+    <button type="submit">Crear acceso</button>
+  </form>
+  <section class="mobile-surface admin-team-current">
+    <h2>Accesos actuales</h2>
+    <div class="admin-team-list">
+      {% for a in administradores %}
+      <form method="post" action="{{ url_for('equipo_admin.editar', admin_id=a[0]) }}" class="admin-team-card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="admin-team-identity"><strong>{{ a[1] }}</strong><span>{{ a[2] or '—' }}</span></div>
+        <label>Rol<select name="rol">{% for r in roles %}<option value="{{ r }}" {% if a[3]==r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+        <label>Estado<select name="activo"><option value="1" {% if a[4] %}selected{% endif %}>Activo</option><option value="0" {% if not a[4] %}selected{% endif %}>Desactivado</option></select></label>
+        <button type="submit">Guardar cambios</button>
+      </form>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

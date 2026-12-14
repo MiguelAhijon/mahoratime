@@ -40,7 +40,7 @@
 
     color: #64748b;
 
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -77,7 +77,7 @@
 
     color: #64748b;
 
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.7;
 }
 
@@ -133,7 +133,7 @@
 .datos-health strong {
     color: #0f172a;
 
-    font-size: 13px;
+    font-size: 15px;
 }
 
 
@@ -142,7 +142,7 @@
 
     color: #94a3b8;
 
-    font-size: 11px;
+    font-size: 14px;
 }
 
 
@@ -183,7 +183,7 @@
 
     color: #64748b;
 
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -199,7 +199,7 @@
     color: #94a3b8;
     background: #f8fafc;
 
-    font-size: 9px;
+    font-size: 13px;
     letter-spacing: 0.08em;
 }
 
@@ -222,7 +222,7 @@
 
     color: #94a3b8;
 
-    font-size: 12px;
+    font-size: 15px;
 }
 
 
@@ -286,7 +286,7 @@
 
     color: #2563eb;
 
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 900;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -315,7 +315,7 @@
     color: #64748b;
     background: #f8fafc;
 
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -334,7 +334,7 @@
 
     color: #64748b;
 
-    font-size: 12px;
+    font-size: 15px;
 }
 
 
@@ -431,7 +431,7 @@
 
     color: #94a3b8;
 
-    font-size: 11px;
+    font-size: 14px;
 }
 
 
@@ -471,7 +471,7 @@
     background: transparent;
 
     font: inherit;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 700;
 
     transition:
@@ -491,7 +491,7 @@
     color: #94a3b8;
     background: #e9eef5;
 
-    font-size: 9px;
+    font-size: 13px;
 }
 
 
@@ -543,7 +543,7 @@
 
     color: #94a3b8;
 
-    font-size: 12px;
+    font-size: 15px;
 }
 
 
@@ -575,7 +575,7 @@
 
     color: #64748b;
 
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -597,7 +597,7 @@
     background: #ffffff;
 
     font: inherit;
-    font-size: 12px;
+    font-size: 15px;
 
     transition:
         border-color 150ms ease,
@@ -634,7 +634,7 @@
 
     text-decoration: none;
 
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 800;
 
     white-space: nowrap;
@@ -690,7 +690,7 @@
     color: #94a3b8;
     background: #fafbfc;
 
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 900;
     letter-spacing: 0.09em;
     text-align: left;
@@ -707,7 +707,7 @@
 
     color: #475569;
 
-    font-size: 12px;
+    font-size: 15px;
 
     vertical-align: middle;
 }
@@ -738,7 +738,7 @@
         "Liberation Mono",
         monospace;
 
-    font-size: 10px;
+    font-size: 14px;
 }
 
 
@@ -752,7 +752,7 @@
 .datos-person strong {
     color: #1e293b;
 
-    font-size: 12px;
+    font-size: 15px;
 }
 
 
@@ -772,7 +772,7 @@
     color: #2563eb;
     background: #eff6ff;
 
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 900;
 }
 
@@ -787,7 +787,7 @@
 
     border-radius: 7px;
 
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 800;
 
     white-space: nowrap;
@@ -854,7 +854,7 @@
         "Liberation Mono",
         monospace;
 
-    font-size: 10px !important;
+    font-size: 14px !important;
 }
 
 
@@ -883,7 +883,7 @@
     color: #94a3b8;
     background: #fafbfc;
 
-    font-size: 11px;
+    font-size: 14px;
 }
 
 
@@ -939,7 +939,7 @@
     color: #64748b;
     background: #f8fafc;
 
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 900;
 }
 
@@ -949,7 +949,7 @@
 
     color: #1e293b;
 
-    font-size: 14px;
+    font-size: 16px;
 }
 
 
@@ -958,7 +958,7 @@
 
     color: #94a3b8;
 
-    font-size: 11px;
+    font-size: 14px;
 }
 
 
@@ -996,7 +996,7 @@
     color: #2563eb;
     background: #dbeafe;
 
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 900;
 }
 
@@ -1008,7 +1008,7 @@
 
     color: #1e3a8a;
 
-    font-size: 11px;
+    font-size: 14px;
 }
 
 
@@ -1017,7 +1017,7 @@
 
     color: #64748b;
 
-    font-size: 10px;
+    font-size: 14px;
     line-height: 1.55;
 }
 

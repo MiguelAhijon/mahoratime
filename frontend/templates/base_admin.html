@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{% block admin_title %}Administración | {{ empresa_actual.nombre_comercial if empresa_actual else 'MAHORATIME' }}{% endblock %}{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=20261026.3">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=20261028.5">
 {% block admin_styles %}{% endblock %}
 {% endblock %}
 {% block body_class %}admin-body{% endblock %}
@@ -48,6 +48,7 @@
                 <a href="/admin/jornadas" class="admin-menu-link {% if request.path.startswith('/admin/jornadas') %}activo{% endif %}"><span class="admin-menu-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="admin-menu-text">Jornadas</span></a>
                 <a href="{{ url_for('horarios.horarios') }}" class="admin-menu-link {% if request.path.startswith('/admin/horarios') %}activo{% endif %}"><span class="admin-menu-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6h6"/></svg></span><span class="admin-menu-text">Horarios</span></a>
                 <a href="{{ url_for('ausencias.ausencias') }}" class="admin-menu-link {% if request.path.startswith('/admin/ausencias') %}activo{% endif %}"><span class="admin-menu-icon"><svg viewBox="0 0 24 24"><path d="M5 3v4M19 3v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="m9 15 2 2 4-4"/></svg></span><span class="admin-menu-text">Vacaciones y ausencias</span></a>
+                {% if rol in ('propietario', 'administrador', 'rrhh') %}<a href="{{ url_for('documentos.admin_documentos') }}" class="admin-menu-link {% if request.path.startswith('/admin/documentos') %}activo{% endif %}"><span class="admin-menu-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span><span class="admin-menu-text">Documentos</span></a>{% endif %}
             </div>
 
             <div class="admin-nav-group">
@@ -100,5 +101,5 @@
         </main>
     </div>
 </div>
-<script src="{{ url_for('static', filename='js/admin-shell.js') }}?v=20261026.3"></script>
+<script src="{{ url_for('static', filename='js/admin-shell.js') }}?v=20261028.4"></script>
 {% endblock %}

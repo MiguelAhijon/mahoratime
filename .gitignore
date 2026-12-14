@@ -98,3 +98,15 @@ desktop.ini
 CAMBIOS_MULTIEMPRESA.txt
 INSTALAR_BLOQUE_FUNCIONAL.txt
 INSTALAR_CIERRE_FUNCIONAL.txt
+# Documentos privados de empleados
+storage/documentos/
+
+# Proteccion adicional de archivos sensibles
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.pfx
+*.p12
+.cloudflared/

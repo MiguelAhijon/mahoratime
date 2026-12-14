@@ -1,1 +1,33 @@
-{% extends 'base_admin.html' %}{% block admin_title %}Calendario | MAHORATIME{% endblock %}{% block admin_content %}<div style="padding:28px"><p>PLANIFICACIÓN</p><h1>Calendario de equipo</h1><p>Vista mensual de vacaciones, permisos y bajas para detectar solapamientos.</p><form method="get" style="margin:20px 0"><input type="number" name="month" min="1" max="12" value="{{month}}"><input type="number" name="year" min="2020" max="2100" value="{{year}}"><button>Ver mes</button></form><div style="background:white;padding:20px;border-radius:18px"><h2>{{primero}} → {{ultimo}}</h2><table style="width:100%;border-collapse:collapse"><tr><th align="left">Empleado</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Estado</th><th align="left">Motivo</th></tr>{% for a in ausencias %}<tr style="border-top:1px solid #eee"><td style="padding:14px 0"><b>{{a[1]}}</b></td><td align="center">{{a[2]}}</td><td align="center">{{a[3]}}</td><td align="center">{{a[4]}}</td><td align="center"><b>{{a[5]|upper}}</b></td><td>{{a[6] or '—'}}</td></tr>{% else %}<tr><td colspan="6" style="padding:25px">No hay ausencias en este mes.</td></tr>{% endfor %}</table></div></div>{% endblock %}
+{% extends 'base_admin.html' %}
+{% block admin_title %}Calendario | MAHORATIME{% endblock %}
+{% block admin_content %}
+<section class="mobile-page calendar-page">
+  <header class="mobile-page-hero">
+    <span class="mobile-kicker">PLANIFICACIÓN</span>
+    <h1>Calendario de equipo</h1>
+    <p>Vista mensual de vacaciones, permisos y bajas para detectar solapamientos.</p>
+  </header>
+  <form method="get" class="calendar-filter">
+    <label><span>Mes</span><input type="number" name="month" min="1" max="12" value="{{ month }}"></label>
+    <label><span>Año</span><input type="number" name="year" min="2020" max="2100" value="{{ year }}"></label>
+    <button type="submit">Ver mes</button>
+  </form>
+  <section class="mobile-surface">
+    <h2>{{ primero }} → {{ ultimo }}</h2>
+    <div class="calendar-list">
+      {% for a in ausencias %}
+      <article class="calendar-item">
+        <div><span>Empleado</span><strong>{{ a[1] }}</strong></div>
+        <div><span>Tipo</span><strong>{{ a[2] }}</strong></div>
+        <div><span>Desde</span><strong>{{ a[3] }}</strong></div>
+        <div><span>Hasta</span><strong>{{ a[4] }}</strong></div>
+        <div><span>Estado</span><strong>{{ a[5]|upper }}</strong></div>
+        <div class="calendar-reason"><span>Motivo</span><strong>{{ a[6] or '—' }}</strong></div>
+      </article>
+      {% else %}
+      <div class="mobile-empty">No hay ausencias en este mes.</div>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

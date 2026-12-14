@@ -1,0 +1,82 @@
+{% extends "base_admin.html" %}
+{% block admin_title %}Documentos | Administración{% endblock %}
+{% block page_title %}Documentos{% endblock %}
+{% block admin_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/documentos.css') }}?v=20261028.5">{% endblock %}
+{% block admin_content %}
+<section class="admin-page-header docs-header">
+    <div>
+        <span class="admin-page-badge">Documentación</span>
+        <h2>Documentos de empleados</h2>
+        <p>Intercambia PDFs con la plantilla, revisa justificantes y conserva el estado de cada envío.</p>
+    </div>
+</section>
+
+<div class="docs-kpis">
+    <article><span>Total</span><strong>{{ documentos|length }}</strong><small>documentos registrados</small></article>
+    <article><span>Pendientes</span><strong>{{ documentos|selectattr('8', 'equalto', 'pendiente')|list|length }}</strong><small>por revisar</small></article>
+    <article><span>Empleados</span><strong>{{ accesos|length }}</strong><small>con espacio documental</small></article>
+</div>
+
+<div class="docs-grid">
+    <section class="admin-card docs-card">
+        <div class="admin-card-header"><div><h3>Enviar documento a un empleado</h3><p>El empleado podrá descargarlo desde su espacio privado.</p></div></div>
+        <div class="admin-card-body">
+            <form action="{{ url_for('documentos.admin_enviar_documento') }}" method="POST" enctype="multipart/form-data" class="docs-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>Empleado<select name="empleado_id" required><option value="">Selecciona empleado</option>{% for e in accesos %}<option value="{{ e[0] }}">{{ e[1] }}</option>{% endfor %}</select></label>
+                <label>Título<input type="text" name="titulo" maxlength="120" placeholder="Ej. Comunicación de vacaciones" required></label>
+                <label>Categoría<select name="categoria">{% for c in categorias %}<option>{{ c }}</option>{% endfor %}</select></label>
+                <label>Archivo PDF<input type="file" name="archivo" accept="application/pdf,.pdf" required><small>Solo PDF · máximo 10 MB</small></label>
+                <button class="admin-button admin-button-primary" type="submit">Enviar documento</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="admin-card docs-card">
+        <div class="admin-card-header"><div><h3>Acceso del empleado</h3><p>Genera un enlace privado para que pueda enviar y consultar sus PDFs.</p></div></div>
+        <div class="admin-card-body docs-access-list">
+            {% for e in accesos %}
+            <div class="docs-access-row">
+                <div><strong>{{ e[1] }}</strong><span>{% if e[3] %}Acceso preparado{% else %}Sin enlace todavía{% endif %}</span></div>
+                {% if e[3] %}
+                    <div class="docs-link-box"><input readonly value="{{ base_publica }}/documentos/empleado/{{ e[3] }}"><a class="docs-open" href="{{ base_publica }}/documentos/empleado/{{ e[3] }}" target="_blank">Abrir</a></div>
+                    <form method="POST" action="{{ url_for('documentos.admin_crear_acceso', empleado_id=e[0]) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="regenerar" value="1"><button class="docs-secondary" type="submit">Renovar enlace</button></form>
+                {% else %}
+                    <form method="POST" action="{{ url_for('documentos.admin_crear_acceso', empleado_id=e[0]) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="docs-secondary" type="submit">Crear acceso</button></form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<section class="admin-card docs-table-card">
+    <div class="admin-card-header"><div><h3>Bandeja documental</h3><p>Los documentos del empleado quedan pendientes hasta que administración los aprueba o rechaza.</p></div></div>
+    <div class="docs-table-wrap">
+        <table class="docs-table">
+            <thead><tr><th>Fecha</th><th>Empleado</th><th>Origen</th><th>Documento</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+            {% for d in documentos %}
+                <tr>
+                    <td>{{ d[10] }}</td><td><strong>{{ d[2] }}</strong></td>
+                    <td>{% if d[3]=='empleado' %}Empleado{% else %}Administración{% endif %}</td>
+                    <td><strong>{{ d[4] }}</strong><small>{{ d[5] }} · {{ (d[7] / 1024)|round(1) }} KB</small></td>
+                    <td><span class="docs-status docs-status-{{ d[8] }}">{{ d[8]|capitalize }}</span>{% if d[9] %}<small class="docs-comment">{{ d[9] }}</small>{% endif %}</td>
+                    <td class="docs-actions">
+                        <a href="{{ url_for('documentos.admin_descargar', documento_id=d[0]) }}" class="docs-secondary">Descargar</a>
+                        {% if d[3]=='empleado' and d[8]=='pendiente' %}
+                        <form method="POST" action="{{ url_for('documentos.admin_revisar', documento_id=d[0]) }}" class="docs-review-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="text" name="comentario" placeholder="Comentario opcional">
+                            <button name="estado" value="aprobado" class="docs-approve">Aprobar</button>
+                            <button name="estado" value="rechazado" class="docs-reject">Rechazar</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}<tr><td colspan="6" class="docs-empty">Todavía no hay documentos.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

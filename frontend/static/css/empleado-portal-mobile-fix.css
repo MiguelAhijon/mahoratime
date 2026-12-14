@@ -1,0 +1,40 @@
+/* MAHORATIME - ajuste no invasivo para navegación inferior móvil.
+   Cargar después de empleado-portal.css. No modifica JS, WebAuthn ni formularios. */
+@media (max-width: 760px) {
+  .empleado-portal-body .ep-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Reserva espacio real para el menú fijo, incluso con la zona segura de iOS. */
+  .empleado-portal-body .ep-main {
+    padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Evita que los enlaces #fichar, #fichajes, etc. queden ocultos. */
+  .empleado-portal-body .ep-card[id] {
+    scroll-margin-top: 90px;
+    scroll-margin-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .empleado-portal-body .ep-mobile-nav {
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    left: max(10px, env(safe-area-inset-left, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    padding: 7px 5px;
+  }
+
+  .empleado-portal-body .ep-mobile-nav a {
+    min-width: 0;
+    min-height: 54px;
+  }
+}
+
+@media (max-width: 340px) {
+  .empleado-portal-body .ep-main {
+    padding-bottom: calc(145px + env(safe-area-inset-bottom, 0px));
+  }
+}

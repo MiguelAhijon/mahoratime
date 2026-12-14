@@ -17,6 +17,7 @@ def horarios():
     con = conectar_db()
     try:
         empleados = obtener_horarios_empresa(con, session["empresa_id"])
+        con.commit()
     finally:
         con.close()
     return render_template("horarios.html", empleados=empleados, dias=DIAS)
@@ -31,7 +32,7 @@ def guardar(empleado_id, dia):
     try:
         guardar_horario(con, session["empresa_id"], empleado_id, dia, activo,
                         request.form.get("hora_inicio", ""), request.form.get("hora_fin", ""),
-                        request.form.get("descanso_minutos", "0"))
+                        request.form.get("descanso_minutos", "0"), request.form.get("hora_inicio_2"), request.form.get("hora_fin_2"))
         registrar_evento(con, session["empresa_id"], session["admin_id"], "Horario actualizado", "empleado", empleado_id, f"Día {dia}")
         con.commit()
         flash("Horario guardado correctamente.", "exito")

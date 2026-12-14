@@ -287,3 +287,58 @@ def estado_desafio_terminal(token):
         })
     finally:
         conexion.close()
+
+
+@terminal_bp.route('/e/<slug>/pin', methods=['GET', 'POST'])
+def terminal_pin(slug):
+    from backend.services import pin_service, descansos_service
+    from flask import flash, get_flashed_messages
+    con = conectar_db()
+    try:
+        empresa = obtener_empresa_activa_por_slug(con, slug)
+        terminal = _terminal_de_sesion(con, empresa[0]) if empresa else None
+        if not terminal:
+            return 'Terminal no autorizado', 403
+        eid, tid = empresa[0], terminal[0]
+        if request.method == 'POST':
+            con.execute('BEGIN IMMEDIATE')
+            pin_service.asegurar(con)
+            descansos_service.asegurar(con)
+            pin = request.form.get('pin', '')
+            token, error = pin_service.identificar(con, current_app.secret_key, eid, tid,
+                pin if len(pin) == 6 and pin.isascii() and pin.isdigit() else '')
+            if token:
+                empleado = pin_service.autorizado(con, token, eid, tid)
+                con.execute('DELETE FROM pin_autorizaciones WHERE token=? AND empresa_id=? AND terminal_id=?', (token,eid,tid))
+                if not empleado:
+                    error = 'Identificación no válida.'
+                else:
+                    ultimo = con.execute('SELECT tipo,modalidad,fecha_hora FROM fichajes WHERE empleado_id=? ORDER BY id DESC LIMIT 1', (empleado[0],)).fetchone()
+                    ahora = datetime.now()
+                    reciente = False
+                    if ultimo and ultimo[2]:
+                        try:
+                            reciente = (ahora - datetime.fromisoformat(ultimo[2])).total_seconds() < 30
+                        except ValueError:
+                            pass
+                    abierto = bool(ultimo and ultimo[0] == 'entrada')
+                    descanso = con.execute('SELECT 1 FROM descansos WHERE empresa_id=? AND empleado_id=? AND fin IS NULL', (eid,empleado[0])).fetchone()
+                    if reciente:
+                        error = 'Ya has fichado recientemente. Espera 30 segundos.'
+                    elif descanso:
+                        error = 'Finaliza el descanso antes de fichar la salida.'
+                    else:
+                        tipo = 'salida' if abierto else 'entrada'
+                        modalidad = ultimo[1] if abierto else 'presencial'
+                        con.execute('INSERT INTO fichajes (empleado_id,tipo,fecha,hora,firma,fecha_hora,modalidad,metodo_autenticacion,origen_fichaje,credencial_verificada) VALUES(?,?,?,?,?,?,?,?,?,?)', (empleado[0],tipo,ahora.strftime('%d/%m/%Y'),ahora.strftime('%H:%M:%S'),'',ahora.strftime('%Y-%m-%d %H:%M:%S'),modalidad,'pin','terminal',0))
+                        flash(f'{empleado[1]}: {tipo} registrada a las {ahora:%H:%M:%S}.', 'pin_ok')
+            if error:
+                flash(error, 'pin_error')
+            con.commit()
+            return redirect(url_for('terminal.terminal_pin', slug=slug), code=303)
+        mensajes = get_flashed_messages(with_categories=True, category_filter=['pin_ok','pin_error'])
+        respuesta = current_app.make_response(render_template('terminal_pin.html', slug=slug, mensajes=mensajes))
+        respuesta.headers['Cache-Control'] = 'no-store'
+        return respuesta
+    finally:
+        con.close()

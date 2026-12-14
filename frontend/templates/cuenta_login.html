@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
+
+    <meta name="theme-color" content="#f7f4ee">
+
+    <title>Acceder | MAHORATIME</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/cuenta.css') }}"
+    >
+
+    <link
+        rel="manifest"
+        href="/manifest.webmanifest"
+    >
+
+    <link
+        rel="apple-touch-icon"
+        href="{{ url_for('static', filename='img/pwa-192.png') }}"
+    >
+</head>
+
+<body data-initial-mode="{{ modo_inicial or 'empleado' }}">
+
+    <main class="account-shell">
+
+        <section class="account-card">
+
+            <!-- ================================================= -->
+            <!-- MARCA -->
+            <!-- ================================================= -->
+
+            <header class="account-brand">
+
+                <div class="account-brand-mark">
+                    M
+                </div>
+
+                <div>
+                    <strong>MAHORATIME</strong>
+                    <span>Control horario</span>
+                </div>
+
+            </header>
+
+
+            <!-- ================================================= -->
+            <!-- CABECERA -->
+            <!-- ================================================= -->
+
+            <div class="account-heading">
+
+                <span class="account-kicker">
+                    ACCESO SEGURO
+                </span>
+
+                <h1>
+                    Bienvenido
+                </h1>
+
+                <p id="accountIntro">
+                    Elige cómo quieres acceder a tu espacio.
+                </p>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- CSRF -->
+            <!-- ================================================= -->
+
+            <input
+                type="hidden"
+                id="csrf"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <!-- ================================================= -->
+            <!-- ERROR GENERAL -->
+            <!-- ================================================= -->
+
+            <div
+                id="accountError"
+                class="account-error"
+                role="alert"
+                hidden
+            ></div>
+
+
+            {% if mensaje_error %}
+
+                <div
+                    class="account-error"
+                    role="alert"
+                >
+                    {{ mensaje_error }}
+                </div>
+
+            {% endif %}
+
+
+            <!-- ================================================= -->
+            <!-- TIPOS DE ACCESO -->
+            <!-- ================================================= -->
+
+            <nav class="account-roles" aria-label="Tipo de acceso">
+                <button type="button" class="account-role" data-mode="empleado" aria-pressed="true">Empleado</button>
+                <button type="button" class="account-role" data-mode="admin" aria-pressed="false">Administrador</button>
+                <a class="account-role account-role-link" href="{{ url_for('empresa_access.login') }}">Terminal</a>
+            </nav>
+
+
+            <!-- ================================================= -->
+            <!-- ACCESO EMPLEADO -->
+            <!-- ================================================= -->
+
+            <form id="identifyForm" class="account-form" data-panel="empleado">
+
+                <div class="account-field">
+                    <label for="accountEmail">Correo electrónico personal</label>
+                    <input
+                        type="email"
+                        id="accountEmail"
+                        name="email"
+                        value="{{ email_inicial or '' }}"
+                        placeholder="tu@empresa.com"
+                        autocomplete="email"
+                        inputmode="email"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="account-primary">
+                    Continuar <span>→</span>
+                </button>
+
+            </form>
+
+
+            <!-- ================================================= -->
+            <!-- ACCESO ADMINISTRADOR -->
+            <!-- ================================================= -->
+
+            <form
+                id="adminForm"
+                class="account-form"
+                data-panel="admin"
+                action="{{ url_for('cuenta.acceso_admin') }}"
+                method="POST"
+                hidden
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="account-field">
+                    <label for="adminEmpresa">Identificador de empresa</label>
+                    <input
+                        id="adminEmpresa"
+                        name="empresa"
+                        type="text"
+                        value="{{ empresa_inicial or '' }}"
+                        placeholder="Ej.: mais"
+                        autocomplete="organization"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        required
+                    >
+                </div>
+
+                <div class="account-field">
+                    <label for="adminUsuario">Usuario de administración</label>
+                    <input
+                        id="adminUsuario"
+                        name="usuario"
+                        type="text"
+                        value="{{ usuario_inicial or '' }}"
+                        placeholder="Ej.: admin"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        required
+                    >
+                </div>
+
+                <div class="account-field">
+                    <label for="adminPassword">Contraseña</label>
+                    <input
+                        id="adminPassword"
+                        name="password"
+                        type="password"
+                        placeholder="Tu contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="account-primary">
+                    Entrar en administración <span>→</span>
+                </button>
+
+                <!-- RECUPERAR CONTRASEÑA -->
+
+                <div style="text-align: center; margin-top: 18px;">
+                    <a
+                        href="{{ url_for('auth.recuperar_password') }}"
+                        style="
+                            color: #2563eb;
+                            font-size: 14px;
+                            font-weight: 600;
+                            text-decoration: none;
+                        "
+                    >
+                        ¿Has olvidado tu contraseña?
+                    </a>
+                </div>
+
+            </form>
+
+
+            <!-- ================================================= -->
+            <!-- SELECCIÓN DE EMPRESA -->
+            <!-- ================================================= -->
+
+            <section
+                id="companySelection"
+                class="account-form"
+                hidden
+                aria-label="Elegir empresa"
+            >
+
+                <div class="account-identity">
+                    <span>Correo identificado</span>
+                    <strong id="selectedEmail"></strong>
+                </div>
+
+                <p class="account-helper">
+                    Elige la empresa en la que quieres acceder.
+                    Cada espacio mantiene sus datos separados.
+                </p>
+
+                <div id="companyList" class="account-companies"></div>
+
+                <button type="button" class="account-back" data-back>
+                    ← Cambiar correo
+                </button>
+
+            </section>
+
+
+            <!-- ================================================= -->
+            <!-- ACCESO CON PASSKEY -->
+            <!-- ================================================= -->
+
+            <div
+                id="employeeForm"
+                class="account-form"
+                hidden
+            >
+
+                <div class="account-identity">
+
+                    <span>
+                        Cuenta de empleado
+                    </span>
+
+                    <strong id="employeeName">Empleado</strong>
+
+                    <span
+                        id="employeeCompany"
+                        class="account-company-caption"
+                    ></span>
+
+                </div>
+
+
+                <div class="account-passkey-info">
+
+                    <div class="account-passkey-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Verifica tu identidad
+                        </strong>
+
+                        <p>
+                            Utiliza la passkey guardada en tu dispositivo.
+                            En iPhone podrás confirmar el acceso con Face ID,
+                            Touch ID o el método de seguridad configurado.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="passkeyLogin"
+                    class="account-primary"
+                >
+                    Entrar con passkey
+                    <span>→</span>
+                </button>
+
+
+                <button type="button" id="qrLogin" class="account-primary" style="margin-top:12px;background:#edf3ff;color:#12366a;">
+                    Autorizar desde mi móvil (sin Bluetooth)
+                </button>
+                <section id="qrPanel" hidden style="text-align:center;padding:16px 0;">
+                    <p>Escanea el QR con tu móvil y confirma el acceso con tu passkey.</p>
+                    <img id="qrImage" alt="QR de autorización" style="max-width:220px;width:100%;" />
+                    <p>Código de comprobación: <strong id="qrCode"></strong></p>
+                    <p id="qrStatus" role="status">Esperando confirmación…</p>
+                    <button type="button" id="qrCancel" class="account-back">Cancelar autorización</button>
+                </section>
+
+                <button
+                    type="button"
+                    class="account-back"
+                    data-back
+                >
+                    ← Usar otra cuenta
+                </button>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- VOLVER A LA WEB PRINCIPAL -->
+            <!-- ================================================= -->
+
+            <div style="text-align: center; margin: 22px 0 16px;">
+
+                <a
+                    href="https://app.mahoratime.es/"
+                    style="
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 12px 20px;
+                        border: 1px solid #dbe2ea;
+                        border-radius: 10px;
+                        color: #475569;
+                        font-size: 14px;
+                        font-weight: 600;
+                        text-decoration: none;
+                    "
+                >
+                    ← Volver a la web principal
+                </a>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- PIE -->
+            <!-- ================================================= -->
+
+            <footer class="account-footer">
+
+                <span>
+                    Acceso protegido por MAHORATIME
+                </span>
+
+                <span class="account-footer-dot">
+                    ·
+                </span>
+
+                <span>
+                    Passkeys
+                </span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+
+    <script
+        src="{{ url_for('static', filename='js/cuenta.js') }}"
+        defer
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/pwa.js') }}"
+        defer
+    ></script>
+
+</body>
+</html>

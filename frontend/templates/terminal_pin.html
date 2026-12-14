@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Terminal PIN | MAHORATIME{% endblock %}
+{% block body %}
+<main class="pin-panel">
+<h1>MAHORATIME · Terminal</h1>
+<p>Introduce tu PIN para registrar automáticamente tu entrada o salida.</p>
+{% for categoria, mensaje in mensajes %}<p role="{{ 'alert' if categoria == 'pin_error' else 'status' }}" class="{{ categoria }}">{{ mensaje }}</p>{% endfor %}
+<form method="post" autocomplete="off" id="pin-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="pin">Introduce tu PIN personal</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+<div class="pin-teclado">{% for n in ['1','2','3','4','5','6','7','8','9','C','0','⌫'] %}<button type="button" data-pin="{{ n }}">{{ n }}</button>{% endfor %}</div>
+<button type="submit">Fichar</button>
+</form>
+<a href="{{ url_for('fichajes.inicio_empresa',slug=slug) }}">Volver al terminal con passkey</a>
+</main>
+{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/terminal_pin.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/terminal_pin.js') }}" defer></script>{% endblock %}

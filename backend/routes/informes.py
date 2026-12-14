@@ -92,7 +92,7 @@ def obtener_datos_informe():
         fichajes.fecha,
         fichajes.hora,
         fichajes.fecha_hora,
-        fichajes.modalidad
+        fichajes.modalidad, fichajes.origen_fichaje
     FROM fichajes
     JOIN empleados
         ON fichajes.empleado_id = empleados.id
@@ -103,10 +103,13 @@ def obtener_datos_informe():
     empresa_id,
 )).fetchall()
 
+    from backend.services.descansos_service import tiempos
+    descansos = tiempos(conexion, empresa_id)
+    conexion.commit()
     conexion.close()
 
     jornadas = calcular_jornadas(
-        fichajes
+        fichajes, descansos
     )
 
     jornadas_filtradas = filtrar_jornadas(

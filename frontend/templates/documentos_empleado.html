@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Mis documentos | MAHORATIME{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/documentos.css') }}?v=20261028.1">{% endblock %}
+{% block body_class %}docs-employee-body{% endblock %}
+{% block body %}
+<main class="docs-employee-shell">
+    <header class="docs-employee-hero">
+        <div class="docs-wordmark">MAHORATIME</div>
+        <span>ESPACIO DOCUMENTAL DEL EMPLEADO</span>
+        <h1>Hola, {{ empleado_nombre }}</h1>
+        <p>Envía justificantes en PDF a administración y consulta los documentos que la empresa comparte contigo.</p>
+    </header>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}{% if mensajes %}<div class="docs-flashes">{% for categoria, mensaje in mensajes %}<div class="docs-flash {{ categoria }}">{{ mensaje }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+
+    <section class="docs-employee-grid">
+        <article class="docs-employee-card">
+            <h2>Enviar un documento</h2>
+            <p>Por ejemplo, un justificante médico, permiso o cualquier PDF que deba revisar administración.</p>
+            <form action="{{ url_for('documentos.portal_empleado_enviar', token=token) }}" method="POST" enctype="multipart/form-data" class="docs-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>Título<input type="text" name="titulo" maxlength="120" placeholder="Ej. Justificante médico" required></label>
+                <label>Tipo<select name="categoria">{% for c in categorias %}<option>{{ c }}</option>{% endfor %}</select></label>
+                <label>PDF<input type="file" name="archivo" accept="application/pdf,.pdf" required><small>Solo PDF · máximo 10 MB</small></label>
+                <button type="submit" class="docs-employee-primary">Enviar a administración</button>
+            </form>
+        </article>
+
+        <article class="docs-employee-card docs-privacy-card">
+            <span class="docs-lock">✓</span><h2>Espacio privado</h2>
+            <p>Este enlace da acceso únicamente a los documentos asociados a tu perfil. No lo compartas con otras personas.</p>
+            <p>Los documentos enviados por ti quedan <strong>pendientes</strong> hasta que administración los revise.</p>
+        </article>
+    </section>
+
+    <section class="docs-employee-card docs-my-docs">
+        <div class="docs-employee-section-head"><div><span>TUS ARCHIVOS</span><h2>Historial documental</h2></div><strong>{{ documentos|length }}</strong></div>
+        <div class="docs-employee-list">
+            {% for d in documentos %}
+            <div class="docs-employee-doc">
+                <div><span class="docs-origin">{% if d[1]=='admin' %}Enviado por administración{% else %}Enviado por ti{% endif %}</span><h3>{{ d[2] }}</h3><p>{{ d[3] }} · {{ d[8] }}</p>{% if d[7] %}<p class="docs-review-note">{{ d[7] }}</p>{% endif %}</div>
+                <div class="docs-employee-doc-actions"><span class="docs-status docs-status-{{ d[6] }}">{{ d[6]|capitalize }}</span><a href="{{ url_for('documentos.portal_empleado_descargar', token=token, documento_id=d[0]) }}">Descargar PDF</a></div>
+            </div>
+            {% else %}<p class="docs-empty">Todavía no tienes documentos.</p>{% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

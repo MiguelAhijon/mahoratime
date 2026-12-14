@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}PIN generado | MAHORATIME{% endblock %}
+{% block body %}
+<main style="max-width:520px;margin:60px auto;padding:32px;background:white;border-radius:20px;color:#152238;text-align:center">
+<h1>PIN personal generado</h1><p>Comunícalo de forma privada al trabajador. No se volverá a mostrar.</p>
+<p style="font-size:42px;letter-spacing:8px;font-weight:bold">{{ pin }}</p>
+<p>El PIN anterior ya no es válido.</p><a href="{{ url_for('empleados.gestionar_empleados') }}">Volver a empleados</a>
+</main>
+{% endblock %}

@@ -131,260 +131,12 @@ def _obtener_slug_terminal_actual():
     "/admin/login",
     methods=["GET", "POST"],
 )
-@limiter.limit(
-    "5 per minute",
-    methods=["POST"],
-)
 def login_admin():
-
-    # Si ya existe una sesión de administrador,
-    # lo enviamos directamente al panel.
-    if (
-        session.get("admin_id")
-        and session.get("empresa_id")
-    ):
-        return redirect(
-            url_for(
-                "admin.panel_admin"
-            )
-        )
-
-    mensaje_error = None
-
-    if request.method == "POST":
-
-        usuario = request.form.get(
-            "usuario",
-            "",
-        ).strip()
-
-        empresa_terminal_id = session.get("terminal_empresa_id")
-
-        password = request.form.get(
-            "password",
-            "",
-        )
-
-        # ------------------------------------------
-        # CONTROL DEL CONTADOR VISUAL
-        # ------------------------------------------
-
-        ahora = time.time()
-
-        inicio_ventana = session.get(
-            "inicio_intentos_login"
-        )
-
-        # Si no existe una ventana anterior o ya
-        # ha pasado un minuto, reiniciamos el contador.
-        if (
-            inicio_ventana is None
-            or ahora - inicio_ventana
-            >= VENTANA_INTENTOS_SEGUNDOS
-        ):
-            session[
-                "inicio_intentos_login"
-            ] = ahora
-
-            session[
-                "intentos_login"
-            ] = 0
-
-        if not empresa_terminal_id:
-            mensaje_error = "Accede primero con las credenciales de tu empresa."
-            return render_template("login.html", mensaje_error=mensaje_error, terminal_slug=None)
-
-        # ------------------------------------------
-        # BUSCAR ADMINISTRADOR Y EMPRESA
-        # ------------------------------------------
-
-        conexion = conectar_db()
-
-        try:
-
-            administrador = conexion.execute(
-                """
-                SELECT
-                    a.id,
-                    a.usuario,
-                    a.email,
-                    a.password_hash,
-                    a.empresa_id,
-                    e.nombre,
-                    e.nombre_comercial,
-                    e.slug,
-                    e.activo
-                FROM administradores a
-
-                INNER JOIN empresas e
-                    ON e.id = a.empresa_id
-
-                WHERE a.empresa_id = ?
-                  AND (
-                        a.usuario = ? COLLATE NOCASE
-                        OR a.email = ? COLLATE NOCASE
-                  )
-                LIMIT 1
-                """,
-                (
-                    empresa_terminal_id,
-                    usuario,
-                    usuario,
-                ),
-            ).fetchone()
-
-        finally:
-
-            conexion.close()
-
-        # ------------------------------------------
-        # LOGIN CORRECTO
-        # ------------------------------------------
-
-        if (
-            administrador
-            and check_password_hash(
-                administrador[3],
-                password,
-            )
-        ):
-
-            admin_id = administrador[0]
-            empresa_id = administrador[4]
-            empresa_activa = bool(
-                administrador[8]
-            )
-
-            # Todo administrador debe pertenecer
-            # obligatoriamente a una empresa.
-            if empresa_id is None:
-
-                current_app.logger.error(
-                    "Administrador sin empresa asociada."
-                )
-
-                _limpiar_sesion_preservando_terminal()
-
-                mensaje_error = (
-                    "La cuenta de administrador no está "
-                    "asociada a ninguna empresa."
-                )
-
-                return render_template(
-                    "login.html",
-                    mensaje_error=mensaje_error,
-                    terminal_slug=_obtener_slug_terminal_actual(),
-                )
-
-            # Una empresa desactivada no puede acceder
-            # al workspace aunque las credenciales
-            # del administrador sean correctas.
-            if not empresa_activa:
-
-                current_app.logger.warning(
-                    "Intento de acceso a una empresa "
-                    "desactivada."
-                )
-
-                _limpiar_sesion_preservando_terminal()
-
-                mensaje_error = (
-                    "El acceso de esta empresa no está "
-                    "disponible actualmente."
-                )
-
-                return render_template(
-                    "login.html",
-                    mensaje_error=mensaje_error,
-                    terminal_slug=_obtener_slug_terminal_actual(),
-                )
-
-            # Eliminamos cualquier sesión anterior,
-            # incluyendo posibles datos temporales
-            # del contador de intentos.
-            _limpiar_sesion_preservando_terminal()
-
-            # Identidad del administrador.
-            session[
-                "admin_id"
-            ] = admin_id
-
-            # Tenant al que pertenece.
-            session[
-                "empresa_id"
-            ] = empresa_id
-
-            session.permanent = True
-
-            current_app.logger.info(
-                "Inicio de sesión de administrador "
-                "correcto para empresa_id=%s.",
-                empresa_id,
-            )
-
-            return redirect(
-                url_for(
-                    "admin.panel_admin"
-                )
-            )
-
-        # ------------------------------------------
-        # LOGIN INCORRECTO
-        # ------------------------------------------
-
-        intentos_realizados = (
-            session.get(
-                "intentos_login",
-                0,
-            )
-            + 1
-        )
-
-        session[
-            "intentos_login"
-        ] = intentos_realizados
-
-        intentos_restantes = max(
-            0,
-            MAX_INTENTOS_LOGIN
-            - intentos_realizados,
-        )
-
-        current_app.logger.warning(
-            "Intento de inicio de sesión "
-            "de administrador incorrecto."
-        )
-
-        if intentos_restantes > 1:
-
-            mensaje_error = (
-                "Usuario o contraseña incorrectos. "
-                f"Te quedan {intentos_restantes} intentos."
-            )
-
-        elif intentos_restantes == 1:
-
-            mensaje_error = (
-                "Usuario o contraseña incorrectos. "
-                "Te queda 1 intento."
-            )
-
-        else:
-
-            mensaje_error = (
-                "Usuario o contraseña incorrectos. "
-                "Has agotado los intentos disponibles. "
-                "Espera un minuto antes de volver "
-                "a intentarlo."
-            )
-
-    return render_template(
-        "login.html",
-        mensaje_error=mensaje_error,
-        terminal_slug=_obtener_slug_terminal_actual(),
-    )
+    """Compatibilidad: el acceso administrativo se realiza desde /cuenta."""
+    return redirect(url_for("cuenta.acceso"), code=303)
 
 
+# ==================================================
 # ==================================================
 # CERRAR SESIÓN
 # ==================================================
@@ -399,10 +151,6 @@ def logout_admin():
         session.get("admin_id")
     )
 
-    # Antes de cerrar la administración comprobamos si este
-    # navegador sigue siendo un terminal autorizado.
-    slug_terminal = _obtener_slug_terminal_actual()
-
     # Cerramos únicamente la parte administrativa de la sesión.
     # El emparejamiento del terminal se conserva.
     _limpiar_sesion_preservando_terminal()
@@ -413,24 +161,9 @@ def logout_admin():
             "Sesión de administrador cerrada."
         )
 
-    # Si el navegador pertenece a un terminal, volvemos
-    # directamente a la pantalla compartida de fichaje.
-    if slug_terminal:
-
-        return redirect(
-            url_for(
-                "fichajes.inicio_empresa",
-                slug=slug_terminal,
-            )
-        )
-
-    # En un navegador que no sea terminal, cerramos sesión
-    # y mostramos de nuevo el acceso de empresa.
-    return redirect(
-        url_for(
-            "auth.login_admin"
-        )
-    )
+    # El cierre de sesión siempre vuelve al selector unificado.
+    # El terminal, si estaba autorizado, permanece emparejado.
+    return redirect(url_for("cuenta.acceso"))
 
 
 # ==================================================
@@ -737,88 +470,104 @@ def cambiar_password():
 
 # ==================================================
 # RECUPERACIÓN DE CONTRASEÑA DEL ADMINISTRADOR
+# Independiente de cualquier terminal.
 # ==================================================
 
 @auth_bp.route("/admin/recuperar-password", methods=["GET", "POST"])
 @limiter.limit("5 per hour", methods=["POST"])
 def recuperar_password():
-    empresa_id = session.get("terminal_empresa_id")
-    if not empresa_id:
-        return redirect(url_for("auth.login_admin"))
-
     mensaje = None
-    mensaje_error = None
     if request.method == "POST":
+        slug = request.form.get("empresa", "").strip().lower()
         email = request.form.get("email", "").strip().lower()
-        conexion = conectar_db()
-        token = None
-        codigo = None
-        try:
-            admin = conexion.execute("""
-                SELECT id, email FROM administradores
-                WHERE empresa_id=? AND email=? COLLATE NOCASE
-                LIMIT 1
-            """, (empresa_id, email)).fetchone()
-            if admin is not None:
-                token, codigo = crear_codigo_recuperacion(conexion, admin[0], empresa_id)
-            conexion.commit()
-        finally:
-            conexion.close()
-
-        # Respuesta deliberadamente genérica: no revela si el correo existe.
-        mensaje = "Si existe una cuenta asociada a ese correo, recibirás un código de recuperación."
-        if token and codigo:
+        # No diferenciamos públicamente entre cuenta inexistente y existente.
+        mensaje = (
+            "Si los datos corresponden a una cuenta activa, recibirás "
+            "un correo con las instrucciones de recuperación."
+        )
+        if slug and email:
+            conexion = conectar_db()
+            token = codigo = None
             try:
-                enviar_email(
-                    email,
-                    "Código para recuperar tu contraseña de MAHORATIME",
-                    f"Tu código de recuperación es: {codigo}\n\nCaduca en 10 minutos. Si no has solicitado este cambio, ignora este mensaje.",
-                )
-                return redirect(url_for("auth.verificar_recuperacion", token=token))
-            except Exception:
-                current_app.logger.exception("No se pudo enviar el correo de recuperación.")
-                mensaje_error = "No hemos podido enviar el correo en este momento. Inténtalo más tarde."
+                admin = conexion.execute(
+                    """
+                    SELECT a.id
+                    FROM administradores a
+                    JOIN empresas e ON e.id = a.empresa_id
+                    WHERE e.slug = ? AND e.activo = 1
+                      AND a.email = ? COLLATE NOCASE AND a.activo = 1
+                    LIMIT 1
+                    """,
+                    (slug, email),
+                ).fetchone()
+                if admin is not None:
+                    empresa = conexion.execute(
+                        "SELECT id FROM empresas WHERE slug = ? AND activo = 1 LIMIT 1",
+                        (slug,),
+                    ).fetchone()
+                    token, codigo = crear_codigo_recuperacion(
+                        conexion, admin[0], empresa[0]
+                    )
+                conexion.commit()
+            finally:
+                conexion.close()
 
-    return render_template("recuperar_password.html", mensaje=mensaje, mensaje_error=mensaje_error, terminal_slug=_obtener_slug_terminal_actual())
+            if token and codigo:
+                enlace = url_for(
+                    "auth.verificar_recuperacion", token=token, _external=True
+                )
+                try:
+                    enviar_email(
+                        email,
+                        "Recuperación de acceso a MAHORATIME",
+                        "Has solicitado recuperar tu contraseña.\n\n"
+                        f"Abre este enlace: {enlace}\n"
+                        f"Código de verificación: {codigo}\n\n"
+                        "El código caduca en 10 minutos y solo puede usarse una vez. "
+                        "Si no lo has solicitado, ignora este mensaje.",
+                    )
+                except Exception:
+                    current_app.logger.exception(
+                        "No se pudo enviar un correo de recuperación."
+                    )
+    return render_template("recuperar_password.html", mensaje=mensaje)
 
 
 @auth_bp.route("/admin/recuperar-password/<token>", methods=["GET", "POST"])
 @limiter.limit("8 per minute", methods=["POST"])
 def verificar_recuperacion(token):
-    empresa_id = session.get("terminal_empresa_id")
-    if not empresa_id:
-        return redirect(url_for("auth.login_admin"))
     mensaje_error = None
     if request.method == "POST":
         conexion = conectar_db()
         try:
-            resultado = verificar_codigo_recuperacion(conexion, token, request.form.get("codigo", ""))
+            try:
+                resultado = verificar_codigo_recuperacion(
+                    conexion, token, request.form.get("codigo", "")
+                )
+            except ValueError:
+                resultado = None
             conexion.commit()
-        except ValueError as exc:
-            conexion.commit()
-            resultado = None
-            mensaje_error = str(exc)
         finally:
             conexion.close()
         if resultado is not None:
-            if resultado[1] != empresa_id:
-                abort(404)
-            return redirect(url_for("auth.nueva_password_recuperacion", token=token))
-    return render_template("verificar_recuperacion.html", mensaje_error=mensaje_error)
+            return redirect(
+                url_for("auth.nueva_password_recuperacion", token=token)
+            )
+        mensaje_error = "Código incorrecto, caducado o sin intentos disponibles."
+    return render_template(
+        "verificar_recuperacion.html", mensaje_error=mensaje_error
+    )
 
 
 @auth_bp.route("/admin/recuperar-password/<token>/nueva", methods=["GET", "POST"])
 @limiter.limit("8 per minute", methods=["POST"])
 def nueva_password_recuperacion(token):
-    empresa_id = session.get("terminal_empresa_id")
-    if not empresa_id:
-        return redirect(url_for("auth.login_admin"))
     conexion = conectar_db()
     try:
         recuperacion = obtener_recuperacion_verificada(conexion, token)
     finally:
         conexion.close()
-    if recuperacion is None or recuperacion[2] != empresa_id:
+    if recuperacion is None:
         abort(404)
 
     mensaje_error = None
@@ -829,30 +578,51 @@ def nueva_password_recuperacion(token):
             mensaje_error = "La contraseña debe tener al menos 10 caracteres."
         elif password != repetir:
             mensaje_error = "Las contraseñas no coinciden."
+        elif not any(c.isupper() for c in password) or not any(c.islower() for c in password) or not any(c.isdigit() for c in password):
+            mensaje_error = "Incluye al menos una mayúscula, una minúscula y un número."
         else:
             conexion = conectar_db()
             try:
+                # La recuperación identifica al administrador y su empresa;
+                # no se acepta un empresa_id enviado por el navegador.
                 recuperacion = obtener_recuperacion_verificada(conexion, token)
-                if recuperacion is None or recuperacion[2] != empresa_id:
+                if recuperacion is None:
                     abort(404)
+                recuperacion_id, admin_id, empresa_id = recuperacion[:3]
                 administrador = conexion.execute(
-                    "SELECT password_hash FROM administradores WHERE id=? AND empresa_id=? LIMIT 1",
-                    (recuperacion[1], empresa_id),
+                    """
+                    SELECT a.password_hash
+                    FROM administradores a
+                    JOIN empresas e ON e.id = a.empresa_id
+                    WHERE a.id = ? AND a.empresa_id = ?
+                      AND a.activo = 1 AND e.activo = 1
+                    LIMIT 1
+                    """,
+                    (admin_id, empresa_id),
                 ).fetchone()
                 if administrador is None:
                     abort(404)
                 if check_password_hash(administrador[0], password):
-                    mensaje_error = "La nueva contraseña debe ser diferente de la contraseña actual."
-                    return render_template("nueva_password.html", mensaje_error=mensaje_error)
-                conexion.execute(
-                    "UPDATE administradores SET password_hash=? WHERE id=? AND empresa_id=?",
-                    (generate_password_hash(password), recuperacion[1], empresa_id),
-                )
-                conexion.execute("UPDATE recuperaciones_admin SET usado=1 WHERE id=?", (recuperacion[0],))
-                conexion.commit()
+                    mensaje_error = (
+                        "La nueva contraseña debe ser diferente de la actual."
+                    )
+                else:
+                    conexion.execute(
+                        """
+                        UPDATE administradores SET password_hash = ?
+                        WHERE id = ? AND empresa_id = ? AND activo = 1
+                        """,
+                        (generate_password_hash(password), admin_id, empresa_id),
+                    )
+                    conexion.execute(
+                        "UPDATE recuperaciones_admin SET usado = 1 WHERE id = ?",
+                        (recuperacion_id,),
+                    )
+                    conexion.commit()
             finally:
                 conexion.close()
-            flash("Contraseña actualizada. Ya puedes iniciar sesión.", "success")
-            return redirect(url_for("auth.login_admin"))
+            if mensaje_error is None:
+                flash("Contraseña actualizada. Ya puedes iniciar sesión.", "success")
+                return redirect(url_for("cuenta.acceso"))
 
     return render_template("nueva_password.html", mensaje_error=mensaje_error)

@@ -21,6 +21,7 @@ from flask import (
 
 from backend.database import conectar_db
 from backend.services.suscripcion_service import comprobar_alta_empleado, obtener_estado_empresa
+from backend.services.empleado_cuenta_service import asegurar_estructura_cuentas_empleado, guardar_cuenta_empleado
 
 
 empleados_bp = Blueprint(
@@ -74,23 +75,19 @@ def gestionar_empleados():
 
     conexion = conectar_db()
 
+    asegurar_estructura_cuentas_empleado(conexion)
     empleados = conexion.execute("""
-        SELECT
-            e.id,
-            e.nombre,
-            e.activo,
-            (
-                SELECT COUNT(*)
-                FROM credenciales_webauthn c
-                WHERE c.empleado_id = e.id
-                AND c.activo = 1
-            ) AS total_credenciales
+        SELECT e.id,e.nombre,e.activo,
+            (SELECT COUNT(*) FROM credenciales_webauthn c WHERE c.empleado_id=e.id AND c.activo=1) AS total_credenciales,
+            ce.email, COALESCE(ce.activo,0)
         FROM empleados e
-        WHERE e.empresa_id = ?
-        ORDER BY e.nombre
-    """, (
-        empresa_id,
-    )).fetchall()
+        LEFT JOIN cuentas_empleado ce ON ce.empleado_id=e.id AND ce.empresa_id=e.empresa_id
+        WHERE e.empresa_id=? ORDER BY e.nombre
+    """, (empresa_id,)).fetchall()
+    from backend.services import pin_service
+    pin_service.asegurar(conexion)
+    pines = {r[0] for r in conexion.execute('SELECT empleado_id FROM pines_empleado WHERE empresa_id=?', (empresa_id,))}
+    conexion.commit()
 
     estado_plan = obtener_estado_empresa(conexion, empresa_id)
 
@@ -100,6 +97,7 @@ def gestionar_empleados():
         "empleados.html",
         empleados=empleados,
         estado_plan=estado_plan,
+        pines=pines,
     )
 
 
@@ -124,6 +122,7 @@ def nuevo_empleado():
         "nombre",
         "",
     ).strip()
+    email_acceso = request.form.get("email_acceso", "").strip().lower()
 
     if not nombre:
 
@@ -145,17 +144,17 @@ def nuevo_empleado():
         flash(str(exc), "error")
         return redirect("/admin/empleados")
 
-    conexion.execute("""
-        INSERT INTO empleados (
-            nombre,
-            empresa_id
-        )
-        VALUES (?, ?)
-    """, (
-        nombre,
-        empresa_id,
-    ))
-
+    cursor = conexion.execute("""
+        INSERT INTO empleados (nombre, empresa_id) VALUES (?, ?)
+    """, (nombre, empresa_id))
+    if email_acceso:
+        try:
+            guardar_cuenta_empleado(conexion, cursor.lastrowid, empresa_id, email_acceso)
+        except ValueError as exc:
+            conexion.rollback()
+            conexion.close()
+            flash(str(exc), "error")
+            return redirect("/admin/empleados")
     conexion.commit()
     conexion.close()
 
@@ -816,3 +815,43 @@ def revocar_passkey(
             empleado_id=empleado_id,
         )
     )
+
+@empleados_bp.route("/admin/empleados/<int:empleado_id>/cuenta", methods=["POST"])
+def configurar_cuenta_empleado(empleado_id):
+    if not requiere_admin():
+        return redirect("/admin/login")
+    empresa_id = obtener_empresa_actual()
+    email = request.form.get("email_acceso", "").strip().lower()
+    conexion = conectar_db()
+    try:
+        guardar_cuenta_empleado(conexion, empleado_id, empresa_id, email, activo=1)
+        conexion.commit()
+        flash("Acceso móvil del empleado configurado correctamente.", "exito")
+    except ValueError as exc:
+        conexion.rollback()
+        flash(str(exc), "error")
+    finally:
+        conexion.close()
+    return redirect(url_for("empleados.gestionar_empleados"))
+
+
+@empleados_bp.post('/admin/empleados/<int:empleado_id>/pin')
+def generar_pin_empleado(empleado_id):
+    from backend.services import pin_service
+    if not requiere_admin() or session.get('admin_rol') not in ('propietario','administrador','rrhh'):
+        return 'No autorizado', 403
+    con = conectar_db()
+    try:
+        con.execute('BEGIN IMMEDIATE')
+        pin_service.asegurar(con)
+        pin = pin_service.generar(con, current_app.secret_key, obtener_empresa_actual(), empleado_id)
+        con.commit()
+        respuesta = current_app.make_response(render_template('pin_generado.html', pin=pin))
+        respuesta.headers['Cache-Control'] = 'no-store'
+        return respuesta
+    except ValueError as exc:
+        con.rollback()
+        flash(str(exc), 'error')
+        return redirect(url_for('empleados.gestionar_empleados'))
+    finally:
+        con.close()

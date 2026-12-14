@@ -1,0 +1,712 @@
+{% extends "base.html" %}
+
+{% block title %}Mi área · MAHORATIME{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/empleado-portal.css') }}?v=20261028.2">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/empleado-portal-mobile-fix.css') }}?v=20261110.1">
+{% endblock %}
+
+{% block body_class %}empleado-portal-body{% endblock %}
+
+{% block body %}
+<div class="ep-shell">
+
+  <header class="ep-header">
+    <div class="ep-header-inner">
+
+      <a class="ep-brand" href="#inicio" aria-label="MAHORATIME">
+        <img src="{{ url_for('static', filename='img/mahoratime-logo.png') }}"
+             alt="MAHORATIME">
+
+        <div>
+          <b>MAHORATIME</b>
+          <span>{{ empresa[1] or empresa[2] }}</span>
+        </div>
+      </a>
+
+      <div class="ep-private-wrap">
+        <div class="ep-private">
+          <span></span>
+          <strong>Área privada</strong>
+        </div>
+
+        <form action="{{ url_for('cuenta.salir') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="ep-logout">
+            Salir
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="ep-main" id="inicio">
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+        <div class="ep-messages">
+          {% for categoria, mensaje in mensajes %}
+            <div class="ep-message {{ categoria }}">
+              {{ mensaje }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="ep-welcome">
+
+      <div class="ep-welcome-copy">
+        <span class="ep-eyebrow">ÁREA DEL EMPLEADO</span>
+
+        <h1>
+          Hola, {{ empleado_nombre }}
+        </h1>
+
+        <p>
+          Tu jornada, horario, vacaciones y documentos en un único espacio.
+        </p>
+      </div>
+
+      <div class="ep-status {% if ultimo and ultimo[0] == 'entrada' %}is-open{% else %}is-closed{% endif %}">
+        <span class="dot"></span>
+
+        <div>
+          <small>Estado de jornada</small>
+          <strong>
+            {% if ultimo and ultimo[0] == 'entrada' %}
+              Jornada abierta
+            {% else %}
+              Jornada cerrada
+            {% endif %}
+          </strong>
+        </div>
+      </div>
+
+    </section>
+
+    <nav class="ep-tabs" aria-label="Secciones del área del empleado">
+      <a href="#fichar">
+        <span class="ep-tab-icon">●</span>
+        Fichar
+      </a>
+
+      <a href="#fichajes">
+        Mis fichajes
+      </a>
+
+      <a href="#horario">
+        Mi horario
+      </a>
+
+      <a href="#ausencias">
+        Vacaciones
+      </a>
+
+      <a href="#documentos">
+        Documentos
+      </a>
+    </nav>
+
+    <!-- =========================================================
+         FICHAJE
+    ========================================================== -->
+
+    <section class="ep-card ep-clock" id="fichar">
+
+      <div class="ep-section-head">
+        <div>
+          <span class="ep-eyebrow">FICHAJE MÓVIL</span>
+
+          <h2>Registra tu jornada</h2>
+
+          <p>
+            Verifica tu identidad directamente desde este dispositivo
+            mediante tu passkey, Face ID, Touch ID o el método de seguridad
+            configurado en tu dispositivo.
+          </p>
+        </div>
+
+        <span class="ep-passkey">
+          {{ passkeys }} passkey{% if passkeys != 1 %}s{% endif %}
+        </span>
+      </div>
+
+      {% if passkeys == 0 %}
+        <div class="ep-warning">
+          <strong>Necesitas configurar tu acceso.</strong>
+          <span>
+            Registra una passkey antes de poder fichar desde este dispositivo.
+          </span>
+        </div>
+      {% endif %}
+
+      {% if ultimo and ultimo[0] == 'entrada' %}
+      <form method="post" action="{{ url_for('empleado_portal.fichar_sesion') }}" style="margin:16px 0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" name="descanso" value="{{ 'fin' if descanso else 'inicio' }}" style="padding:12px 20px;font-size:16px">{{ 'Finalizar descanso' if descanso else 'Iniciar descanso' }}</button>
+      </form>
+      {% endif %}
+      <form action="{{ url_for('empleado_portal.fichar_sesion') }}"
+            method="post"
+            id="empleadoFichajeForm">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <input type="hidden"
+               name="empleado"
+               value="{{ empleado_id }}">
+
+        <input type="hidden"
+               name="firma"
+               id="epFirmaDatos">
+
+        <input type="hidden"
+               name="tipo"
+               id="epTipo">
+
+        <input type="hidden"
+               name="autorizacion_fichaje"
+               id="epAutorizacion">
+
+        <input type="hidden"
+               id="epSlug"
+               value="{{ empresa[3] }}">
+
+        <input type="hidden"
+               id="epEmpleadoId"
+               value="{{ empleado_id }}">
+
+        <div class="ep-grid2">
+
+          <label class="ep-field">
+            <span>Modalidad</span>
+
+            <select name="modalidad"
+                    id="epModalidad">
+              <option value="presencial">Presencial</option>
+              <option value="teletrabajo">Teletrabajo</option>
+            </select>
+          </label>
+
+          <div class="ep-current">
+
+            <span>Estado actual</span>
+
+            <strong>
+              {% if ultimo and ultimo[0] == 'entrada' %}
+                Entrada registrada
+              {% else %}
+                Preparado para fichar
+              {% endif %}
+            </strong>
+
+            {% if ultimo %}
+              <small>
+                Último registro · {{ ultimo[2] }}
+              </small>
+            {% else %}
+              <small>
+                Todavía no hay registros de jornada.
+              </small>
+            {% endif %}
+
+          </div>
+
+        </div>
+
+        <div class="ep-sign">
+
+          <div class="ep-sign-head">
+
+            <div>
+              <strong>Firma</strong>
+              <small>
+                Firma en el recuadro antes de confirmar el fichaje.
+              </small>
+            </div>
+
+            <button type="button"
+                    id="epBorrarFirma">
+              Borrar
+            </button>
+
+          </div>
+
+          <div class="ep-canvas-wrap">
+            <canvas id="epCanvasFirma"
+                    width="760"
+                    height="180"></canvas>
+
+            <span class="ep-sign-hint">
+              Firma aquí
+            </span>
+          </div>
+
+        </div>
+
+        <div class="ep-actions">
+
+          <button type="button"
+                  class="ep-btn entrada"
+                  data-tipo="entrada"
+                  {% if passkeys == 0 or (ultimo and ultimo[0] == 'entrada') %}disabled{% endif %}>
+
+            <span>Fichar entrada</span>
+            <small>Verificar con passkey / Face ID</small>
+
+          </button>
+
+          <button type="button"
+                  class="ep-btn salida"
+                  data-tipo="salida"
+                  {% if passkeys == 0 or not ultimo or ultimo[0] != 'entrada' %}disabled{% endif %}>
+
+            <span>Fichar salida</span>
+            <small>Verificar con passkey / Face ID</small>
+
+          </button>
+
+        </div>
+
+        <p class="ep-feedback"
+           id="epFeedback"
+           aria-live="polite"></p>
+
+      </form>
+
+    </section>
+
+    <!-- =========================================================
+         FICHAJES + HORARIO
+    ========================================================== -->
+
+    <div class="ep-columns">
+
+      <section class="ep-card"
+               id="fichajes">
+
+        <div class="ep-section-head">
+          <div>
+            <span class="ep-eyebrow">ACTIVIDAD</span>
+            <h2>Mis fichajes</h2>
+            <p>Tus últimos movimientos de jornada.</p>
+          </div>
+        </div>
+
+        {% if fichajes %}
+
+          <div class="ep-list">
+
+            {% for f in fichajes %}
+
+              <div class="ep-row">
+
+                <div class="ep-row-main">
+
+                  <div class="ep-event-icon {% if f[0] == 'entrada' %}entrada{% else %}salida{% endif %}">
+                    {% if f[0] == 'entrada' %}→{% else %}←{% endif %}
+                  </div>
+
+                  <div>
+                    <b>
+                      {{ 'Entrada' if f[0] == 'entrada' else ('Cierre automático (provisional)' if f[5] == 'cierre_automatico' else 'Salida') }}
+                    </b>
+
+                    <span>
+                      {{ f[1] }} · {{ f[2] }}
+                    </span>
+                  </div>
+
+                </div>
+
+                <span class="ep-pill">
+                  {{ f[3] or '—' }}
+                </span>
+
+              </div>
+
+            {% endfor %}
+
+          </div>
+
+        {% else %}
+
+          <div class="ep-empty-state">
+            <strong>Sin fichajes todavía</strong>
+            <p>
+              Tus registros aparecerán aquí cuando empieces a utilizar MAHORATIME.
+            </p>
+          </div>
+
+        {% endif %}
+
+      </section>
+
+      <section class="ep-card"
+               id="horario">
+
+        <div class="ep-section-head">
+          <div>
+            <span class="ep-eyebrow">PLANIFICACIÓN</span>
+            <h2>Mi horario</h2>
+            <p>Tu planificación semanal actual.</p>
+          </div>
+        </div>
+
+        <div class="ep-list">
+
+          {% for h in horarios %}
+
+            <div class="ep-row ep-schedule-row">
+
+              <b>{{ h.dia }}</b>
+
+              {% if h.activo %}
+
+                <div class="ep-schedule-time">
+                  <strong>{{ h.inicio }}–{{ h.fin }}{% if h.inicio2 %} / {{ h.inicio2 }}–{{ h.fin2 }}{% endif %}</strong>
+
+                  {% if h.descanso %}
+                    <span>{{ h.descanso }} min de descanso</span>
+                  {% endif %}
+                </div>
+
+              {% else %}
+
+                <span class="ep-pill ep-pill-muted">
+                  No laborable
+                </span>
+
+              {% endif %}
+
+            </div>
+
+          {% endfor %}
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- =========================================================
+         AUSENCIAS
+    ========================================================== -->
+
+    <section class="ep-card"
+             id="ausencias">
+
+      <div class="ep-section-head">
+
+        <div>
+          <span class="ep-eyebrow">TIEMPO PERSONAL</span>
+
+          <h2>Vacaciones y ausencias</h2>
+
+          <p>
+            Consulta tus vacaciones, permisos y ausencias registradas
+            por administración.
+          </p>
+        </div>
+
+      </div>
+
+      {% if ausencias %}
+
+        <div class="ep-list">
+
+          {% for a in ausencias %}
+
+            <div class="ep-row">
+
+              <div>
+                <b>
+                  {{ a[0]|replace('_',' ')|title }}
+                </b>
+
+                <span>
+                  {{ a[1] }} → {{ a[2] }}
+
+                  {% if a[4] %}
+                    · {{ a[4] }}
+                  {% endif %}
+                </span>
+              </div>
+
+              <span class="ep-pill estado-{{ a[3] }}">
+                {{ a[3]|title }}
+              </span>
+
+            </div>
+
+          {% endfor %}
+
+        </div>
+
+      {% else %}
+
+        <div class="ep-empty-state">
+          <strong>No tienes ausencias registradas</strong>
+          <p>
+            Las vacaciones y ausencias gestionadas por la empresa
+            aparecerán aquí.
+          </p>
+        </div>
+
+      {% endif %}
+
+    </section>
+
+    <!-- =========================================================
+         DOCUMENTOS
+    ========================================================== -->
+
+    <section class="ep-card ep-documents-card"
+             id="documentos">
+
+      <div class="ep-section-head">
+
+        <div>
+          <span class="ep-eyebrow">DOCUMENTOS</span>
+
+          <h2>Mis documentos</h2>
+
+          <p>
+            Envía documentación de forma privada a administración
+            y consulta los documentos que la empresa comparta contigo.
+          </p>
+        </div>
+
+        <span class="ep-count">
+          {{ documentos|length }}
+        </span>
+
+      </div>
+
+      <div class="ep-doc-grid">
+
+        <!-- ENVÍO EMPLEADO -> ADMIN -->
+
+        <div class="ep-upload-panel">
+
+          <div class="ep-upload-heading">
+            <span class="ep-upload-icon">↑</span>
+
+            <div>
+              <strong>Enviar documento</strong>
+              <p>Administración recibirá el PDF en tu expediente.</p>
+            </div>
+          </div>
+
+          <form class="ep-doc-form"
+                action="{{ url_for('documentos.empleado_enviar_documento') }}"
+                method="post"
+                enctype="multipart/form-data">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label class="ep-field">
+              <span>Título</span>
+
+              <input name="titulo"
+                     required
+                     maxlength="120"
+                     autocomplete="off"
+                     placeholder="Ej. Justificante médico">
+            </label>
+
+            <label class="ep-field">
+              <span>Tipo de documento</span>
+
+              <select name="categoria">
+                {% for categoria in categorias %}
+                  <option value="{{ categoria }}">
+                    {{ categoria }}
+                  </option>
+                {% endfor %}
+              </select>
+            </label>
+
+            <label class="ep-file-field">
+
+              <span class="ep-file-title">
+                Seleccionar PDF
+              </span>
+
+              <input type="file"
+                     name="archivo"
+                     accept="application/pdf,.pdf"
+                     required>
+
+              <small>
+                Archivo PDF · máximo 10 MB
+              </small>
+
+            </label>
+
+            <button class="ep-submit"
+                    type="submit">
+              <span>Enviar a administración</span>
+              <span aria-hidden="true">→</span>
+            </button>
+
+            <div class="ep-security-note">
+              <span>●</span>
+              <p>
+                Este documento queda asociado únicamente a tu cuenta
+                y a tu empresa.
+              </p>
+            </div>
+
+          </form>
+
+        </div>
+
+        <!-- HISTORIAL -->
+
+        <div class="ep-doc-history">
+
+          <div class="ep-doc-history-head">
+            <div>
+              <strong>Historial</strong>
+              <span>
+                Documentos enviados y recibidos
+              </span>
+            </div>
+          </div>
+
+          {% if documentos %}
+
+            {% for d in documentos %}
+
+              <article class="ep-document">
+
+                <div class="ep-document-main">
+
+                  <div class="ep-document-icon">
+                    PDF
+                  </div>
+
+                  <div class="ep-document-info">
+
+                    <span class="ep-doc-origin">
+                      {% if d[1] == 'empleado' %}
+                        Enviado por ti
+                      {% else %}
+                        Recibido de la empresa
+                      {% endif %}
+                    </span>
+
+                    <h3>{{ d[2] }}</h3>
+
+                    <p>
+                      {{ d[3] }} · {{ d[8] }}
+                    </p>
+
+                    {% if d[7] %}
+                      <div class="ep-comment">
+                        <strong>Comentario de administración</strong>
+                        <span>{{ d[7] }}</span>
+                      </div>
+                    {% endif %}
+
+                  </div>
+
+                </div>
+
+                <div class="ep-doc-actions">
+
+                  <span class="ep-pill estado-{{ d[6] }}">
+                    {{ d[6]|title }}
+                  </span>
+
+                  <a href="{{ url_for('documentos.empleado_descargar_documento', documento_id=d[0]) }}">
+                    Descargar
+                  </a>
+
+                </div>
+
+              </article>
+
+            {% endfor %}
+
+          {% else %}
+
+            <div class="ep-empty-state ep-empty-docs">
+
+              <div class="ep-empty-doc-icon">
+                PDF
+              </div>
+
+              <strong>Todavía no hay documentos</strong>
+
+              <p>
+                Cuando envíes un PDF o administración comparta
+                documentación contigo, aparecerá aquí.
+              </p>
+
+            </div>
+
+          {% endif %}
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- NAVEGACIÓN MÓVIL -->
+
+  <nav class="ep-mobile-nav"
+       aria-label="Navegación móvil">
+
+    <a href="#fichar">
+      <span>●</span>
+      <small>Fichar</small>
+    </a>
+
+    <a href="#fichajes">
+      <span>≡</span>
+      <small>Fichajes</small>
+    </a>
+
+    <a href="#horario">
+      <span>▦</span>
+      <small>Horario</small>
+    </a>
+
+    <a href="#ausencias">
+      <span>○</span>
+      <small>Vacaciones</small>
+    </a>
+
+    <a href="#documentos">
+      <span>□</span>
+      <small>Documentos</small>
+    </a>
+
+  </nav>
+
+  <footer class="ep-footer">
+    <strong>MAHORATIME</strong>
+    <span>Área privada del empleado</span>
+  </footer>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/empleado-portal.js') }}?v=20261028.2"></script>
+{% endblock %}

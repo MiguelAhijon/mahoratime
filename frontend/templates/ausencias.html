@@ -1,16 +1,24 @@
 {% extends "base_admin.html" %}
 {% block admin_title %}Ausencias | MAHORATIME{% endblock %}
+{% block page_title %}Vacaciones y ausencias{% endblock %}
 {% block admin_content %}
 <div class="admin-page-header"><div><span class="admin-eyebrow">PERSONAL</span><h1>Vacaciones y ausencias</h1><p>Registra, aprueba o rechaza vacaciones, permisos y bajas.</p></div></div>
-<section class="admin-card" style="padding:24px;margin-bottom:20px"><h2>Nueva solicitud</h2>
-<form method="post" action="{{ url_for('ausencias.nueva') }}" style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 2fr auto;gap:12px;align-items:end;margin-top:16px">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>Empleado<select name="empleado_id" required>{% for e in empleados %}<option value="{{ e[0] }}">{{ e[1] }}</option>{% endfor %}</select></label>
-<label>Tipo<select name="tipo"><option value="vacaciones">Vacaciones</option><option value="permiso">Permiso</option><option value="baja">Baja</option><option value="asuntos_propios">Asuntos propios</option><option value="otro">Otro</option></select></label>
-<label>Desde<input type="date" name="fecha_inicio" required></label><label>Hasta<input type="date" name="fecha_fin" required></label><label>Motivo<input name="motivo" maxlength="300"></label><button class="admin-button" type="submit">Registrar</button>
-</form></section>
-<section class="admin-card" style="padding:24px"><h2>Historial</h2>
-<div style="overflow:auto"><table style="width:100%;margin-top:16px"><thead><tr><th>Empleado</th><th>Tipo</th><th>Fechas</th><th>Estado</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>
-{% for a in ausencias %}<tr><td>{{ a[1] }}</td><td>{{ a[2] }}</td><td>{{ a[3] }} → {{ a[4] }}</td><td><strong>{{ a[5]|upper }}</strong></td><td>{{ a[6] or '—' }}</td><td><form method="post" action="{{ url_for('ausencias.estado', ausencia_id=a[0]) }}" style="display:flex;gap:6px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="estado"><option value="aprobada">Aprobar</option><option value="rechazada">Rechazar</option><option value="cancelada">Cancelar</option><option value="pendiente">Pendiente</option></select><button class="admin-button admin-button-secondary">Aplicar</button></form></td></tr>{% else %}<tr><td colspan="6">Todavía no hay ausencias registradas.</td></tr>{% endfor %}
-</tbody></table></div></section>
+<section class="admin-card mt-absence-card">
+  <h2>Nueva solicitud</h2>
+  <form class="mt-absence-form" method="post" action="{{ url_for('ausencias.nueva') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Empleado<select name="empleado_id" required>{% for e in empleados %}<option value="{{ e[0] }}">{{ e[1] }}</option>{% endfor %}</select></label>
+    <label>Tipo<select name="tipo"><option value="vacaciones">Vacaciones</option><option value="permiso">Permiso</option><option value="baja">Baja</option><option value="asuntos_propios">Asuntos propios</option><option value="otro">Otro</option></select></label>
+    <label>Desde<input type="date" name="fecha_inicio" required></label>
+    <label>Hasta<input type="date" name="fecha_fin" required></label>
+    <label>Motivo<input name="motivo" maxlength="300"></label>
+    <button class="admin-button mt-absence-submit" type="submit">Registrar</button>
+  </form>
+</section>
+<section class="admin-card mt-absence-history">
+  <h2>Historial</h2>
+  <div class="mt-absence-table"><table><thead><tr><th>Empleado</th><th>Tipo</th><th>Fechas</th><th>Estado</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>
+  {% for a in ausencias %}<tr><td>{{ a[1] }}</td><td>{{ a[2] }}</td><td>{{ a[3] }} → {{ a[4] }}</td><td><strong>{{ a[5]|upper }}</strong></td><td>{{ a[6] or '—' }}</td><td><form class="mt-absence-state" method="post" action="{{ url_for('ausencias.estado', ausencia_id=a[0]) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="estado"><option value="aprobada">Aprobar</option><option value="rechazada">Rechazar</option><option value="cancelada">Cancelar</option><option value="pendiente">Pendiente</option></select><button class="admin-button admin-button-secondary">Aplicar</button></form></td></tr>{% else %}<tr><td colspan="6">Todavía no hay ausencias registradas.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
 {% endblock %}

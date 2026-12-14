@@ -1,7 +1,7 @@
 from datetime import datetime
 
 
-def calcular_jornadas(fichajes):
+def calcular_jornadas(fichajes, descansos=None):
     """Empareja cada entrada con su salida y calcula cada tramo trabajado."""
     jornadas = []
     entradas_pendientes = {}
@@ -40,6 +40,16 @@ def calcular_jornadas(fichajes):
 
             duracion = fecha_salida - fecha_entrada
             segundos_totales = int(duracion.total_seconds())
+            presencia = max(0, segundos_totales)
+            pausa = descuento = 0
+            for inicio, fin, pago in (descansos or {}).get(entrada["id"], []):
+                a = max(fecha_entrada, datetime.fromisoformat(inicio))
+                b = min(fecha_salida, datetime.fromisoformat(fin) if fin else fecha_salida)
+                segundos = max(0, int((b-a).total_seconds()))
+                pausa += segundos
+                if not pago:
+                    descuento += segundos
+            segundos_totales = max(0, presencia - descuento)
             horas = segundos_totales // 3600
             minutos = (segundos_totales % 3600) // 60
 
@@ -50,7 +60,10 @@ def calcular_jornadas(fichajes):
                 "fecha_iso": fecha_entrada.strftime("%Y-%m-%d"),
                 "entrada": entrada["hora"],
                 "salida": hora,
+                "cierre_automatico": len(fichaje)>8 and fichaje[8]=="cierre_automatico",
                 "modalidad": entrada["modalidad"],
+                "presencia_segundos": presencia,
+                "descanso_segundos": pausa,
                 "horas": horas,
                 "minutos": minutos,
                 "segundos_totales": segundos_totales,

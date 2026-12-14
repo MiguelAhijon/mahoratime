@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from flask import Flask, redirect, render_template, request, session
+from flask import Flask, redirect, render_template, request, session, send_from_directory
 
 from backend.config import (
     DevelopmentConfig,
@@ -16,8 +16,11 @@ from backend.logging_config import configurar_logging
 
 from backend.routes.admin import admin_bp
 from backend.routes.auth import auth_bp
+from backend.routes.cuenta import cuenta_bp
 from backend.routes.backups import backups_bp
 from backend.routes.datos import datos_bp
+from backend.routes.documentos import documentos_bp
+from backend.routes.empleado_portal import empleado_portal_bp
 from backend.routes.empleados import empleados_bp
 from backend.routes.empresa_access import empresa_access_bp
 from backend.routes.fichajes import fichajes_bp
@@ -137,7 +140,7 @@ def create_app(testing=False):
             return None
         # Supervisor puede consultar y resolver incidencias/ausencias, sin configuración sensible.
         if rol == "supervisor":
-            bloqueadas=("/admin/backups","/admin/datos","/admin/equipo","/admin/organizacion","/admin/cambiar-password")
+            bloqueadas=("/admin/backups","/admin/datos","/admin/equipo","/admin/organizacion","/admin/cambiar-password","/admin/documentos")
             if ruta.startswith(bloqueadas): return redirect("/admin")
             if request.method not in ("GET","HEAD") and not ruta.startswith(("/admin/incidencias","/admin/ausencias")):
                 return redirect("/admin")
@@ -145,7 +148,7 @@ def create_app(testing=False):
         # Consulta es estrictamente lectura.
         if rol == "consulta" and request.method not in ("GET","HEAD"):
             return redirect("/admin")
-        if rol == "consulta" and ruta.startswith(("/admin/backups","/admin/datos","/admin/equipo","/admin/organizacion","/admin/cambiar-password")):
+        if rol == "consulta" and ruta.startswith(("/admin/backups","/admin/datos","/admin/equipo","/admin/organizacion","/admin/cambiar-password","/admin/documentos")):
             return redirect("/admin")
         return None
 
@@ -160,13 +163,14 @@ def create_app(testing=False):
             ruta.startswith("/static/")
             or ruta.startswith("/mahora")
             or ruta.startswith("/acceso")
+            or ruta.startswith("/cuenta")
             or ruta.startswith("/precios")
             or ruta.startswith("/contratar")
             or ruta == "/"
         ):
             return None
 
-        empresa_id = session.get("empresa_id") or session.get("terminal_empresa_id")
+        empresa_id = (session.get("empresa_id") or session.get("terminal_empresa_id") or session.get("portal_empresa_id") or session.get("empleado_empresa_id"))
         if empresa_id is None:
             return None
 
@@ -232,6 +236,17 @@ def create_app(testing=False):
             "estado_plan_actual": estado_plan,
         }
 
+    @app.route("/manifest.webmanifest")
+    def manifest_pwa():
+        return send_from_directory(app.static_folder, "manifest.webmanifest", mimetype="application/manifest+json")
+
+    @app.route("/sw.js")
+    def service_worker_pwa():
+        respuesta = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript")
+        respuesta.headers["Service-Worker-Allowed"] = "/"
+        respuesta.headers["Cache-Control"] = "no-cache"
+        return respuesta
+
     @app.route("/")
     def inicio_mahoratime():
         """
@@ -256,6 +271,7 @@ def create_app(testing=False):
     app.register_blueprint(fichajes_bp)
     app.register_blueprint(empresa_access_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(cuenta_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(empleados_bp)
     app.register_blueprint(jornadas_bp)
@@ -270,6 +286,8 @@ def create_app(testing=False):
     app.register_blueprint(informes_bp)
     app.register_blueprint(backups_bp)
     app.register_blueprint(datos_bp)
+    app.register_blueprint(documentos_bp)
+    app.register_blueprint(empleado_portal_bp)
     app.register_blueprint(webauthn_bp)
     app.register_blueprint(terminal_bp)
     app.register_blueprint(publico_bp)

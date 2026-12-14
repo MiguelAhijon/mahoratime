@@ -43,6 +43,30 @@
 </section>
 
 
+<section class="admin-card" style="padding:20px;margin-bottom:20px;">
+<h3>Cierre automático de jornadas</h3>
+<p>Las salidas automáticas son provisionales y requieren revisión. El límite se aplica a cada tramo abierto, incluidas entradas anteriores a la activación.</p>
+{% if session.get('admin_rol') in ('propietario','administrador') %}
+<form method="post" action="{{ url_for('incidencias.configurar_cierre') }}" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label><input type="checkbox" name="activar" {% if limite_cierre %}checked{% endif %}> Activar cierre automático</label>
+<label>Límite (minutos) <input type="number" name="minutos" min="1" max="1440" value="{{ limite_cierre or 600 }}" required></label>
+<button class="admin-action-button" type="submit">Guardar configuración</button>
+</form>
+{% endif %}
+<h4>Salidas automáticas pendientes de revisión</h4>
+{% for f in pendientes_cierre %}<p>{{ f[1] }} · {{ f[2] }} · Fichaje #{{ f[0] }} — Cierre automático</p>{% else %}<p>No hay cierres automáticos.</p>{% endfor %}
+</section>
+
+<section class="admin-card" style="padding:20px;margin-bottom:20px">
+<h3>Descansos registrados</h3>
+{% if session.get('admin_rol') in ('propietario','administrador') %}
+<form method="post" action="{{ url_for('incidencias.configurar_descansos') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label><input type="checkbox" name="remunerado" value="1" {% if pago_descanso %}checked{% endif %}> Descansos remunerados (nuevos registros)</label>
+<button type="submit">Guardar</button></form>{% endif %}
+{% for d in descansos %}<p>{{ d[0] }} · {{ d[1] }} — {{ d[2] or 'En curso' }} · {{ 'Remunerado' if d[3] else 'No remunerado' }}{% if d[4] %} · Cerrado con salida{% endif %}</p>{% else %}<p>No hay descansos registrados.</p>{% endfor %}
+</section>
 <div class="admin-section-header">
 
     <div>

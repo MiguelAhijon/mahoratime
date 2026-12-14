@@ -701,6 +701,7 @@
 
                             <span class="time-value">
                                 {{ jornada.salida }}
+{% if jornada.cierre_automatico %}<small style="display:block;color:#b45309;">Cierre automático · provisional</small>{% endif %}
                             </span>
 
                         </td>
@@ -711,7 +712,7 @@
                         <td data-sort-value="{{ jornada.segundos_totales }}">
 
                             <span class="time-pill">
-                                {{ jornada.duracion_texto }}
+                                {{ jornada.duracion_texto }}{% if jornada.descanso_segundos %}<small> · Descanso: {{ jornada.descanso_segundos // 60 }} min</small>{% endif %}
                             </span>
 
                         </td>

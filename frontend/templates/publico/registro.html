@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Contratar {{ plan[1] }} | MAHORATIME{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/comercial.css') }}?v=20261026.3">{% endblock %}
 {% block body_class %}mahora-public-body{% endblock %}
@@ -6,7 +6,7 @@
 <div class="commercial-page registration-page">
 <header class="commercial-header"><div class="commercial-container commercial-nav">
 <a class="commercial-brand" href="{{ url_for('publico.landing') }}"><span>M</span><b>MAHORATIME</b></a>
-<nav><a href="{{ url_for('publico.landing') }}">Producto</a><a href="{{ url_for('publico.precios') }}">Planes</a><a href="{{ url_for('empresa_access.login') }}">Acceder</a></nav><a class="commercial-back" href="{{ url_for('publico.precios') }}">← Volver a planes</a></div></header>
+<nav><a href="{{ url_for('publico.landing') }}">Producto</a><a href="{{ url_for('publico.precios') }}">Planes</a><a href="/cuenta">Acceder</a></nav><a class="commercial-back" href="{{ url_for('publico.precios') }}">← Volver a planes</a></div></header>
 <main class="registration-main"><div class="commercial-container registration-layout">
 <section class="registration-form-card"><div class="commercial-eyebrow">CONTRATACIÓN</div><h1>Crea tu espacio MAHORATIME.</h1><p class="registration-intro">Configura la empresa y la cuenta del responsable. Verificaremos el correo antes de continuar al pago.</p>
 {% if mensaje_error %}<div class="registration-error">{{ mensaje_error }}</div>{% endif %}
@@ -31,3 +31,4 @@
 <aside class="registration-plan-card"><div class="commercial-eyebrow">PLAN ELEGIDO</div><h2>{{ plan[1] }}</h2><p>{{ plan[3] or 'Plan MAHORATIME' }}</p>{% if plan[4] is not none %}<strong>{{ '%.2f'|format(plan[4]/100) }} €/mes</strong>{% endif %}<p>Primero verificaremos tu correo. La empresa no se activa hasta que el pago sea confirmado.</p></aside>
 </div></main></div>
 {% endblock %}
+

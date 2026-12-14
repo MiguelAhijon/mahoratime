@@ -173,6 +173,7 @@ def cerrar_jornada_manualmente(
 
     conexion = conectar_db()
 
+    conexion.execute("BEGIN IMMEDIATE")
     entrada = conexion.execute("""
         SELECT
             f.id,

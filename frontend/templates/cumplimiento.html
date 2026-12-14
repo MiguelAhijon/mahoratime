@@ -1,3 +1,19 @@
-{% extends 'base_admin.html' %}{% block admin_title %}Cumplimiento | MAHORATIME{% endblock %}{% block admin_content %}<div style="padding:28px"><p>ANÁLISIS</p><h1>Previsto vs. trabajado</h1><p>Compara la planificación con las horas realmente registradas, descontando ausencias aprobadas.</p><form method="get" style="margin:20px 0"><label>Desde <input type="date" name="desde" value="{{desde}}"></label> <label>Hasta <input type="date" name="hasta" value="{{hasta}}"></label> <button>Aplicar</button></form>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0"><div style="background:white;padding:20px;border-radius:18px"><small>PREVISTO</small><h2>{{total_prev}}</h2></div><div style="background:white;padding:20px;border-radius:18px"><small>TRABAJADO</small><h2>{{total_real}}</h2></div><div style="background:white;padding:20px;border-radius:18px"><small>BALANCE</small><h2>{{total_dif}}</h2></div></div>
-<div style="background:white;padding:20px;border-radius:18px"><table style="width:100%;border-collapse:collapse"><tr><th align="left">Empleado</th><th>Previsto</th><th>Real</th><th>Balance</th><th>Cumplimiento</th></tr>{% for x in filas %}<tr style="border-top:1px solid #eee"><td style="padding:14px 0"><b>{{x.nombre}}</b></td><td align="center">{{fmt(x.previstos)}}</td><td align="center">{{fmt(x.reales)}}</td><td align="center">{{fmt(x.diferencia)}}</td><td align="center">{% if x.cumplimiento is not none %}{{x.cumplimiento}}%{% else %}—{% endif %}</td></tr>{% endfor %}</table></div></div>{% endblock %}
+{% extends 'base_admin.html' %}
+{% block admin_title %}Cumplimiento | MAHORATIME{% endblock %}
+{% block page_title %}Previsto vs. trabajado{% endblock %}
+{% block admin_content %}
+<div class="mt-compliance-page">
+  <div class="admin-page-header"><div><span class="admin-eyebrow">ANÁLISIS</span><h1>Previsto vs. trabajado</h1><p>Compara la planificación con las horas realmente registradas, descontando ausencias aprobadas.</p></div></div>
+  <form class="mt-compliance-filter" method="get">
+    <label>Desde<input type="date" name="desde" value="{{desde}}"></label>
+    <label>Hasta<input type="date" name="hasta" value="{{hasta}}"></label>
+    <button class="admin-button">Aplicar</button>
+  </form>
+  <div class="mt-compliance-kpis">
+    <div class="mt-compliance-kpi"><small>PREVISTO</small><strong>{{total_prev}}</strong></div>
+    <div class="mt-compliance-kpi"><small>TRABAJADO</small><strong>{{total_real}}</strong></div>
+    <div class="mt-compliance-kpi"><small>BALANCE</small><strong>{{total_dif}}</strong></div>
+  </div>
+  <div class="mt-compliance-table"><table><thead><tr><th>Empleado</th><th>Previsto</th><th>Real</th><th>Balance</th><th>Cumplimiento</th></tr></thead><tbody>{% for x in filas %}<tr><td><b>{{x.nombre}}</b></td><td>{{fmt(x.previstos)}}</td><td>{{fmt(x.reales)}}</td><td>{{fmt(x.diferencia)}}</td><td>{% if x.cumplimiento is not none %}{{x.cumplimiento}}%{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

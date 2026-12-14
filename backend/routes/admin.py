@@ -248,8 +248,9 @@ def panel_admin():
         empresa_id,
     )).fetchall()
 
+    from backend.services.descansos_service import tiempos
     jornadas = calcular_jornadas(
-        fichajes_calculo
+        fichajes_calculo, tiempos(conexion, empresa_id)
     )
 
     # =====================================================

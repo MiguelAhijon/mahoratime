@@ -64,7 +64,7 @@
 
     color: var(--color-text);
 
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 750;
 
     letter-spacing: -0.02em;
@@ -75,7 +75,7 @@
 
     color: var(--color-text-soft);
 
-    font-size: 10px;
+    font-size: 14px;
 }
 
 
@@ -137,7 +137,7 @@
 
     color: var(--color-text-soft);
 
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 800;
 
     letter-spacing: 0.055em;
@@ -164,7 +164,7 @@
 
     color: var(--color-text-light);
 
-    font-size: 9px;
+    font-size: 13px;
 }
 
 
@@ -191,7 +191,7 @@
     color: #334155;
     background: #f1f5f9;
 
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 700;
 
     font-variant-numeric: tabular-nums;
@@ -265,14 +265,14 @@
     color: #c2410c;
     background: #ffedd5;
 
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 800;
 }
 
 .incident-person h3 {
     margin: 0;
 
-    font-size: 12px;
+    font-size: 15px;
 }
 
 .incident-person span {
@@ -282,7 +282,7 @@
 
     color: var(--color-text-soft);
 
-    font-size: 9px;
+    font-size: 13px;
 }
 
 .incident-status {
@@ -298,7 +298,7 @@
     color: #9a3412;
     background: #ffedd5;
 
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 750;
 }
 
@@ -344,7 +344,7 @@
 
     color: var(--color-text-light);
 
-    font-size: 8px;
+    font-size: 13px;
     font-weight: 800;
 
     letter-spacing: 0.05em;
@@ -358,7 +358,7 @@
 
     color: var(--color-text);
 
-    font-size: 10px;
+    font-size: 14px;
 
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -375,7 +375,7 @@
 .incident-form-title strong {
     display: block;
 
-    font-size: 11px;
+    font-size: 14px;
 }
 
 .incident-form-title span {
@@ -385,7 +385,7 @@
 
     color: var(--color-text-soft);
 
-    font-size: 9px;
+    font-size: 13px;
 }
 
 .incident-fields {
@@ -454,7 +454,7 @@
 
     color: #166534;
 
-    font-size: 12px;
+    font-size: 15px;
 }
 
 .all-good-card p {
@@ -462,7 +462,7 @@
 
     color: #4b5563;
 
-    font-size: 10px;
+    font-size: 14px;
 }
 
 
@@ -521,7 +521,7 @@
 
     border-radius: 10px;
 
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 850;
 }
 
@@ -543,7 +543,7 @@
 .report-export strong {
     display: block;
 
-    font-size: 10px;
+    font-size: 14px;
 }
 
 .report-export span:last-child {
@@ -553,7 +553,7 @@
 
     color: var(--color-text-soft);
 
-    font-size: 9px;
+    font-size: 13px;
 }
 
 
@@ -588,7 +588,7 @@
 
     color: var(--color-text-soft);
 
-    font-size: 8px;
+    font-size: 13px;
     font-weight: 750;
 
     text-transform: uppercase;
@@ -670,7 +670,7 @@
 .security-rules h3 {
     margin: 0;
 
-    font-size: 12px;
+    font-size: 15px;
 }
 
 .security-rules > p {
@@ -678,7 +678,7 @@
 
     color: var(--color-text-soft);
 
-    font-size: 10px;
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -696,7 +696,7 @@
 
     color: #475569;
 
-    font-size: 10px;
+    font-size: 14px;
 }
 
 .security-check span:first-child {
@@ -714,7 +714,7 @@
     color: #15803d;
     background: #dcfce7;
 
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 800;
 }
 
@@ -732,7 +732,7 @@
     color: #92400e;
     background: #fffbeb;
 
-    font-size: 9px;
+    font-size: 13px;
     line-height: 1.55;
 }
 
@@ -880,4 +880,59 @@
 
 
 /* MAHORATIME — alta de passkeys */
-.passkey-invite-card{overflow:hidden}.passkey-invite-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}.passkey-invite-kicker{display:block;margin-bottom:9px;color:#1768c8;font-size:10px;font-weight:950;letter-spacing:.15em}.passkey-expiry{flex:0 0 auto;padding:9px 13px;border-radius:999px;background:#fff1cc;color:#7b5510;font-size:12px;font-weight:900}.passkey-invite-body{display:grid;grid-template-columns:minmax(280px,.72fr) minmax(0,1.28fr);gap:34px;align-items:start}.passkey-qr-panel{padding:24px;border:1px solid rgba(8,17,31,.1);border-radius:22px;background:linear-gradient(145deg,#f7fdff,#fff9ed)}.passkey-qr-frame{width:min(100%,310px);aspect-ratio:1;margin:0 auto 22px;padding:15px;border:1px solid rgba(8,17,31,.1);border-radius:20px;background:#fff;box-shadow:0 16px 45px rgba(8,17,31,.08)}.passkey-qr-frame img{display:block;width:100%;height:100%;object-fit:contain}.passkey-qr-copy{display:flex;gap:13px;align-items:flex-start}.passkey-step{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#08111f;color:#fff;font-size:10px;font-weight:950}.passkey-qr-copy strong,.passkey-security-note strong{display:block;color:#08111f}.passkey-qr-copy p,.passkey-security-note p{margin:5px 0 0;color:#667083;font-size:13px;line-height:1.6}.passkey-invite-details{display:grid;gap:22px}.passkey-security-note{display:flex;gap:14px;padding:18px;border-radius:17px;background:#edf9f4;border:1px solid #c8ecdd}.passkey-security-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#12a873;color:#fff;font-weight:950}.passkey-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.passkey-link-row input{min-width:0}.passkey-copy-button,.passkey-secondary-button{white-space:nowrap;border:1px solid rgba(8,17,31,.14)!important;background:#fff!important;color:#08111f!important}.passkey-copy-status{display:block;min-height:18px;margin-top:6px;color:#08764e;font-weight:800}.passkey-invite-actions{display:flex;gap:10px;flex-wrap:wrap}.passkey-warning{margin:0;padding-top:4px;color:#667083;font-size:12px;line-height:1.65}.passkey-warning strong{color:#08111f}@media(max-width:900px){.passkey-invite-body{grid-template-columns:1fr}.passkey-qr-frame{width:min(100%,280px)}}@media(max-width:600px){.passkey-invite-header{align-items:flex-start}.passkey-invite-header h3{font-size:22px}.passkey-invite-body{gap:20px}.passkey-qr-panel{padding:18px}.passkey-link-row{grid-template-columns:1fr}.passkey-copy-button{width:100%}.passkey-invite-actions{display:grid;grid-template-columns:1fr}.passkey-invite-actions .admin-button{justify-content:center;width:100%}}
+.passkey-invite-card{overflow:hidden}.passkey-invite-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}.passkey-invite-kicker{display:block;margin-bottom:9px;color:#1768c8;font-size:14px;font-weight:950;letter-spacing:.15em}.passkey-expiry{flex:0 0 auto;padding:9px 13px;border-radius:999px;background:#fff1cc;color:#7b5510;font-size:15px;font-weight:900}.passkey-invite-body{display:grid;grid-template-columns:minmax(280px,.72fr) minmax(0,1.28fr);gap:34px;align-items:start}.passkey-qr-panel{padding:24px;border:1px solid rgba(8,17,31,.1);border-radius:22px;background:linear-gradient(145deg,#f7fdff,#fff9ed)}.passkey-qr-frame{width:min(100%,310px);aspect-ratio:1;margin:0 auto 22px;padding:15px;border:1px solid rgba(8,17,31,.1);border-radius:20px;background:#fff;box-shadow:0 16px 45px rgba(8,17,31,.08)}.passkey-qr-frame img{display:block;width:100%;height:100%;object-fit:contain}.passkey-qr-copy{display:flex;gap:13px;align-items:flex-start}.passkey-step{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#08111f;color:#fff;font-size:14px;font-weight:950}.passkey-qr-copy strong,.passkey-security-note strong{display:block;color:#08111f}.passkey-qr-copy p,.passkey-security-note p{margin:5px 0 0;color:#667083;font-size:15px;line-height:1.6}.passkey-invite-details{display:grid;gap:22px}.passkey-security-note{display:flex;gap:14px;padding:18px;border-radius:17px;background:#edf9f4;border:1px solid #c8ecdd}.passkey-security-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#12a873;color:#fff;font-weight:950}.passkey-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.passkey-link-row input{min-width:0}.passkey-copy-button,.passkey-secondary-button{white-space:nowrap;border:1px solid rgba(8,17,31,.14)!important;background:#fff!important;color:#08111f!important}.passkey-copy-status{display:block;min-height:18px;margin-top:6px;color:#08764e;font-weight:800}.passkey-invite-actions{display:flex;gap:10px;flex-wrap:wrap}.passkey-warning{margin:0;padding-top:4px;color:#667083;font-size:15px;line-height:1.65}.passkey-warning strong{color:#08111f}@media(max-width:900px){.passkey-invite-body{grid-template-columns:1fr}.passkey-qr-frame{width:min(100%,280px)}}@media(max-width:600px){.passkey-invite-header{align-items:flex-start}.passkey-invite-header h3{font-size:22px}.passkey-invite-body{gap:20px}.passkey-qr-panel{padding:18px}.passkey-link-row{grid-template-columns:1fr}.passkey-copy-button{width:100%}.passkey-invite-actions{display:grid;grid-template-columns:1fr}.passkey-invite-actions .admin-button{justify-content:center;width:100%}}
+
+/* =========================================================
+   ACCESIBILIDAD VISUAL · TIPOGRAFÍA AMPLIADA
+   ========================================================= */
+.admin-section-header h3 { font-size: 18px; }
+.admin-section-header p { font-size: 15px; line-height: 1.5; }
+.admin-metric-label { font-size: 14px; }
+.admin-metric-value { font-size: 28px; }
+.admin-metric-caption { font-size: 15px; }
+.time-pill { font-size: 15px; min-height: 31px; }
+.incident-card,
+.audit-card,
+.report-card,
+.schedule-card,
+.absence-card { font-size: 16px; }
+.admin-filter-form label { font-size: 15px; }
+.admin-filter-form input,
+.admin-filter-form select { font-size: 16px; min-height: 42px; }
+.admin-filter-form .admin-button { font-size: 15px; }
+.admin-table th,
+table.admin-table th { font-size: 14px; }
+.admin-table td,
+table.admin-table td { font-size: 15px; }
+@media(max-width:700px){
+  .admin-section-header h3{font-size:17px}
+  .admin-section-header p{font-size:15px}
+}
+.employee-access-form{display:flex;gap:8px;align-items:center;min-width:300px}.employee-access-form input{min-width:210px;border:1px solid #d8e0ea;border-radius:10px;padding:10px 12px;font:inherit;background:#fff}.employee-access-form button{white-space:nowrap}@media(max-width:900px){.employee-access-form{min-width:260px;flex-wrap:wrap}.employee-access-form input{min-width:220px}}
+
+/* =========================================================
+   MAHORATIME · CIERRE RESPONSIVE DE PÁGINAS ADMIN
+   ========================================================= */
+@media (max-width: 760px) {
+  .admin-section-header { align-items:flex-start; flex-direction:column; gap:8px; margin:22px 0 12px; }
+  .admin-section-header h3 { font-size:18px; }
+  .admin-section-header p { font-size:15px; line-height:1.5; }
+  .admin-filter-form { padding:16px; }
+  .admin-filter-actions { width:100%; }
+  .admin-filter-actions .admin-button { width:100%; justify-content:center; }
+  .incident-card-top { padding:16px; flex-direction:column; }
+  .incident-data,.incident-form { padding-left:16px; padding-right:16px; }
+  .incident-person { width:100%; }
+  .incident-status { align-self:flex-start; }
+  .report-export-grid { grid-template-columns:1fr !important; }
+  .report-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .security-form,.security-rules { padding:17px; }
+  .all-good-card { align-items:flex-start; padding:16px; }
+  .passkey-invite-header { flex-direction:column; gap:12px; }
+  .passkey-expiry { align-self:flex-start; }
+}
+@media (max-width: 440px) {
+  .report-summary-grid { grid-template-columns:1fr !important; }
+  .incident-data { grid-template-columns:1fr !important; }
+  .all-good-card { flex-direction:column; }
+}

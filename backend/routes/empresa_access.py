@@ -50,7 +50,7 @@ def login():
                     )
 
                     return redirect(
-                        url_for("fichajes.inicio_empresa", slug=acceso[7])
+                        url_for("terminal.terminal_pin", slug=acceso[7])
                     )
         finally:
             conexion.close()

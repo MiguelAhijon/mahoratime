@@ -33,6 +33,7 @@ from backend.services.terminal_service import (
     obtener_o_crear_terminal_inicial,
 )
 from backend.services.codigos_email_service import asegurar_estructura_codigos
+from backend.services.documentos_service import asegurar_estructura_documentos
 
 
 def crear_tablas(conexion):
@@ -107,6 +108,7 @@ def crear_tablas(conexion):
     asegurar_estructura_suscripciones(conexion)
     asegurar_estructura_accesos_empresa(conexion)
     asegurar_estructura_codigos(conexion)
+    asegurar_estructura_documentos(conexion)
 
     crear_tabla_terminales(
         conexion
